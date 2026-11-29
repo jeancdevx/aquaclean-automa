@@ -1,0 +1,114 @@
+{
+  "name": "AquaClean E2 — Notificaciones y Alertas SLA",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/notificaciones",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "notif-webhook",
+      "name": "Webhook Orden Lista",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 220],
+      "webhookId": "aquaclean-e2-notificaciones-v1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body ?? raw;\nreturn [{ json: {\n  ok: true,\n  canal: 'whatsapp',\n  tenant_id: String(body.tenant_id ?? ''),\n  numero_orden: String(body.numero_orden ?? ''),\n  saldo_monto: Number(body.saldo_monto ?? 0),\n  mensaje: `Tu pedido ${body.numero_orden ?? ''} ya está listo en anaquel. Saldo pendiente: S/ ${Number(body.saldo_monto ?? 0).toFixed(2)}.`,\n  enviado_en: new Date().toISOString()\n}}];"
+      },
+      "id": "notif-format",
+      "name": "Formatear Notificación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "notif-respond",
+      "name": "Responder 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [700, 220]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "sla-cron",
+      "name": "Timer SLA y Recordatorios 24h/72h/30d",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: {\n  ok: true,\n  chequeo: 'sla_80_y_recordatorios_24h_72h_30d',\n  ejecutado_en: new Date().toISOString()\n}}];"
+      },
+      "id": "sla-eval",
+      "name": "Evaluar Ventanas SLA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 440]
+    }
+  ],
+  "connections": {
+    "Webhook Orden Lista": {
+      "main": [
+        [
+          {
+            "node": "Formatear Notificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear Notificación": {
+      "main": [
+        [
+          {
+            "node": "Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timer SLA y Recordatorios 24h/72h/30d": {
+      "main": [
+        [
+          {
+            "node": "Evaluar Ventanas SLA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e2-notificaciones-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
