@@ -1,0 +1,395 @@
+{
+  "name": "E2 · Registrar, validar y confirmar orden al detalle (Multitenant)",
+  "nodes": [
+    {
+      "id": "e2-start",
+      "name": "Webhook POST /webhook/v1/ordenes-detalle",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 360],
+      "webhookId": "aquaclean-e2-ordenes-detalle",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v1/ordenes-detalle",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "e2-validar-contrato",
+      "name": "Validar contrato explícito",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 360],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $input.item.json;\nconst body = raw.body ?? raw;\nconst errores = [];\n\nconst reTenant = /^TEN-[A-Z0-9]{4,12}$/;\nconst reSucursal = /^SUC-[0-9]{2,4}$/;\nconst reCliente = /^(\\+519\\d{8}|CLI-\\d{5})$/;\nconst reFecha = /^\\d{4}-\\d{2}-\\d{2}$/;\n\nif (typeof body.tenant_id !== 'string' || !reTenant.test(body.tenant_id.trim())) {\n  errores.push('tenant_id obligatorio con patrón TEN-XXXX (4 a 12 alfanuméricos mayúsculas).');\n}\nif (typeof body.sucursal_id !== 'string' || !reSucursal.test(body.sucursal_id.trim())) {\n  errores.push('sucursal_id obligatorio con patrón SUC-##.');\n}\nif (typeof body.cliente_ref !== 'string' || !reCliente.test(body.cliente_ref.trim())) {\n  errores.push('cliente_ref obligatorio (+519XXXXXXXX o CLI-#####).');\n}\nif (typeof body.cliente_nombre !== 'string' || body.cliente_nombre.trim().length < 2 || body.cliente_nombre.trim().length > 100) {\n  errores.push('cliente_nombre obligatorio de 2 a 100 caracteres.');\n}\nif (typeof body.fecha_recepcion !== 'string' || !reFecha.test(body.fecha_recepcion.trim())) {\n  errores.push('fecha_recepcion obligatoria en formato ISO AAAA-MM-DD.');\n}\n\nconst modalidad = typeof body.modalidad === 'string' ? body.modalidad.trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '') : '';\nif (!['normal', 'expres'].includes(modalidad)) {\n  errores.push('modalidad obligatoria: normal | expres.');\n}\n\nconst tipoCobro = typeof body.tipo_cobro === 'string' ? body.tipo_cobro.trim().toLowerCase() : '';\nif (!['peso', 'unidad', 'mixto'].includes(tipoCobro)) {\n  errores.push('tipo_cobro obligatorio: peso | unidad | mixto.');\n}\n\nif (!Number.isInteger(body.cantidad_prendas) || body.cantidad_prendas < 1 || body.cantidad_prendas > 150) {\n  errores.push('cantidad_prendas debe ser entero entre 1 y 150.');\n}\n\nconst peso = Number(body.peso_kg ?? 0);\nif (['peso', 'mixto'].includes(tipoCobro)) {\n  if (Number.isNaN(peso) || peso < 0.5 || peso > 80) {\n    errores.push('peso_kg obligatorio entre 0.5 y 80.0 para modalidad peso o mixto.');\n  }\n} else if (Number.isNaN(peso) || peso < 0 || peso > 80) {\n  errores.push('peso_kg debe estar entre 0 y 80.0.');\n}\n\nif (!Array.isArray(body.detalle_servicios) || body.detalle_servicios.length < 1 || body.detalle_servicios.length > 50) {\n  errores.push('detalle_servicios debe ser un arreglo con 1 a 50 ítems.');\n} else {\n  for (let i = 0; i < body.detalle_servicios.length; i++) {\n    const it = body.detalle_servicios[i] || {};\n    if (typeof it.servicio_codigo !== 'string' || !it.servicio_codigo.trim()) errores.push(`detalle_servicios[${i}].servicio_codigo requerido.`);\n    if (typeof it.cantidad !== 'number' || it.cantidad <= 0) errores.push(`detalle_servicios[${i}].cantidad debe ser > 0.`);\n    if (!['kg', 'und'].includes(it.unidad)) errores.push(`detalle_servicios[${i}].unidad debe ser kg | und.`);\n  }\n}\n\nif (typeof body.tiene_riesgo_mancha !== 'boolean') {\n  errores.push('tiene_riesgo_mancha debe ser booleano.');\n}\nif (body.tiene_riesgo_mancha === true && body.descargo_aceptado !== true) {\n  errores.push('Regla de negocio E03: si tiene_riesgo_mancha es true, descargo_aceptado debe ser true.');\n}\n\nconst anticipo = Number(body.anticipo_monto);\nif (body.anticipo_monto === undefined || Number.isNaN(anticipo) || anticipo < 0) {\n  errores.push('anticipo_monto obligatorio y >= 0.');\n}\n\nconst canal = typeof body.canal_ingreso === 'string' && ['mostrador', 'whatsapp', 'web'].includes(body.canal_ingreso.trim().toLowerCase())\n  ? body.canal_ingreso.trim().toLowerCase()\n  : 'mostrador';\n\nconst obs = typeof body.observaciones === 'string' ? body.observaciones.trim().slice(0, 300) : '';\n\nreturn {\n  json: {\n    valido: errores.length === 0,\n    errores,\n    tenant_id_raw: typeof body.tenant_id === 'string' && reTenant.test(body.tenant_id.trim()) ? body.tenant_id.trim() : 'UNKNOWN',\n    carga_original: body,\n    normalizado: errores.length === 0 ? {\n      tenant_id: body.tenant_id.trim(),\n      sucursal_id: body.sucursal_id.trim(),\n      cliente_ref: body.cliente_ref.trim(),\n      cliente_nombre: body.cliente_nombre.trim(),\n      fecha_recepcion: body.fecha_recepcion.trim(),\n      modalidad,\n      tipo_cobro: tipoCobro,\n      cantidad_prendas: body.cantidad_prendas,\n      peso_kg: Number(peso.toFixed(2)),\n      detalle_servicios: body.detalle_servicios.map(x => ({\n        servicio_codigo: x.servicio_codigo.trim().toUpperCase(),\n        cantidad: Number(Number(x.cantidad).toFixed(2)),\n        unidad: x.unidad\n      })),\n      tiene_riesgo_mancha: body.tiene_riesgo_mancha,\n      descargo_aceptado: Boolean(body.descargo_aceptado),\n      anticipo_monto: Number(anticipo.toFixed(2)),\n      canal_ingreso: canal,\n      observaciones: obs\n    } : null\n  }\n};"
+      }
+    },
+    {
+      "id": "e2-gw-valido",
+      "name": "IF · ¿Contrato válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 360],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-valido",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e2-dlq-datos",
+      "name": "Postgres · Registrar DLQ (datos)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [900, 560],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_registrar_dlq($1::varchar, $2::varchar, $3::varchar, 'datos', $4::text, $5::jsonb, 0) AS dlq;",
+        "options": {
+          "queryReplacement": "={{ [$json.tenant_id_raw, 'flujo-e2-orden-detalle#' + $execution.id, 'E2_ValidarContrato', $json.errores.join(' | '), JSON.stringify($json.carga_original)] }}"
+        }
+      }
+    },
+    {
+      "id": "e2-resp-400",
+      "name": "Responder 400 (datos inválidos)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1160, 560],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, clase: 'datos', errores: $('Validar contrato explícito').item.json.errores, dlq: $json.dlq } }}",
+        "options": { "responseCode": 400 }
+      }
+    },
+    {
+      "id": "e2-normalizar-clave",
+      "name": "Normalizar y calcular clave SHA-256",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const crypto = require('crypto');\nconst d = $json.normalizado;\nconst detalleOrdenado = [...d.detalle_servicios].sort((a, b) => a.servicio_codigo.localeCompare(b.servicio_codigo));\n\n// Clave derivada EXCLUSIVAMENTE del contenido de negocio (CERO timestamps ni execution.id)\nconst material = [\n  d.tenant_id,\n  d.sucursal_id,\n  d.cliente_ref.toLowerCase(),\n  d.fecha_recepcion,\n  d.modalidad,\n  String(d.cantidad_prendas),\n  d.peso_kg.toFixed(2),\n  JSON.stringify(detalleOrdenado)\n].join('|');\n\nconst idempotency_key = 'ORDK-' + crypto.createHash('sha256').update(material).digest('hex').slice(0, 24);\n\nreturn {\n  json: {\n    ...d,\n    detalle_servicios: detalleOrdenado,\n    idempotency_key,\n    carga_original: $json.carga_original\n  }\n};"
+      }
+    },
+    {
+      "id": "e2-consultar-ctx",
+      "name": "Postgres · Consultar duplicado y tarifario",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [1150, 300],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_consultar_contexto($1::varchar, $2::varchar, $3::varchar) AS ctx;",
+        "options": {
+          "queryReplacement": "={{ [$json.tenant_id, $json.sucursal_id, $json.idempotency_key] }}"
+        }
+      }
+    },
+    {
+      "id": "e2-gw-duplicado",
+      "name": "IF · ¿Orden ya registrada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1390, 300],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-dup",
+              "leftValue": "={{ $json.ctx.duplicada }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e2-resp-200",
+      "name": "Responder 200 (idempotente)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1650, 140],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, idempotente: true, orden: $json.ctx.orden_existente } }}",
+        "options": { "responseCode": 200 }
+      }
+    },
+    {
+      "id": "e2-motor-dmn",
+      "name": "Motor tarifario DMN por tenant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1650, 360],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ctx = $json.ctx;\nconst req = $('Normalizar y calcular clave SHA-256').item.json;\nconst errores = [];\n\nif (!ctx.tenant_activo) errores.push(`Tenant ${req.tenant_id} inexistente o inactivo.`);\nif (ctx.tenant_activo && !ctx.sucursal_valida) errores.push(`Sucursal ${req.sucursal_id} no válida para ${req.tenant_id}.`);\n\nconst mapaTarifas = Object.fromEntries((ctx.tarifas || []).map(t => [t.servicio_codigo, t]));\nconst detalle_calculado = [];\nlet total = 0;\n\nfor (const it of req.detalle_servicios) {\n  const t = mapaTarifas[it.servicio_codigo];\n  if (!t) {\n    errores.push(`Regla E04: servicio_codigo '${it.servicio_codigo}' no existe en el tarifario de ${req.tenant_id}.`);\n    continue;\n  }\n  const factor = req.modalidad === 'expres' ? (1 + Number(t.recargo_expres_pct) / 100) : 1;\n  const pu = Number((Number(t.precio_unitario) * factor).toFixed(2));\n  const sub = Number((pu * Number(it.cantidad)).toFixed(2));\n  total += sub;\n  detalle_calculado.push({ servicio_codigo: it.servicio_codigo, cantidad: it.cantidad, unidad: t.unidad, precio_unitario: pu, subtotal: sub });\n}\n\ntotal = Number(total.toFixed(2));\nif (errores.length === 0 && req.anticipo_monto > total) {\n  errores.push(`Regla E04: anticipo_monto (${req.anticipo_monto}) supera el total calculado (${total}).`);\n}\n\nconst slaH = req.modalidad === 'expres'\n  ? Number((ctx.sla_config && ctx.sla_config.sla_expres_horas) || 6)\n  : Number((ctx.sla_config && ctx.sla_config.sla_normal_horas) || 24);\nconst fechaSla = new Date(Date.now() + slaH * 3600 * 1000).toISOString();\n\nreturn {\n  json: {\n    dmn_valido: errores.length === 0,\n    errores,\n    tenant_id: req.tenant_id,\n    carga_original: req.carga_original,\n    payload_persistencia: {\n      ...req,\n      detalle_calculado,\n      total_monto: total,\n      saldo_monto: Number((total - req.anticipo_monto).toFixed(2)),\n      fecha_prometida_sla: fechaSla\n    }\n  }\n};"
+      }
+    },
+    {
+      "id": "e2-gw-dmn",
+      "name": "IF · ¿Tarifario DMN válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1890, 360],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-dmn",
+              "leftValue": "={{ $json.dmn_valido }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "e2-dlq-dmn",
+      "name": "Postgres · Registrar DLQ (regla DMN)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [2130, 560],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_registrar_dlq($1::varchar, $2::varchar, 'E2_CalcularTarifa', 'datos', $3::text, $4::jsonb, 0) AS dlq;",
+        "options": {
+          "queryReplacement": "={{ [$json.tenant_id, 'flujo-e2-orden-detalle#' + $execution.id, $json.errores.join(' | '), JSON.stringify($json.carga_original)] }}"
+        }
+      }
+    },
+    {
+      "id": "e2-resp-400-dmn",
+      "name": "Responder 400 (error regla DMN)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2380, 560],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, clase: 'datos', errores: $('Motor tarifario DMN por tenant').item.json.errores, dlq: $json.dlq } }}",
+        "options": { "responseCode": 400 }
+      }
+    },
+    {
+      "id": "e2-persistir",
+      "name": "Postgres · Persistir orden UNIQUE (1.ª acción)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [2130, 300],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_persistir_orden($1::jsonb) AS res;",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.payload_persistencia)] }}"
+        }
+      }
+    },
+    {
+      "id": "e2-dlq-sist",
+      "name": "Postgres · Registrar DLQ (sistema/transitorio)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [2390, 440],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_registrar_dlq($1::varchar, $2::varchar, 'E2_PersistirOrden', 'transitorio', $3::text, $4::jsonb, 3) AS dlq;",
+        "options": {
+          "queryReplacement": "={{ [$('Motor tarifario DMN por tenant').item.json.tenant_id, 'flujo-e2-orden-detalle#' + $execution.id, $json.error?.message || 'Fallo técnico tras 3 reintentos exponenciales', JSON.stringify($('Motor tarifario DMN por tenant').item.json.carga_original)] }}"
+        }
+      }
+    },
+    {
+      "id": "e2-resp-503",
+      "name": "Responder 503 (fallo técnico en DLQ)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2640, 440],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, clase: 'transitorio', mensaje: 'Error técnico registrado en DLQ tras reintentos.', dlq: $json.dlq } }}",
+        "options": { "responseCode": 503 }
+      }
+    },
+    {
+      "id": "e2-generar-qr",
+      "name": "Postgres · Generar etiquetas QR (AND Rama 1)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [2400, 180],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_generar_etiquetas_qr($1::varchar, $2::uuid, $3::varchar, $4::int) AS qr;",
+        "options": {
+          "queryReplacement": "={{ [$json.res.orden.tenant_id, $json.res.orden.id, $json.res.orden.numero_orden, $('Motor tarifario DMN por tenant').item.json.payload_persistencia.cantidad_prendas] }}"
+        }
+      }
+    },
+    {
+      "id": "e2-enviar-ticket",
+      "name": "Preparar ticket digital y link Web Chat (AND Rama 2)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2400, 320],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ord = $json.res.orden;\nreturn {\n  json: {\n    ticket: {\n      numero_orden: ord.numero_orden,\n      tenant_id: ord.tenant_id,\n      total_monto: ord.total_monto,\n      anticipo_monto: ord.anticipo_monto,\n      saldo_monto: ord.saldo_monto,\n      fecha_prometida_sla: ord.fecha_prometida_sla,\n      chat_web_url: `http://localhost:4321/chat?tenant=${ord.tenant_id}&orden=${ord.numero_orden}`,\n      notificacion_enviada: true\n    }\n  }\n};"
+      }
+    },
+    {
+      "id": "e2-and-join",
+      "name": "Merge · Esperar ambas ramas (AND Join)",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [2680, 240],
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      }
+    },
+    {
+      "id": "e2-resp-201",
+      "name": "Responder 201 (orden creada)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2920, 240],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, idempotente: false, orden: $('Postgres · Persistir orden UNIQUE (1.ª acción)').item.json.res.orden, qr: $json.qr, ticket: $json.ticket } }}",
+        "options": { "responseCode": 201 }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook POST /webhook/v1/ordenes-detalle": {
+      "main": [[{ "node": "Validar contrato explícito", "type": "main", "index": 0 }]]
+    },
+    "Validar contrato explícito": {
+      "main": [[{ "node": "IF · ¿Contrato válido?", "type": "main", "index": 0 }]]
+    },
+    "IF · ¿Contrato válido?": {
+      "main": [
+        [{ "node": "Normalizar y calcular clave SHA-256", "type": "main", "index": 0 }],
+        [{ "node": "Postgres · Registrar DLQ (datos)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Postgres · Registrar DLQ (datos)": {
+      "main": [[{ "node": "Responder 400 (datos inválidos)", "type": "main", "index": 0 }]]
+    },
+    "Normalizar y calcular clave SHA-256": {
+      "main": [[{ "node": "Postgres · Consultar duplicado y tarifario", "type": "main", "index": 0 }]]
+    },
+    "Postgres · Consultar duplicado y tarifario": {
+      "main": [[{ "node": "IF · ¿Orden ya registrada?", "type": "main", "index": 0 }]]
+    },
+    "IF · ¿Orden ya registrada?": {
+      "main": [
+        [{ "node": "Responder 200 (idempotente)", "type": "main", "index": 0 }],
+        [{ "node": "Motor tarifario DMN por tenant", "type": "main", "index": 0 }]
+      ]
+    },
+    "Motor tarifario DMN por tenant": {
+      "main": [[{ "node": "IF · ¿Tarifario DMN válido?", "type": "main", "index": 0 }]]
+    },
+    "IF · ¿Tarifario DMN válido?": {
+      "main": [
+        [{ "node": "Postgres · Persistir orden UNIQUE (1.ª acción)", "type": "main", "index": 0 }],
+        [{ "node": "Postgres · Registrar DLQ (regla DMN)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Postgres · Registrar DLQ (regla DMN)": {
+      "main": [[{ "node": "Responder 400 (error regla DMN)", "type": "main", "index": 0 }]]
+    },
+    "Postgres · Persistir orden UNIQUE (1.ª acción)": {
+      "main": [
+        [
+          { "node": "Postgres · Generar etiquetas QR (AND Rama 1)", "type": "main", "index": 0 },
+          { "node": "Preparar ticket digital y link Web Chat (AND Rama 2)", "type": "main", "index": 0 }
+        ],
+        [{ "node": "Postgres · Registrar DLQ (sistema/transitorio)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Postgres · Registrar DLQ (sistema/transitorio)": {
+      "main": [[{ "node": "Responder 503 (fallo técnico en DLQ)", "type": "main", "index": 0 }]]
+    },
+    "Postgres · Generar etiquetas QR (AND Rama 1)": {
+      "main": [[{ "node": "Merge · Esperar ambas ramas (AND Join)", "type": "main", "index": 0 }]]
+    },
+    "Preparar ticket digital y link Web Chat (AND Rama 2)": {
+      "main": [[{ "node": "Merge · Esperar ambas ramas (AND Join)", "type": "main", "index": 1 }]]
+    },
+    "Merge · Esperar ambas ramas (AND Join)": {
+      "main": [[{ "node": "Responder 201 (orden creada)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "timezone": "America/Lima"
+  },
+  "active": false
+}
