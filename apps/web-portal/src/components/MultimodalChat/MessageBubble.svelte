@@ -99,9 +99,9 @@
       </div>
     {/if}
 
-    <p class="body-3 whitespace-pre-wrap text-fg-primary">
+    <p class="body-3 break-words whitespace-pre-wrap text-fg-primary">
       {message.content}{#if message.streaming}<span
-          class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-accent align-middle"
+          class="ml-0.5 inline-block h-4 w-1.5 bg-accent align-middle motion-safe:animate-pulse"
         ></span>{/if}
     </p>
 
@@ -116,7 +116,7 @@
           </span>
           <Badge variant="ok">{message.artifact.etapa}</Badge>
         </div>
-        <div class="grid grid-cols-3 gap-2 border-t border-border-subtle pt-2.5">
+        <div class="grid grid-cols-1 gap-2 border-t border-border-subtle pt-2.5 sm:grid-cols-3">
           <div class="flex flex-col">
             <span class="caption-5 text-fg-muted">Entrega</span>
             <span class="body-5 font-mono text-fg-primary">

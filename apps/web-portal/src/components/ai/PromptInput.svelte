@@ -81,7 +81,7 @@
     'flex flex-col gap-3 rounded-2xl border bg-elevated p-3 transition-colors duration-200',
     dragging
       ? 'border-accent bg-accent/8'
-      : 'border-border-subtle focus-within:border-strong'
+      : 'border-border-subtle focus-within:border-border-strong'
   ]}
 >
   {#if attachments.length > 0}
@@ -97,9 +97,9 @@
             type="button"
             onclick={() => onRemoveAttachment(preview)}
             aria-label="Quitar imagen adjunta"
-            class="pressable absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-canvas text-fg-primary"
+            class="pressable absolute -top-2 -right-2 flex size-6 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-canvas text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <X size={11} weight="regular" />
+            <X size={12} weight="regular" />
           </button>
         </div>
       {/each}
