@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  tenantId               String   @id @map("tenant_id") @db.VarChar(20)
+  nombreComercial        String   @map("nombre_comercial") @db.VarChar(150)
+  ruc                    String?  @db.VarChar(20)
+  moneda                 String   @default("PEN") @db.VarChar(5)
+  tauAuto                Decimal  @default(0.900) @map("tau_auto") @db.Decimal(4, 3)
+  tauRev                 Decimal  @default(0.650) @map("tau_rev") @db.Decimal(4, 3)
+  configSlaRecordatorios Json     @map("config_sla_recordatorios")
+  activo                 Boolean  @default(true)
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("tenants")
+}
+
+model Usuario {
+  id             String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.VarChar(20)
+  sucursalId     String?  @map("sucursal_id") @db.VarChar(12)
+  email          String   @db.VarChar(160)
+  passwordHash   String   @map("password_hash")
+  nombreCompleto String   @map("nombre_completo") @db.VarChar(150)
+  role           String   @db.VarChar(20)
+  activo         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([tenantId, email])
+  @@map("usuarios")
+}
+
+model Orden {
+  id                String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.VarChar(20)
+  sucursalId        String   @map("sucursal_id") @db.VarChar(12)
+  numeroOrden       String   @map("numero_orden") @db.VarChar(30)
+  idempotencyKey    String   @map("idempotency_key") @db.VarChar(40)
+  clienteRef        String   @map("cliente_ref") @db.VarChar(40)
+  clienteNombre     String   @map("cliente_nombre") @db.VarChar(120)
+  canalIngreso      String   @default("mostrador") @map("canal_ingreso") @db.VarChar(20)
+  modalidad         String   @db.VarChar(15)
+  tipoCobro         String   @map("tipo_cobro") @db.VarChar(15)
+  fechaRecepcion    DateTime @map("fecha_recepcion") @db.Date
+  cantidadPrendas   Int      @map("cantidad_prendas")
+  pesoKg            Decimal  @default(0) @map("peso_kg") @db.Decimal(6, 2)
+  totalMonto        Decimal  @map("total_monto") @db.Decimal(10, 2)
+  anticipoMonto     Decimal  @default(0) @map("anticipo_monto") @db.Decimal(10, 2)
+  saldoMonto        Decimal  @default(0) @map("saldo_monto") @db.Decimal(10, 2)
+  tieneRiesgoMancha Boolean  @default(false) @map("tiene_riesgo_mancha")
+  descargoAceptado  Boolean  @default(false) @map("descargo_aceptado")
+  observaciones     String   @default("") @db.VarChar(300)
+  estado            String   @default("RECIBIDA") @db.VarChar(25)
+  fechaPrometidaSla DateTime @map("fecha_prometida_sla") @db.Timestamptz
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, idempotencyKey])
+  @@unique([tenantId, numeroOrden])
+  @@map("ordenes")
+}
+
+model PrendaEtiquetaQr {
+  id                String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.VarChar(20)
+  ordenId           String   @map("orden_id") @db.Uuid
+  codigoQr          String   @unique @map("codigo_qr") @db.VarChar(64)
+  indicePrenda      Int      @map("indice_prenda")
+  descripcionPrenda String   @default("Prenda registrada") @map("descripcion_prenda") @db.VarChar(150)
+  estadoActual      String   @default("ETIQUETADA") @map("estado_actual") @db.VarChar(25)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("prenda_etiquetas_qr")
+}
+
+model TrazaPlantaQr {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.VarChar(20)
+  etiquetaQrId String   @map("etiqueta_qr_id") @db.Uuid
+  ordenId      String   @map("orden_id") @db.Uuid
+  estacion     String   @db.VarChar(25)
+  operarioId   String?  @map("operario_id") @db.Uuid
+  nota         String?  @db.VarChar(250)
+  escaneadoEn  DateTime @default(now()) @map("escaneado_en") @db.Timestamptz
+
+  @@map("trazas_planta_qr")
+}
+
+model IncidenciaReclamo {
+  id                   String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.VarChar(20)
+  ordenId              String    @map("orden_id") @db.Uuid
+  tipo                 String    @db.VarChar(30)
+  descripcion          String
+  threadIdLanggraph    String?   @map("thread_id_langgraph") @db.VarChar(120)
+  dictamenDeepAgent    Json?     @map("dictamen_deep_agent")
+  compensacionSugerida Decimal?  @map("compensacion_sugerida") @db.Decimal(10, 2)
+  compensacionAprobada Decimal?  @map("compensacion_aprobada") @db.Decimal(10, 2)
+  aprobadoPor          String?   @map("aprobado_por") @db.Uuid
+  estado               String    @default("EN_INVESTIGACION") @db.VarChar(25)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  resolvedAt           DateTime? @map("resolved_at") @db.Timestamptz
+
+  @@map("incidencias_reclamos")
+}
+
+model ConfirmacionToken {
+  testigoId      String   @id @default(dbgenerated("uuid_generate_v4()")) @map("testigo_id") @db.Uuid
+  tenantId       String   @map("tenant_id") @db.VarChar(20)
+  ordenId        String?  @map("orden_id") @db.Uuid
+  accion         String   @db.VarChar(40)
+  payloadFirmado Json     @map("payload_firmado")
+  consumido      Boolean  @default(false)
+  consumidoPor   String?  @map("consumido_por") @db.VarChar(100)
+  expiraEn       DateTime @map("expira_en") @db.Timestamptz
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("confirmacion_tokens")
+}
+
+model DlqOrdenFallida {
+  id            String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId      String    @default("UNKNOWN") @map("tenant_id") @db.VarChar(20)
+  momento       DateTime  @default(now()) @db.Timestamptz
+  flujoEjecucion String   @map("flujo_ejecucion") @db.VarChar(160)
+  nodo          String    @db.VarChar(100)
+  clase         String    @db.VarChar(20)
+  motivo        String
+  cargaOriginal Json      @map("carga_original")
+  intentos      Int       @default(0)
+  reprocesado   Boolean   @default(false)
+  reprocesadoEn DateTime? @map("reprocesado_en") @db.Timestamptz
+
+  @@map("dlq_ordenes_fallidas")
+}
+
+model HitlCalibracionEvento {
+  id                     String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  tenantId               String   @map("tenant_id") @db.VarChar(20)
+  tipoDecision           String   @map("tipo_decision") @db.VarChar(40)
+  confianzaPredichaP     Decimal  @map("confianza_predicha_p") @db.Decimal(5, 4)
+  etiquetaHumanaCorrecta Boolean  @map("etiqueta_humana_correcta")
+  rutaAplicada           String   @map("ruta_aplicada") @db.VarChar(25)
+  registradoEn           DateTime @default(now()) @map("registrado_en") @db.Timestamptz
+
+  @@map("hitl_calibracion_eventos")
+}
