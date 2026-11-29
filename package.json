@@ -25,10 +25,10 @@
   "lint-staged": {
     "*.{ts,tsx,mts,cts,js,mjs,cjs,astro,svelte}": [
       "oxlint --fix",
-      "oxfmt"
+      "oxfmt --no-error-on-unmatched-pattern"
     ],
     "*.{json,yaml,yml,css}": [
-      "oxfmt"
+      "oxfmt --no-error-on-unmatched-pattern"
     ]
   },
   "packageManager": "pnpm@10.0.0"
