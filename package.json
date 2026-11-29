@@ -1,0 +1,35 @@
+{
+  "name": "aquaclean-automa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test"
+  },
+  "devDependencies": {
+    "@astrojs/compiler-rs": "^0.5.0",
+    "@commitlint/cli": "19.8.1",
+    "@commitlint/config-conventional": "19.8.1",
+    "@stylistic/eslint-plugin": "4.2.0",
+    "husky": "9.1.7",
+    "lint-staged": "15.5.2",
+    "oxfmt": "latest",
+    "oxlint": "latest"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mts,cts,js,mjs,cjs,astro,svelte}": [
+      "oxlint --fix",
+      "oxfmt"
+    ],
+    "*.{json,yaml,yml,css}": [
+      "oxfmt"
+    ]
+  },
+  "packageManager": "pnpm@10.0.0"
+}
