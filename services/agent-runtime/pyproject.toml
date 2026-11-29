@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aquaclean-agent-runtime"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.8",
+  "uvicorn[standard]>=0.34.0",
+  "httpx>=0.28.1",
+  "pydantic>=2.10.6",
+  "pydantic-settings>=2.7.1",
+  "pyyaml>=6.0.2",
+  "prometheus-client>=0.21.1",
+  "langchain-core>=0.3.35",
+  "langchain-google-genai>=2.0.9",
+  "langgraph>=0.2.74",
+  "langgraph-checkpoint-postgres>=2.0.13",
+  "psycopg[binary]>=3.2.4"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.4", "pytest-asyncio>=0.25.3", "ruff>=0.9.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agent_runtime = ["prompts/v1/*.yaml"]
