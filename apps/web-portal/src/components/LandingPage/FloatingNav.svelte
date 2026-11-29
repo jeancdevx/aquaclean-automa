@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Dialog as DialogPrimitive } from 'bits-ui'
   import ArrowRight from 'phosphor-svelte/lib/ArrowRight'
   import List from 'phosphor-svelte/lib/List'
   import X from 'phosphor-svelte/lib/X'
@@ -44,8 +45,8 @@
     <div class="flex items-center gap-2">
       <ThemeToggle />
       <a
-        href="/chat"
-        class="title-4 hidden rounded-full px-3 py-1.5 text-fg-secondary transition-colors duration-200 hover:bg-hover hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:inline-flex"
+        href="/login"
+        class="title-4 hidden rounded-full px-3 py-1.5 text-fg-secondary transition-colors duration-200 hover:bg-hover hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:inline-flex"
       >
         Acceder
       </a>
@@ -63,9 +64,10 @@
         onclick={() => (mobileOpen = !mobileOpen)}
         aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
         aria-expanded={mobileOpen}
+        aria-controls="landing-mobile-menu"
       >
         <span
-          class="inline-flex transition-transform duration-300"
+          class="inline-flex transition-transform duration-300 motion-reduce:transition-none"
           style="transition-timing-function: var(--ease-editorial); transform: rotate({mobileOpen ? 90 : 0}deg);"
         >
           {#if mobileOpen}
@@ -79,52 +81,57 @@
   </nav>
 </header>
 
-{#if mobileOpen}
-  <div
-    class="fixed inset-0 z-50 flex flex-col justify-between bg-canvas/98 p-6 backdrop-blur-2xl md:hidden"
-  >
-    <div class="flex items-center justify-between">
-      <BrandMark size={26} showWordmark />
-      <Button
-        variant="ghost"
-        size="icon"
-        class="rounded-full"
-        onclick={() => (mobileOpen = false)}
-        aria-label="Cerrar menú"
-      >
-        <X size={22} weight="regular" />
-      </Button>
-    </div>
-
-    <nav class="flex flex-col gap-5" aria-label="Menú móvil">
-      {#each NAV_LINKS as item, idx (item.href)}
-        <a
-          href={item.href}
-          onclick={() => (mobileOpen = false)}
-          class="heading-4 surface-enter text-fg-primary"
-          style="transition-delay: {Math.min(idx * 60, 360)}ms;"
+<DialogPrimitive.Root bind:open={mobileOpen}>
+  <DialogPrimitive.Portal>
+    <DialogPrimitive.Overlay
+      class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm md:hidden"
+    />
+    <DialogPrimitive.Content
+      id="landing-mobile-menu"
+      class="fixed inset-0 z-50 flex flex-col justify-between gap-6 overflow-y-auto bg-canvas/98 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-2xl focus:outline-none md:hidden"
+    >
+      <div class="flex items-center justify-between">
+        <DialogPrimitive.Title class="sr-only">
+          Menú principal de AquaClean
+        </DialogPrimitive.Title>
+        <BrandMark size={26} showWordmark />
+        <DialogPrimitive.Close
+          class="flex size-9 cursor-pointer items-center justify-center rounded-full text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-label="Cerrar menú"
         >
-          {item.label}
-        </a>
-      {/each}
-    </nav>
+          <X size={22} weight="regular" />
+        </DialogPrimitive.Close>
+      </div>
 
-    <div class="flex flex-col gap-3">
-      <a
-        href="/chat"
-        onclick={() => (mobileOpen = false)}
-        class="pressable button-md flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 text-white"
-      >
-        Probar demo en vivo
-        <ArrowRight size={17} weight="bold" />
-      </a>
-      <a
-        href="#precios"
-        onclick={() => (mobileOpen = false)}
-        class="pressable button-sm flex items-center justify-center rounded-full border border-border-subtle bg-surface px-5 py-3 text-fg-primary"
-      >
-        Ver planes y precios
-      </a>
-    </div>
-  </div>
-{/if}
+      <nav class="flex flex-col gap-4" aria-label="Menú móvil">
+        {#each NAV_LINKS as item (item.href)}
+          <a
+            href={item.href}
+            onclick={() => (mobileOpen = false)}
+            class="heading-4 rounded-xl py-1 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {item.label}
+          </a>
+        {/each}
+      </nav>
+
+      <div class="flex flex-col gap-3">
+        <a
+          href="/login"
+          onclick={() => (mobileOpen = false)}
+          class="pressable button-md flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3.5 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Iniciar sesión
+          <ArrowRight size={17} weight="bold" />
+        </a>
+        <a
+          href="#precios"
+          onclick={() => (mobileOpen = false)}
+          class="pressable button-sm flex items-center justify-center rounded-full border border-border-subtle bg-surface px-5 py-3 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Ver planes y precios
+        </a>
+      </div>
+    </DialogPrimitive.Content>
+  </DialogPrimitive.Portal>
+</DialogPrimitive.Root>
