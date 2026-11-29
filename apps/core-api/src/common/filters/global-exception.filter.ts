@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger
 } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import { Request, Response } from 'express'
 
 @Catch()
@@ -17,15 +18,34 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>()
     const request = ctx.getRequest<Request>()
 
-    const status =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR
+    if (response.headersSent) {
+      return
+    }
 
-    const body =
-      exception instanceof HttpException
-        ? exception.getResponse()
-        : { message: 'Error interno del servidor' }
+    let status = HttpStatus.INTERNAL_SERVER_ERROR
+    let body: unknown = { message: 'Error interno del servidor' }
+
+    if (exception instanceof HttpException) {
+      status = exception.getStatus()
+      body = exception.getResponse()
+    } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (exception.code === 'P2023') {
+        status = HttpStatus.BAD_REQUEST
+        body = { message: 'Identificador con formato inválido.' }
+      } else if (exception.code === 'P2025') {
+        status = HttpStatus.NOT_FOUND
+        body = { message: 'Registro no encontrado.' }
+      } else if (exception.code === 'P2002') {
+        status = HttpStatus.CONFLICT
+        body = { message: 'El registro ya existe en la empresa.' }
+      }
+    }
+
+    const message =
+      typeof body === 'string'
+        ? body
+        : ((body as { message?: string | string[] } | null)?.message ??
+          'Error procesando la solicitud')
 
     if (status >= 500) {
       this.logger.error(
@@ -37,6 +57,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     response.status(status).json({
       ok: false,
       statusCode: status,
+      message,
       path: request.url,
       timestamp: new Date().toISOString(),
       detail: body
