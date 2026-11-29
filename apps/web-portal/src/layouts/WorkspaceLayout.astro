@@ -1,0 +1,19 @@
+---
+import { AppShell } from '@/components/AppShell'
+
+import BaseLayout from './BaseLayout.astro'
+
+interface Props {
+  title: string
+  pageTitle: string
+  activePath: string
+}
+
+const { title, pageTitle, activePath } = Astro.props
+---
+
+<BaseLayout title={title} noIndex>
+  <AppShell client:load activePath={activePath} pageTitle={pageTitle}>
+    <slot />
+  </AppShell>
+</BaseLayout>

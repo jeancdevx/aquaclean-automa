@@ -1,0 +1,85 @@
+---
+import { ClientRouter } from 'astro:transitions'
+
+import '@fontsource/geist-sans/400.css'
+import '@fontsource/geist-sans/500.css'
+import '@fontsource/geist-sans/600.css'
+import '@fontsource/geist-sans/700.css'
+import '@fontsource/geist-mono/400.css'
+import '@fontsource/geist-mono/500.css'
+import '@fontsource/geist-mono/600.css'
+
+import { Toaster } from '@/components/ui/sonner'
+
+import '@/styles/global.css'
+
+interface Props {
+  title: string
+  description?: string
+  noIndex?: boolean
+}
+
+const {
+  title,
+  description = 'Software inteligente para lavanderías comerciales con control pieza por pieza, evaluación visual de manchas y atención al cliente en vivo.',
+  noIndex = false
+} = Astro.props
+---
+
+<!doctype html>
+<html lang='es' data-theme='dark'>
+  <head>
+    <meta charset='utf-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <title>{title}</title>
+    <meta name='description' content={description} />
+    {noIndex && <meta name='robots' content='noindex, nofollow' />}
+
+    <meta property='og:type' content='website' />
+    <meta property='og:title' content={title} />
+    <meta property='og:description' content={description} />
+    <meta property='og:image' content='/brand/og/og-aquaclean-1200x630.png' />
+    <meta name='twitter:card' content='summary_large_image' />
+    <meta name='twitter:title' content={title} />
+    <meta name='twitter:description' content={description} />
+    <meta name='twitter:image' content='/brand/og/og-aquaclean-1200x630.png' />
+
+    <link rel='icon' type='image/svg+xml' href='/favicon.svg' />
+    <link rel='icon' href='/favicon.ico' sizes='any' />
+    <link
+      rel='apple-touch-icon'
+      sizes='180x180'
+      href='/brand/icons/apple-touch-icon-180.png'
+    />
+    <link rel='manifest' href='/site.webmanifest' />
+    <meta name='theme-color' content='#000000' />
+    <ClientRouter />
+
+    <script is:inline>
+      ;(function () {
+        function applyTheme() {
+          try {
+            var saved = localStorage.getItem('aquaclean_theme')
+
+            if (saved === 'light' || saved === 'dark') {
+              document.documentElement.setAttribute('data-theme', saved)
+            }
+          } catch (e) {}
+        }
+
+        applyTheme()
+        document.addEventListener('astro:after-swap', applyTheme)
+      })()
+    </script>
+  </head>
+  <body>
+    <a
+      href='#main-content'
+      class='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-white'
+    >
+      Saltar al contenido principal
+    </a>
+    <slot />
+    <Toaster client:idle />
+  </body>
+</html>
