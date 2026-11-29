@@ -1,0 +1,16 @@
+# Índice de Teoría del Curso — Automatización Inteligente de Procesos (UPAO ISIA-114)
+
+Esta carpeta contiene la síntesis técnica fiel de los 10 documentos PDF base ubicados en [`automatizacion-proyecto/`](file:///home/jeancdevx/dev/aquaclean-automa/automatizacion-proyecto/), preparada como base de referencia permanente para todo el desarrollo del proyecto multitenant del sector lavandería.
+
+| # | Documento Markdown | PDF Fuente | Tema Central |
+| :-: | :--- | :--- | :--- |
+| 00 | [00_Silabo_Automatizacion_Inteligente_de_Procesos.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/00_Silabo_Automatizacion_Inteligente_de_Procesos.md) | `7-AUTOMATIZACIÓN INTELIGENTE DE PROCESOS.pdf` | Sílabo, entregas E1–E13, rúbricas, roles y normativa |
+| 01 | [S01_De_los_Procesos_a_la_Hiperautomatizacion.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S01_De_los_Procesos_a_la_Hiperautomatizacion.md) | `S01_De_los_Procesos_a_la_Hiperautomatizacion.pdf` | BPM, escalera 0–4, BPMN 2.0 analítico, 10 reglas duras, línea base |
+| 02 | [S02_Fundamentos_de_RPA_y_Automatizacion_de_Flujos.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S02_Fundamentos_de_RPA_y_Automatizacion_de_Flujos.md) | `S02_Fundamentos_de_RPA_y_Automatizacion_de_Flujos (1).pdf` | AS-IS→TO-BE, jerarquía integración, contratos, idempotencia, errores, DLQ |
+| 03 | [S03_De_flujos_a_agentes.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S03_De_flujos_a_agentes.md) | `S03_De_flujos_a_agentes.pdf` | Frontera flujo vs agente, salida estructurada, umbrales, multiagentes n8n |
+| 05 | [S05_Agente_LangChain_MCP.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S05_Agente_LangChain_MCP.md) | `S05 Agente_LangChain_MCP.pdf` | MCP (recursos/tools/prompts), 10 componentes, guardas, confirmación 2 pasos |
+| 06 | [S06_Arquitectura_de_Multiagentes_e_Implementacion.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S06_Arquitectura_de_Multiagentes_e_Implementacion.md) | `Sesión 06 Arquitectura de Multiagentes y su Implementación.pdf` | Arquitectura v2, capa Sistema 1 `decide()`, compuerta HITL, calibración |
+| 09 | [S09_Sistemas_Multiagentes_con_LangChain_y_LangGraph.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S09_Sistemas_Multiagentes_con_LangChain_y_LangGraph.md) | `S09 Sistemas multiagentes con LangChai_.pdf` | LCEL, Pydantic, RAG, LangGraph (`StateGraph`, ciclos, checkpoint, HITL) |
+| 11 | [S11_Deep_Agents_y_Prompts_Avanzados.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S11_Deep_Agents_y_Prompts_Avanzados.md) | `S11 L 202620 Deep_Agents_y_Prompts_Avanzados_UPAO_ISIA.pdf` | Deep Agents (4 pilares + 4 frenos), 6 bloques de prompt, suite 60/25/15 |
+| 12 | [S12_Despliegue_Multiagentes_AWS.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S12_Despliegue_Multiagentes_AWS.md) | `S12 202620_Despliegue_Multiagentes_AWS_UPAO_ISIA.pdf` | AgentCore Runtime, vistas componentes/arquitectura, aislamiento multitenant |
+| 13 | [S13_ROI_y_TCO_de_la_Automatizacion.md](file:///home/jeancdevx/dev/aquaclean-automa/docs/teoria/S13_ROI_y_TCO_de_la_Automatizacion.md) | `S13_ROI_y_TCO_de_la_Automatizacion_UPAO_ISIA.pdf` | TCO 3 capas, ROI, Payback, VAN, doble retorno multitenant, FinOps |
