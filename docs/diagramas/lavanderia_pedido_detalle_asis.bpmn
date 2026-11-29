@@ -1,0 +1,1067 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Lavanderia_ASIS" targetNamespace="http://aquaclean-automa.pe/bpmn" exporter="AquaClean BPMN Senior Generator" exporterVersion="2.0">
+  <bpmn:error id="Error_IncidenciaPrenda" name="Incidencia de prenda dañada o extraviada" errorCode="ERR_PRENDA_INCIDENCIA"/>
+  <bpmn:collaboration id="Collaboration_Defs_Lavanderia_ASIS">
+    <bpmn:participant id="Pool_Cliente" name="Cliente (Consumidor al Detalle)"/>
+    <bpmn:participant id="Pool_Lavanderia" name="Lavandería Comercial — Gestionar Pedido de Lavandería al Detalle (AS-IS)" processRef="Process_Lavanderia_ASIS"/>
+    <bpmn:messageFlow id="MF01" sourceRef="Pool_Cliente" targetRef="Start_Recepcion" name="Prendas / solicitud"/>
+    <bpmn:messageFlow id="MF02" sourceRef="Task_CobrarAnticipo" targetRef="Pool_Cliente" name="Papeleta física"/>
+    <bpmn:messageFlow id="MF03" sourceRef="Task_AvisarRetraso" targetRef="Pool_Cliente" name="Aviso de retraso"/>
+    <bpmn:messageFlow id="MF04" sourceRef="Task_AvisarListo" targetRef="Pool_Cliente" name="Aviso WhatsApp manual"/>
+    <bpmn:messageFlow id="MF05" sourceRef="Pool_Cliente" targetRef="Ev_ClienteRetira1" name="Cliente se presenta"/>
+    <bpmn:messageFlow id="MF06" sourceRef="Task_RecordatorioManual" targetRef="Pool_Cliente" name="Recordatorio manual"/>
+    <bpmn:messageFlow id="MF07" sourceRef="Task_CobrarSaldo" targetRef="Pool_Cliente" name="Prendas y comprobante"/>
+    <bpmn:messageFlow id="MF08" sourceRef="Pool_Cliente" targetRef="Ev_ClienteRetira2" name="Cliente se presenta (2.º aviso)"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Lavanderia_ASIS" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_Lavanderia_ASIS">
+      <bpmn:lane id="Lane_Mostrador" name="Mostrador / Recepción">
+        <bpmn:flowNodeRef>Start_Recepcion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Inspeccionar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Aptas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AdvertirRiesgo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Autoriza</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DevolverPrendas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Rechazado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergeAptas</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PesarCotizar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AnotarMarcar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CobrarAnticipo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_EsperaCarga</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergePlanta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AvisarRetraso</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Retraso</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AvisarListo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_EvRetiro1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_ClienteRetira1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Timer48h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecordatorioManual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_EvRetiro2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_ClienteRetira2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Timer30d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergeRetiro</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EntregarRevisar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Conforme</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CobrarSaldo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CerrarOrden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Entregada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_ReqReproceso</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegNotaReproc</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Planta" name="Planta de Lavado y Acabado">
+        <bpmn:flowNodeRef>SubProcess_Planta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_PlazoExcedido</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_IncidenciaPrenda</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Admin" name="Administración / Supervisión">
+        <bpmn:flowNodeRef>GW_MergeIncid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NegociarComp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarAjuste</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Incidencia</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CerrarAbandono</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Abandono</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Recepcion" name="Solicitud de servicio recibida">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_Recepcion_ed"/>
+    </bpmn:startEvent>
+    <bpmn:manualTask id="Task_Inspeccionar" name="Inspeccionar prendas y verificar bolsillos">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="GW_Aptas" name="¿Prendas aptas sin riesgo especial?">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Task_AdvertirRiesgo" name="Advertir riesgo y solicitar descargo firmado">
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="GW_Autoriza" name="¿Cliente autoriza el servicio?">
+      <bpmn:incoming>F05</bpmn:incoming>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Task_DevolverPrendas" name="Devolver prendas al cliente">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="End_Rechazado" name="Servicio rechazado por cliente">
+      <bpmn:incoming>F08</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_MergeAptas">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Task_PesarCotizar" name="Contar, pesar y calcular tarifa manualmente">
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="Task_AnotarMarcar" name="Anotar orden en cuaderno y marcar prendas">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_Cuaderno1">
+        <bpmn:targetRef>DS_Cuaderno</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:manualTask>
+    <bpmn:userTask id="Task_CobrarAnticipo" name="Cobrar anticipo y entregar papeleta física">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_Caja1">
+        <bpmn:targetRef>DS_CajaExcel</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Ev_EsperaCarga" name="Esperar acumulación de carga (2–4 h)">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Ev_EsperaCarga_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_MergePlanta">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:incoming>F34</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="SubProcess_Planta" name="Procesar prendas en planta">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+      <bpmn:startEvent id="SubStart_Planta" name="Ingreso a planta">
+        <bpmn:outgoing>SF01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:manualTask id="SubTask_Clasificar" name="Clasificar prendas por color, tela y servicio">
+        <bpmn:incoming>SF01</bpmn:incoming>
+        <bpmn:outgoing>SF02</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:exclusiveGateway id="SubGW_MergePre">
+        <bpmn:incoming>SF02</bpmn:incoming>
+        <bpmn:incoming>SF11</bpmn:incoming>
+        <bpmn:outgoing>SF03</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:manualTask id="SubTask_Pretratar" name="Pretratar y desmanchar prendas">
+        <bpmn:incoming>SF03</bpmn:incoming>
+        <bpmn:outgoing>SF04</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:manualTask id="SubTask_LavarSecar" name="Lavar y secar prendas según tipo">
+        <bpmn:incoming>SF04</bpmn:incoming>
+        <bpmn:outgoing>SF05</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:manualTask id="SubTask_Planchar" name="Planchar y doblar prendas">
+        <bpmn:incoming>SF05</bpmn:incoming>
+        <bpmn:outgoing>SF06</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:manualTask id="SubTask_QC" name="Inspeccionar calidad del acabado">
+        <bpmn:incoming>SF06</bpmn:incoming>
+        <bpmn:outgoing>SF07</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:exclusiveGateway id="SubGW_QC" name="¿Acabado conforme?">
+        <bpmn:incoming>SF07</bpmn:incoming>
+        <bpmn:outgoing>SF08</bpmn:outgoing>
+        <bpmn:outgoing>SF09</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:manualTask id="SubTask_Ensamblar" name="Ensamblar pedido, empacar y ubicar en anaquel">
+        <bpmn:incoming>SF08</bpmn:incoming>
+        <bpmn:outgoing>SF13</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:exclusiveGateway id="SubGW_Completo" name="¿Pedido completo?">
+        <bpmn:incoming>SF13</bpmn:incoming>
+        <bpmn:outgoing>SF14</bpmn:outgoing>
+        <bpmn:outgoing>SF15</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="SubGW_MergeListo">
+        <bpmn:incoming>SF14</bpmn:incoming>
+        <bpmn:incoming>SF18</bpmn:incoming>
+        <bpmn:outgoing>SF19</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="SubEnd_Listo" name="Prendas listas en anaquel">
+        <bpmn:incoming>SF19</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:manualTask id="SubTask_EvalReproc" name="Evaluar viabilidad de reproceso">
+        <bpmn:incoming>SF09</bpmn:incoming>
+        <bpmn:outgoing>SF10</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:exclusiveGateway id="SubGW_Recuperable" name="¿Recuperable sin daño?">
+        <bpmn:incoming>SF10</bpmn:incoming>
+        <bpmn:outgoing>SF11</bpmn:outgoing>
+        <bpmn:outgoing>SF12</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="SubEnd_ErrDanada" name="Prenda dañada">
+        <bpmn:incoming>SF12</bpmn:incoming>
+        <bpmn:errorEventDefinition id="SubEnd_ErrDanada_ed" errorRef="Error_IncidenciaPrenda"/>
+      </bpmn:endEvent>
+      <bpmn:manualTask id="SubTask_BuscarPrenda" name="Buscar prenda en planta y otros paquetes">
+        <bpmn:incoming>SF15</bpmn:incoming>
+        <bpmn:outgoing>SF16</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:exclusiveGateway id="SubGW_Hallada" name="¿Prenda ubicada?">
+        <bpmn:incoming>SF16</bpmn:incoming>
+        <bpmn:outgoing>SF17</bpmn:outgoing>
+        <bpmn:outgoing>SF18</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="SubEnd_ErrExtraviada" name="Prenda extraviada">
+        <bpmn:incoming>SF17</bpmn:incoming>
+        <bpmn:errorEventDefinition id="SubEnd_ErrExtraviada_ed" errorRef="Error_IncidenciaPrenda"/>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="SF01" sourceRef="SubStart_Planta" targetRef="SubTask_Clasificar"/>
+      <bpmn:sequenceFlow id="SF02" sourceRef="SubTask_Clasificar" targetRef="SubGW_MergePre"/>
+      <bpmn:sequenceFlow id="SF03" sourceRef="SubGW_MergePre" targetRef="SubTask_Pretratar"/>
+      <bpmn:sequenceFlow id="SF04" sourceRef="SubTask_Pretratar" targetRef="SubTask_LavarSecar"/>
+      <bpmn:sequenceFlow id="SF05" sourceRef="SubTask_LavarSecar" targetRef="SubTask_Planchar"/>
+      <bpmn:sequenceFlow id="SF06" sourceRef="SubTask_Planchar" targetRef="SubTask_QC"/>
+      <bpmn:sequenceFlow id="SF07" sourceRef="SubTask_QC" targetRef="SubGW_QC"/>
+      <bpmn:sequenceFlow id="SF08" sourceRef="SubGW_QC" targetRef="SubTask_Ensamblar" name="Sí"/>
+      <bpmn:sequenceFlow id="SF09" sourceRef="SubGW_QC" targetRef="SubTask_EvalReproc" name="No"/>
+      <bpmn:sequenceFlow id="SF10" sourceRef="SubTask_EvalReproc" targetRef="SubGW_Recuperable"/>
+      <bpmn:sequenceFlow id="SF11" sourceRef="SubGW_Recuperable" targetRef="SubGW_MergePre" name="Sí (reprocesar · 16,7%)"/>
+      <bpmn:sequenceFlow id="SF12" sourceRef="SubGW_Recuperable" targetRef="SubEnd_ErrDanada" name="No (daño)"/>
+      <bpmn:sequenceFlow id="SF13" sourceRef="SubTask_Ensamblar" targetRef="SubGW_Completo"/>
+      <bpmn:sequenceFlow id="SF14" sourceRef="SubGW_Completo" targetRef="SubGW_MergeListo" name="Sí"/>
+      <bpmn:sequenceFlow id="SF15" sourceRef="SubGW_Completo" targetRef="SubTask_BuscarPrenda" name="No (falta)"/>
+      <bpmn:sequenceFlow id="SF16" sourceRef="SubTask_BuscarPrenda" targetRef="SubGW_Hallada"/>
+      <bpmn:sequenceFlow id="SF17" sourceRef="SubGW_Hallada" targetRef="SubEnd_ErrExtraviada" name="No"/>
+      <bpmn:sequenceFlow id="SF18" sourceRef="SubGW_Hallada" targetRef="SubGW_MergeListo" name="Sí (reubicada)"/>
+      <bpmn:sequenceFlow id="SF19" sourceRef="SubGW_MergeListo" targetRef="SubEnd_Listo"/>
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="BE_PlazoExcedido" name="Plazo comprometido excedido" attachedToRef="SubProcess_Planta" cancelActivity="false">
+      <bpmn:outgoing>F15</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="BE_PlazoExcedido_ed"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BE_IncidenciaPrenda" name="Prenda dañada o extraviada" attachedToRef="SubProcess_Planta" cancelActivity="true">
+      <bpmn:outgoing>F35</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="BE_IncidenciaPrenda_ed" errorRef="Error_IncidenciaPrenda"/>
+    </bpmn:boundaryEvent>
+    <bpmn:manualTask id="Task_AvisarRetraso" name="Informar retraso manualmente al cliente">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="End_Retraso" name="Retraso notificado">
+      <bpmn:incoming>F16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:manualTask id="Task_AvisarListo" name="Avisar disponibilidad al cliente (si hay tiempo)">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:eventBasedGateway id="GW_EvRetiro1" name="¿Qué ocurre primero (48 h)?">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Ev_ClienteRetira1" name="Cliente acude a retirar">
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:outgoing>F25</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Ev_ClienteRetira1_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Ev_Timer48h" name="48 h sin retiro">
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:outgoing>F21</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Ev_Timer48h_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:manualTask id="Task_RecordatorioManual" name="Enviar recordatorio manual por WhatsApp">
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:eventBasedGateway id="GW_EvRetiro2" name="¿Retira antes de 30 días?">
+      <bpmn:incoming>F22</bpmn:incoming>
+      <bpmn:outgoing>F23</bpmn:outgoing>
+      <bpmn:outgoing>F24</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Ev_ClienteRetira2" name="Cliente acude tras recordatorio">
+      <bpmn:incoming>F23</bpmn:incoming>
+      <bpmn:outgoing>F26</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Ev_ClienteRetira2_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Ev_Timer30d" name="30 días sin reclamo">
+      <bpmn:incoming>F24</bpmn:incoming>
+      <bpmn:outgoing>F40</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Ev_Timer30d_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_MergeRetiro">
+      <bpmn:incoming>F25</bpmn:incoming>
+      <bpmn:incoming>F26</bpmn:incoming>
+      <bpmn:outgoing>F27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Task_EntregarRevisar" name="Buscar paquete en anaquel y entregar para revisión">
+      <bpmn:incoming>F27</bpmn:incoming>
+      <bpmn:outgoing>F28</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="GW_Conforme" name="¿Cliente conforme con las prendas?">
+      <bpmn:incoming>F28</bpmn:incoming>
+      <bpmn:outgoing>F29</bpmn:outgoing>
+      <bpmn:outgoing>F32</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_CobrarSaldo" name="Cobrar saldo pendiente y emitir comprobante">
+      <bpmn:incoming>F29</bpmn:incoming>
+      <bpmn:outgoing>F30</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:manualTask id="Task_CerrarOrden" name="Registrar firma de conformidad y cerrar orden">
+      <bpmn:incoming>F30</bpmn:incoming>
+      <bpmn:outgoing>F31</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="End_Entregada" name="Orden entregada y cobrada">
+      <bpmn:incoming>F31</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_ReqReproceso" name="¿Requiere reproceso en planta?">
+      <bpmn:incoming>F32</bpmn:incoming>
+      <bpmn:outgoing>F33</bpmn:outgoing>
+      <bpmn:outgoing>F36</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Task_RegNotaReproc" name="Registrar nota de reproceso y remitir a planta">
+      <bpmn:incoming>F33</bpmn:incoming>
+      <bpmn:outgoing>F34</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="GW_MergeIncid">
+      <bpmn:incoming>F35</bpmn:incoming>
+      <bpmn:incoming>F36</bpmn:incoming>
+      <bpmn:outgoing>F37</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="Task_NegociarComp" name="Evaluar incidencia y negociar compensación con cliente">
+      <bpmn:incoming>F37</bpmn:incoming>
+      <bpmn:outgoing>F38</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="Task_RegistrarAjuste" name="Registrar ajuste en caja y cerrar orden con incidencia">
+      <bpmn:incoming>F38</bpmn:incoming>
+      <bpmn:outgoing>F39</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Incidencia" name="Orden cerrada con incidencia">
+      <bpmn:incoming>F39</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:manualTask id="Task_CerrarAbandono" name="Trasladar prendas a depósito de abandono y cerrar folio">
+      <bpmn:incoming>F40</bpmn:incoming>
+      <bpmn:outgoing>F41</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="End_Abandono" name="Orden cerrada por abandono">
+      <bpmn:incoming>F41</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DS_Cuaderno" name="Cuaderno de recepción&#10;(talonario físico)"/>
+    <bpmn:dataStoreReference id="DS_CajaExcel" name="Excel «Caja diaria»&#10;(registro separado)"/>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start_Recepcion" targetRef="Task_Inspeccionar"/>
+    <bpmn:sequenceFlow id="F02" sourceRef="Task_Inspeccionar" targetRef="GW_Aptas"/>
+    <bpmn:sequenceFlow id="F03" sourceRef="GW_Aptas" targetRef="GW_MergeAptas" name="Sí"/>
+    <bpmn:sequenceFlow id="F04" sourceRef="GW_Aptas" targetRef="Task_AdvertirRiesgo" name="No (riesgo)"/>
+    <bpmn:sequenceFlow id="F05" sourceRef="Task_AdvertirRiesgo" targetRef="GW_Autoriza"/>
+    <bpmn:sequenceFlow id="F06" sourceRef="GW_Autoriza" targetRef="GW_MergeAptas" name="Sí"/>
+    <bpmn:sequenceFlow id="F07" sourceRef="GW_Autoriza" targetRef="Task_DevolverPrendas" name="No"/>
+    <bpmn:sequenceFlow id="F08" sourceRef="Task_DevolverPrendas" targetRef="End_Rechazado"/>
+    <bpmn:sequenceFlow id="F09" sourceRef="GW_MergeAptas" targetRef="Task_PesarCotizar"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Task_PesarCotizar" targetRef="Task_AnotarMarcar"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Task_AnotarMarcar" targetRef="Task_CobrarAnticipo"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Task_CobrarAnticipo" targetRef="Ev_EsperaCarga"/>
+    <bpmn:sequenceFlow id="F13" sourceRef="Ev_EsperaCarga" targetRef="GW_MergePlanta"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="GW_MergePlanta" targetRef="SubProcess_Planta"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="BE_PlazoExcedido" targetRef="Task_AvisarRetraso"/>
+    <bpmn:sequenceFlow id="F16" sourceRef="Task_AvisarRetraso" targetRef="End_Retraso"/>
+    <bpmn:sequenceFlow id="F17" sourceRef="SubProcess_Planta" targetRef="Task_AvisarListo"/>
+    <bpmn:sequenceFlow id="F18" sourceRef="Task_AvisarListo" targetRef="GW_EvRetiro1"/>
+    <bpmn:sequenceFlow id="F19" sourceRef="GW_EvRetiro1" targetRef="Ev_ClienteRetira1"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="GW_EvRetiro1" targetRef="Ev_Timer48h"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="Ev_Timer48h" targetRef="Task_RecordatorioManual"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="Task_RecordatorioManual" targetRef="GW_EvRetiro2"/>
+    <bpmn:sequenceFlow id="F23" sourceRef="GW_EvRetiro2" targetRef="Ev_ClienteRetira2"/>
+    <bpmn:sequenceFlow id="F24" sourceRef="GW_EvRetiro2" targetRef="Ev_Timer30d"/>
+    <bpmn:sequenceFlow id="F25" sourceRef="Ev_ClienteRetira1" targetRef="GW_MergeRetiro"/>
+    <bpmn:sequenceFlow id="F26" sourceRef="Ev_ClienteRetira2" targetRef="GW_MergeRetiro"/>
+    <bpmn:sequenceFlow id="F27" sourceRef="GW_MergeRetiro" targetRef="Task_EntregarRevisar"/>
+    <bpmn:sequenceFlow id="F28" sourceRef="Task_EntregarRevisar" targetRef="GW_Conforme"/>
+    <bpmn:sequenceFlow id="F29" sourceRef="GW_Conforme" targetRef="Task_CobrarSaldo" name="Sí"/>
+    <bpmn:sequenceFlow id="F30" sourceRef="Task_CobrarSaldo" targetRef="Task_CerrarOrden"/>
+    <bpmn:sequenceFlow id="F31" sourceRef="Task_CerrarOrden" targetRef="End_Entregada"/>
+    <bpmn:sequenceFlow id="F32" sourceRef="GW_Conforme" targetRef="GW_ReqReproceso" name="No"/>
+    <bpmn:sequenceFlow id="F33" sourceRef="GW_ReqReproceso" targetRef="Task_RegNotaReproc" name="Sí"/>
+    <bpmn:sequenceFlow id="F34" sourceRef="Task_RegNotaReproc" targetRef="GW_MergePlanta"/>
+    <bpmn:sequenceFlow id="F35" sourceRef="BE_IncidenciaPrenda" targetRef="GW_MergeIncid"/>
+    <bpmn:sequenceFlow id="F36" sourceRef="GW_ReqReproceso" targetRef="GW_MergeIncid" name="No (daño irreversible)"/>
+    <bpmn:sequenceFlow id="F37" sourceRef="GW_MergeIncid" targetRef="Task_NegociarComp"/>
+    <bpmn:sequenceFlow id="F38" sourceRef="Task_NegociarComp" targetRef="Task_RegistrarAjuste"/>
+    <bpmn:sequenceFlow id="F39" sourceRef="Task_RegistrarAjuste" targetRef="End_Incidencia"/>
+    <bpmn:sequenceFlow id="F40" sourceRef="Ev_Timer30d" targetRef="Task_CerrarAbandono"/>
+    <bpmn:sequenceFlow id="F41" sourceRef="Task_CerrarAbandono" targetRef="End_Abandono"/>
+    <bpmn:textAnnotation id="Ann_LB">
+      <bpmn:text>Línea base (tenant piloto, n=18):
+• Volumen: 618 órdenes/mes
+• Ciclo mediano: 26,42 h (máx: 166,5 h)
+• Trabajo efectivo: 25,5 min | PCE: 1,6%
+• Reproceso: 16,7% (3/18 casos)</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Dolor">
+      <bpmn:text>Cuello de botella principal (entrevista):
+El aviso por WhatsApp depende de la memoria
+del mostrador; sin registro genera esperas de
+hasta 6+ días en anaquel y folios sin cerrar.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_DobleReg">
+      <bpmn:text>Riesgo AS-IS: doble registro desconectado
+(cuaderno talonario vs Excel de caja) y
+cálculo tarifario manual / de memoria.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Ann_Dolor" sourceRef="Task_AvisarListo" targetRef="Ann_Dolor"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Defs_Lavanderia_ASIS">
+    <bpmndi:BPMNPlane id="BPMNPlane_Defs_Lavanderia_ASIS" bpmnElement="Collaboration_Defs_Lavanderia_ASIS">
+      <bpmndi:BPMNShape id="Pool_Cliente_di" bpmnElement="Pool_Cliente" isHorizontal="true">
+        <dc:Bounds x="160" y="50" width="3740" height="90"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_Lavanderia_di" bpmnElement="Pool_Lavanderia" isHorizontal="true">
+        <dc:Bounds x="160" y="200" width="3740" height="1110"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Mostrador_di" bpmnElement="Lane_Mostrador" isHorizontal="true">
+        <dc:Bounds x="190" y="200" width="3710" height="410"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Planta_di" bpmnElement="Lane_Planta" isHorizontal="true">
+        <dc:Bounds x="190" y="610" width="3710" height="420"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Admin_di" bpmnElement="Lane_Admin" isHorizontal="true">
+        <dc:Bounds x="190" y="1030" width="3710" height="280"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_Cuaderno_di" bpmnElement="DS_Cuaderno">
+        <dc:Bounds x="895" y="220" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="860" y="272" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_CajaExcel_di" bpmnElement="DS_CajaExcel">
+        <dc:Bounds x="1065" y="220" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1030" y="272" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Recepcion_di" bpmnElement="Start_Recepcion">
+        <dc:Bounds x="240" y="342" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="210" y="384" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Inspeccionar_di" bpmnElement="Task_Inspeccionar">
+        <dc:Bounds x="320" y="320" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Aptas_di" bpmnElement="GW_Aptas" isMarkerVisible="true">
+        <dc:Bounds x="490" y="335" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="465" y="292" width="100" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AdvertirRiesgo_di" bpmnElement="Task_AdvertirRiesgo">
+        <dc:Bounds x="452" y="470" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Autoriza_di" bpmnElement="GW_Autoriza" isMarkerVisible="true">
+        <dc:Bounds x="625" y="485" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="605" y="540" width="90" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DevolverPrendas_di" bpmnElement="Task_DevolverPrendas">
+        <dc:Bounds x="725" y="470" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Rechazado_di" bpmnElement="End_Rechazado">
+        <dc:Bounds x="895" y="492" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="865" y="534" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeAptas_di" bpmnElement="GW_MergeAptas" isMarkerVisible="true">
+        <dc:Bounds x="625" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PesarCotizar_di" bpmnElement="Task_PesarCotizar">
+        <dc:Bounds x="720" y="320" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnotarMarcar_di" bpmnElement="Task_AnotarMarcar">
+        <dc:Bounds x="885" y="320" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CobrarAnticipo_di" bpmnElement="Task_CobrarAnticipo">
+        <dc:Bounds x="1050" y="320" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_EsperaCarga_di" bpmnElement="Ev_EsperaCarga">
+        <dc:Bounds x="1220" y="342" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1185" y="384" width="108" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergePlanta_di" bpmnElement="GW_MergePlanta" isMarkerVisible="true">
+        <dc:Bounds x="1300" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_Planta_di" bpmnElement="SubProcess_Planta" isExpanded="true">
+        <dc:Bounds x="980" y="645" width="1520" height="355"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubStart_Planta_di" bpmnElement="SubStart_Planta">
+        <dc:Bounds x="1005" y="722" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="985" y="764" width="78" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_Clasificar_di" bpmnElement="SubTask_Clasificar">
+        <dc:Bounds x="1080" y="700" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubGW_MergePre_di" bpmnElement="SubGW_MergePre" isMarkerVisible="true">
+        <dc:Bounds x="1235" y="715" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_Pretratar_di" bpmnElement="SubTask_Pretratar">
+        <dc:Bounds x="1320" y="700" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_LavarSecar_di" bpmnElement="SubTask_LavarSecar">
+        <dc:Bounds x="1475" y="700" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_Planchar_di" bpmnElement="SubTask_Planchar">
+        <dc:Bounds x="1630" y="700" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_QC_di" bpmnElement="SubTask_QC">
+        <dc:Bounds x="1785" y="700" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubGW_QC_di" bpmnElement="SubGW_QC" isMarkerVisible="true">
+        <dc:Bounds x="1940" y="715" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1925" y="678" width="80" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_Ensamblar_di" bpmnElement="SubTask_Ensamblar">
+        <dc:Bounds x="2035" y="700" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubGW_Completo_di" bpmnElement="SubGW_Completo" isMarkerVisible="true">
+        <dc:Bounds x="2205" y="715" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2190" y="678" width="80" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubGW_MergeListo_di" bpmnElement="SubGW_MergeListo" isMarkerVisible="true">
+        <dc:Bounds x="2310" y="715" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEnd_Listo_di" bpmnElement="SubEnd_Listo">
+        <dc:Bounds x="2415" y="722" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2388" y="764" width="90" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_EvalReproc_di" bpmnElement="SubTask_EvalReproc">
+        <dc:Bounds x="1805" y="865" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubGW_Recuperable_di" bpmnElement="SubGW_Recuperable" isMarkerVisible="true">
+        <dc:Bounds x="1685" y="880" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1662" y="845" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEnd_ErrDanada_di" bpmnElement="SubEnd_ErrDanada">
+        <dc:Bounds x="1555" y="887" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1533" y="928" width="80" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_BuscarPrenda_di" bpmnElement="SubTask_BuscarPrenda">
+        <dc:Bounds x="2170" y="865" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubGW_Hallada_di" bpmnElement="SubGW_Hallada" isMarkerVisible="true">
+        <dc:Bounds x="2060" y="880" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2042" y="845" width="86" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEnd_ErrExtraviada_di" bpmnElement="SubEnd_ErrExtraviada">
+        <dc:Bounds x="1965" y="887" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1938" y="928" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_PlazoExcedido_di" bpmnElement="BE_PlazoExcedido">
+        <dc:Bounds x="1562" y="627" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1605" y="616" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_IncidenciaPrenda_di" bpmnElement="BE_IncidenciaPrenda">
+        <dc:Bounds x="1742" y="982" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1785" y="986" width="115" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AvisarRetraso_di" bpmnElement="Task_AvisarRetraso">
+        <dc:Bounds x="1515" y="470" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Retraso_di" bpmnElement="End_Retraso">
+        <dc:Bounds x="1700" y="492" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1674" y="534" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AvisarListo_di" bpmnElement="Task_AvisarListo">
+        <dc:Bounds x="2575" y="320" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_EvRetiro1_di" bpmnElement="GW_EvRetiro1">
+        <dc:Bounds x="2755" y="335" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2730" y="294" width="102" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_ClienteRetira1_di" bpmnElement="Ev_ClienteRetira1">
+        <dc:Bounds x="2860" y="342" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2830" y="384" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_Timer48h_di" bpmnElement="Ev_Timer48h">
+        <dc:Bounds x="2762" y="472" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2695" y="480" width="62" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecordatorioManual_di" bpmnElement="Task_RecordatorioManual">
+        <dc:Bounds x="2840" y="450" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_EvRetiro2_di" bpmnElement="GW_EvRetiro2">
+        <dc:Bounds x="3015" y="465" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2990" y="424" width="100" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_ClienteRetira2_di" bpmnElement="Ev_ClienteRetira2">
+        <dc:Bounds x="3110" y="472" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3078" y="514" width="100" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_Timer30d_di" bpmnElement="Ev_Timer30d">
+        <dc:Bounds x="3022" y="558" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2930" y="566" width="86" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeRetiro_di" bpmnElement="GW_MergeRetiro" isMarkerVisible="true">
+        <dc:Bounds x="3103" y="335" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EntregarRevisar_di" bpmnElement="Task_EntregarRevisar">
+        <dc:Bounds x="3195" y="320" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Conforme_di" bpmnElement="GW_Conforme" isMarkerVisible="true">
+        <dc:Bounds x="3375" y="335" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3350" y="292" width="102" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CobrarSaldo_di" bpmnElement="Task_CobrarSaldo">
+        <dc:Bounds x="3475" y="320" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CerrarOrden_di" bpmnElement="Task_CerrarOrden">
+        <dc:Bounds x="3645" y="320" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Entregada_di" bpmnElement="End_Entregada">
+        <dc:Bounds x="3820" y="342" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3790" y="384" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_ReqReproceso_di" bpmnElement="GW_ReqReproceso" isMarkerVisible="true">
+        <dc:Bounds x="3375" y="475" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3280" y="480" width="90" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegNotaReproc_di" bpmnElement="Task_RegNotaReproc">
+        <dc:Bounds x="3475" y="460" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeIncid_di" bpmnElement="GW_MergeIncid" isMarkerVisible="true">
+        <dc:Bounds x="1735" y="1105" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NegociarComp_di" bpmnElement="Task_NegociarComp">
+        <dc:Bounds x="1835" y="1090" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarAjuste_di" bpmnElement="Task_RegistrarAjuste">
+        <dc:Bounds x="2035" y="1090" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Incidencia_di" bpmnElement="End_Incidencia">
+        <dc:Bounds x="2235" y="1112" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2205" y="1154" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CerrarAbandono_di" bpmnElement="Task_CerrarAbandono">
+        <dc:Bounds x="2965" y="1090" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Abandono_di" bpmnElement="End_Abandono">
+        <dc:Bounds x="3170" y="1112" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3140" y="1154" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_LB_di" bpmnElement="Ann_LB">
+        <dc:Bounds x="230" y="650" width="265" height="95"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Dolor_di" bpmnElement="Ann_Dolor">
+        <dc:Bounds x="2555" y="650" width="265" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_DobleReg_di" bpmnElement="Ann_DobleReg">
+        <dc:Bounds x="550" y="650" width="250" height="65"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DOA_Cuaderno1_di" bpmnElement="DOA_Cuaderno1">
+        <di:waypoint x="947" y="320"/>
+        <di:waypoint x="947" y="290"/>
+        <di:waypoint x="920" y="290"/>
+        <di:waypoint x="920" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Caja1_di" bpmnElement="DOA_Caja1">
+        <di:waypoint x="1112" y="320"/>
+        <di:waypoint x="1112" y="290"/>
+        <di:waypoint x="1090" y="290"/>
+        <di:waypoint x="1090" y="270"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01">
+        <di:waypoint x="276" y="360"/>
+        <di:waypoint x="320" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02">
+        <di:waypoint x="445" y="360"/>
+        <di:waypoint x="490" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03">
+        <di:waypoint x="540" y="360"/>
+        <di:waypoint x="625" y="360"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="568" y="342" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04">
+        <di:waypoint x="515" y="385"/>
+        <di:waypoint x="515" y="470"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="520" y="418" width="65" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05">
+        <di:waypoint x="577" y="510"/>
+        <di:waypoint x="625" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06">
+        <di:waypoint x="650" y="485"/>
+        <di:waypoint x="650" y="385"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="655" y="425" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07">
+        <di:waypoint x="675" y="510"/>
+        <di:waypoint x="725" y="510"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="692" y="492" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08">
+        <di:waypoint x="845" y="510"/>
+        <di:waypoint x="895" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09">
+        <di:waypoint x="675" y="360"/>
+        <di:waypoint x="720" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="845" y="360"/>
+        <di:waypoint x="885" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="1010" y="360"/>
+        <di:waypoint x="1050" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="1175" y="360"/>
+        <di:waypoint x="1220" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="1256" y="360"/>
+        <di:waypoint x="1300" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF01_di" bpmnElement="SF01">
+        <di:waypoint x="1041" y="740"/>
+        <di:waypoint x="1080" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF02_di" bpmnElement="SF02">
+        <di:waypoint x="1200" y="740"/>
+        <di:waypoint x="1235" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF03_di" bpmnElement="SF03">
+        <di:waypoint x="1285" y="740"/>
+        <di:waypoint x="1320" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF04_di" bpmnElement="SF04">
+        <di:waypoint x="1440" y="740"/>
+        <di:waypoint x="1475" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF05_di" bpmnElement="SF05">
+        <di:waypoint x="1595" y="740"/>
+        <di:waypoint x="1630" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF06_di" bpmnElement="SF06">
+        <di:waypoint x="1750" y="740"/>
+        <di:waypoint x="1785" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF07_di" bpmnElement="SF07">
+        <di:waypoint x="1905" y="740"/>
+        <di:waypoint x="1940" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF08_di" bpmnElement="SF08">
+        <di:waypoint x="1990" y="740"/>
+        <di:waypoint x="2035" y="740"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2004" y="722" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF09_di" bpmnElement="SF09">
+        <di:waypoint x="1965" y="765"/>
+        <di:waypoint x="1965" y="905"/>
+        <di:waypoint x="1925" y="905"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1970" y="825" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF10_di" bpmnElement="SF10">
+        <di:waypoint x="1805" y="905"/>
+        <di:waypoint x="1735" y="905"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF11_di" bpmnElement="SF11">
+        <di:waypoint x="1710" y="930"/>
+        <di:waypoint x="1710" y="975"/>
+        <di:waypoint x="1260" y="975"/>
+        <di:waypoint x="1260" y="765"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1420" y="956" width="130" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF12_di" bpmnElement="SF12">
+        <di:waypoint x="1685" y="905"/>
+        <di:waypoint x="1591" y="905"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1610" y="886" width="62" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF13_di" bpmnElement="SF13">
+        <di:waypoint x="2165" y="740"/>
+        <di:waypoint x="2205" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF14_di" bpmnElement="SF14">
+        <di:waypoint x="2255" y="740"/>
+        <di:waypoint x="2310" y="740"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2272" y="722" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF15_di" bpmnElement="SF15">
+        <di:waypoint x="2230" y="765"/>
+        <di:waypoint x="2230" y="865"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2235" y="808" width="60" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF16_di" bpmnElement="SF16">
+        <di:waypoint x="2170" y="905"/>
+        <di:waypoint x="2110" y="905"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF17_di" bpmnElement="SF17">
+        <di:waypoint x="2060" y="905"/>
+        <di:waypoint x="2001" y="905"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2022" y="886" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF18_di" bpmnElement="SF18">
+        <di:waypoint x="2085" y="930"/>
+        <di:waypoint x="2085" y="970"/>
+        <di:waypoint x="2335" y="970"/>
+        <di:waypoint x="2335" y="765"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2240" y="952" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF19_di" bpmnElement="SF19">
+        <di:waypoint x="2360" y="740"/>
+        <di:waypoint x="2415" y="740"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1325" y="385"/>
+        <di:waypoint x="1325" y="645"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="1580" y="627"/>
+        <di:waypoint x="1580" y="550"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="1645" y="510"/>
+        <di:waypoint x="1700" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="2500" y="822"/>
+        <di:waypoint x="2540" y="822"/>
+        <di:waypoint x="2540" y="360"/>
+        <di:waypoint x="2575" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="2710" y="360"/>
+        <di:waypoint x="2755" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="2805" y="360"/>
+        <di:waypoint x="2860" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <di:waypoint x="2780" y="385"/>
+        <di:waypoint x="2780" y="472"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
+        <di:waypoint x="2798" y="490"/>
+        <di:waypoint x="2840" y="490"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22">
+        <di:waypoint x="2970" y="490"/>
+        <di:waypoint x="3015" y="490"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F23_di" bpmnElement="F23">
+        <di:waypoint x="3065" y="490"/>
+        <di:waypoint x="3110" y="490"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F24_di" bpmnElement="F24">
+        <di:waypoint x="3040" y="515"/>
+        <di:waypoint x="3040" y="558"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F25_di" bpmnElement="F25">
+        <di:waypoint x="2896" y="360"/>
+        <di:waypoint x="3103" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F26_di" bpmnElement="F26">
+        <di:waypoint x="3128" y="472"/>
+        <di:waypoint x="3128" y="385"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F27_di" bpmnElement="F27">
+        <di:waypoint x="3153" y="360"/>
+        <di:waypoint x="3195" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F28_di" bpmnElement="F28">
+        <di:waypoint x="3330" y="360"/>
+        <di:waypoint x="3375" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F29_di" bpmnElement="F29">
+        <di:waypoint x="3425" y="360"/>
+        <di:waypoint x="3475" y="360"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3442" y="342" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F30_di" bpmnElement="F30">
+        <di:waypoint x="3605" y="360"/>
+        <di:waypoint x="3645" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F31_di" bpmnElement="F31">
+        <di:waypoint x="3775" y="360"/>
+        <di:waypoint x="3820" y="360"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F32_di" bpmnElement="F32">
+        <di:waypoint x="3400" y="385"/>
+        <di:waypoint x="3400" y="475"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3406" y="425" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F33_di" bpmnElement="F33">
+        <di:waypoint x="3425" y="500"/>
+        <di:waypoint x="3475" y="500"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3442" y="482" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F34_di" bpmnElement="F34">
+        <di:waypoint x="3605" y="500"/>
+        <di:waypoint x="3625" y="500"/>
+        <di:waypoint x="3625" y="245"/>
+        <di:waypoint x="1325" y="245"/>
+        <di:waypoint x="1325" y="335"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F35_di" bpmnElement="F35">
+        <di:waypoint x="1760" y="1018"/>
+        <di:waypoint x="1760" y="1105"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F36_di" bpmnElement="F36">
+        <di:waypoint x="3400" y="525"/>
+        <di:waypoint x="3400" y="1255"/>
+        <di:waypoint x="1760" y="1255"/>
+        <di:waypoint x="1760" y="1155"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3406" y="560" width="115" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F37_di" bpmnElement="F37">
+        <di:waypoint x="1785" y="1130"/>
+        <di:waypoint x="1835" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F38_di" bpmnElement="F38">
+        <di:waypoint x="1985" y="1130"/>
+        <di:waypoint x="2035" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F39_di" bpmnElement="F39">
+        <di:waypoint x="2185" y="1130"/>
+        <di:waypoint x="2235" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F40_di" bpmnElement="F40">
+        <di:waypoint x="3040" y="594"/>
+        <di:waypoint x="3040" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F41_di" bpmnElement="F41">
+        <di:waypoint x="3115" y="1130"/>
+        <di:waypoint x="3170" y="1130"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF01_di" bpmnElement="MF01">
+        <di:waypoint x="258" y="140"/>
+        <di:waypoint x="258" y="342"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="263" y="165" width="92" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF02_di" bpmnElement="MF02">
+        <di:waypoint x="1135" y="320"/>
+        <di:waypoint x="1135" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1140" y="165" width="80" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF03_di" bpmnElement="MF03">
+        <di:waypoint x="1580" y="470"/>
+        <di:waypoint x="1580" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1585" y="165" width="84" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF04_di" bpmnElement="MF04">
+        <di:waypoint x="2642" y="320"/>
+        <di:waypoint x="2642" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2648" y="165" width="115" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF05_di" bpmnElement="MF05">
+        <di:waypoint x="2878" y="140"/>
+        <di:waypoint x="2878" y="342"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2883" y="165" width="96" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF06_di" bpmnElement="MF06">
+        <di:waypoint x="2925" y="450"/>
+        <di:waypoint x="2925" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2930" y="165" width="102" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF07_di" bpmnElement="MF07">
+        <di:waypoint x="3540" y="320"/>
+        <di:waypoint x="3540" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3545" y="165" width="112" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF08_di" bpmnElement="MF08">
+        <di:waypoint x="3170" y="140"/>
+        <di:waypoint x="3170" y="490"/>
+        <di:waypoint x="3146" y="490"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3175" y="165" width="145" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_Ann_Dolor_di" bpmnElement="Assoc_Ann_Dolor">
+        <di:waypoint x="2642" y="400"/>
+        <di:waypoint x="2687" y="650"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
