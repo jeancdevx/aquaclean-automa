@@ -1,0 +1,127 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "astro": true,
+  "arrowParens": "avoid",
+  "bracketSpacing": true,
+  "htmlWhitespaceSensitivity": "css",
+  "jsxSingleQuote": true,
+  "printWidth": 80,
+  "proseWrap": "always",
+  "quoteProps": "as-needed",
+  "semi": false,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "none",
+  "useTabs": false,
+  "sortImports": {
+    "order": "asc",
+    "ignoreCase": false,
+    "newlinesBetween": true,
+    "internalPattern": ["@/"],
+    "sortSideEffects": false,
+    "customGroups": [
+      {
+        "groupName": "app-core",
+        "elementNamePattern": ["@/core/**"]
+      },
+      {
+        "groupName": "app-common-decorators",
+        "elementNamePattern": ["@/common/decorators/**"]
+      },
+      {
+        "groupName": "app-common-guards",
+        "elementNamePattern": ["@/common/guards/**"]
+      },
+      {
+        "groupName": "app-common-filters",
+        "elementNamePattern": ["@/common/filters/**"]
+      },
+      {
+        "groupName": "app-common-interceptors",
+        "elementNamePattern": ["@/common/interceptors/**"]
+      },
+      {
+        "groupName": "app-common-types",
+        "elementNamePattern": ["@/common/types/**"]
+      },
+      {
+        "groupName": "app-integrations",
+        "elementNamePattern": ["@/integrations/**"]
+      },
+      {
+        "groupName": "app-modules",
+        "elementNamePattern": ["@/modules/**"]
+      },
+      {
+        "groupName": "web-layouts",
+        "elementNamePattern": ["@/layouts/**"]
+      },
+      {
+        "groupName": "web-components",
+        "elementNamePattern": ["@/components/**"]
+      },
+      {
+        "groupName": "web-hooks",
+        "elementNamePattern": ["@/hooks/**"]
+      },
+      {
+        "groupName": "web-helpers",
+        "elementNamePattern": ["@/helpers/**"]
+      },
+      {
+        "groupName": "web-constants",
+        "elementNamePattern": ["@/constants/**"]
+      },
+      {
+        "groupName": "web-styles",
+        "elementNamePattern": ["@/styles/**"]
+      }
+    ],
+    "groups": [
+      ["builtin", "type-builtin"],
+      ["external", "type-external"],
+      "app-core",
+      "app-common-decorators",
+      "app-common-guards",
+      "app-common-filters",
+      "app-common-interceptors",
+      "app-common-types",
+      "app-integrations",
+      "app-modules",
+      "web-layouts",
+      "web-components",
+      "web-hooks",
+      "web-helpers",
+      "web-constants",
+      ["internal", "type-internal", "subpath", "type-subpath"],
+      ["parent", "type-parent"],
+      ["sibling", "type-sibling", "index", "type-index"],
+      "web-styles",
+      "style",
+      "unknown"
+    ]
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./apps/web-portal/src/styles/global.css",
+    "attributes": ["class", "className"],
+    "functions": ["cn", "clsx", "cva"],
+    "preserveWhitespace": false,
+    "preserveDuplicates": false
+  },
+  "ignorePatterns": [
+    ".agents/**",
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/.astro/**",
+    "**/.svelte-kit/**",
+    "automatizacion-proyecto/**",
+    "automation/n8n/**",
+    "docs/**",
+    "pnpm-lock.yaml",
+    "skills-lock.json",
+    "AGENTS.md",
+    "DESIGN.md",
+    "README.md",
+    ".husky/_/**"
+  ]
+}
