@@ -65,3 +65,40 @@ def test_mcp_tool_blocks_risk_order_without_disclaimer():
     )
     assert res["ok"] is False
     assert res["codigo"] == "DESCARGO_OBLIGATORIO"
+
+
+def test_mcp_tool_executes_real_mutation_with_valid_witness():
+    try:
+        from mcp_server.server import create_mcp_server
+    except ImportError:
+        return
+
+    fake_conn_instance = _FakeConn(
+        [
+            [
+                {
+                    "testigo_id": "00000000-0000-0000-0000-000000000001",
+                    "orden_id": "00000000-0000-0000-0000-000000000002",
+                    "accion": "CANCELAR_ORDEN",
+                    "payload_firmado": {"motivo": "Prueba"},
+                }
+            ],
+            [],
+        ]
+    )
+
+    @contextmanager
+    def fake_conn(_tenant_id: str):
+        yield fake_conn_instance
+
+    server = create_mcp_server(conn_factory=fake_conn)
+    tools = {t.name: t for t in server._tool_manager.list_tools()}
+    res = tools["ejecutar_accion_con_testigo"].fn(
+        tenant_id="TEN-LAVA01",
+        testigo_id="00000000-0000-0000-0000-000000000001",
+        aprobador_id="admin-1",
+    )
+    assert res["ok"] is True
+    assert res["ejecutado"] is True
+    assert res["accion"] == "CANCELAR_ORDEN"
+    assert any("UPDATE ordenes" in sql for sql, _ in fake_conn_instance.queries)

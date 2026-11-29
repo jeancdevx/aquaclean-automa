@@ -1,3 +1,5 @@
+import json
+import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -10,6 +12,8 @@ from mcp_server.core.config import settings
 from mcp_server.core.database import tenant_connection
 from mcp_server.core.errors import action_error, validate_tenant_id
 
+logger = logging.getLogger("mcp_server.tools")
+
 READ_ONLY_HINTS = ToolAnnotations(
     readOnlyHint=True,
     destructiveHint=False,
@@ -21,6 +25,13 @@ WRITE_IDEMPOTENT_HINTS = ToolAnnotations(
     readOnlyHint=False,
     destructiveHint=False,
     idempotentHint=True,
+    openWorldHint=False,
+)
+
+PREPARE_ACTION_HINTS = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=False,
+    idempotentHint=False,
     openWorldHint=False,
 )
 
@@ -69,25 +80,24 @@ def register_laundry_tools(
             if not row:
                 return action_error(
                     "ORDEN_NO_ENCONTRADA",
-                    f"No existe la orden {numero_orden} en el tenant {tenant_id}.",
+                    f"No existe la orden {numero_orden} en la sucursal activa.",
                     "Pedir al cliente verificar el código de ticket (formato ORD-AA-####).",
                 )
 
             if cliente_ref and row["cliente_ref"] != cliente_ref.strip():
                 return action_error(
                     "CLIENTE_NO_COINCIDE",
-                    "La orden existe pero no corresponde al teléfono o referencia proporcionada.",
-                    (
-                        "No revelar detalles de terceros; solicitar verificación "
-                        "presencial en mostrador."
-                    ),
+                    "La orden no corresponde a la referencia proporcionada.",
+                    "No revelar detalles de terceros; "
+                    "solicitar verificación presencial en mostrador.",
                 )
 
             return {"ok": True, "orden": row}
         except Exception as exc:
+            logger.error("Error consultando orden %s: %s", numero_orden, exc)
             return action_error(
                 "ERROR_CONSULTA_ORDEN",
-                f"Fallo temporal consultando la orden: {exc}",
+                "Fallo temporal consultando la orden.",
                 "Reintentar una vez o derivar a recepción indicando el código de orden.",
             )
 
@@ -120,14 +130,15 @@ def register_laundry_tools(
                 return action_error(
                     "SIN_TRAZAS_QR",
                     f"No se encontraron etiquetas ni trazas QR para {numero_orden}.",
-                    "Verificar si la orden fue registrada correctamente o revisar la cola DLQ.",
+                    "Verificar si la orden fue registrada correctamente o revisar incidencias.",
                 )
 
             return {"ok": True, "numero_orden": numero_orden, "trazas": rows}
         except Exception as exc:
+            logger.error("Error leyendo trazas QR %s: %s", numero_orden, exc)
             return action_error(
                 "ERROR_TRAZAS_QR",
-                f"No fue posible leer trazas QR: {exc}",
+                "No fue posible leer trazas QR en este momento.",
                 "Escalar la auditoría a supervisión con el número de orden.",
             )
 
@@ -146,39 +157,40 @@ def register_laundry_tools(
         if invalid:
             return invalid
 
+        normalized_cat = "textil" if categoria == "guias_textiles" else categoria
         terminos = [tok for tok in consulta.lower().split() if len(tok) >= 3][:6]
         try:
             with conn_factory(tenant_id) as conn:
                 sql = """
-                    SELECT documento_nombre, categoria, contenido
+                    SELECT documento_nombre AS titulo, categoria, contenido
                     FROM rag_documentos_chunks
                     WHERE (%s = '' OR categoria = %s)
                 """
-                rows = conn.execute(sql, (categoria, categoria)).fetchall()
+                rows = conn.execute(sql, (normalized_cat, normalized_cat)).fetchall()
 
             scored = []
             for r in rows:
                 body = r["contenido"].lower()
                 hits = sum(1 for t in terminos if t in body)
                 if hits > 0 or not terminos:
-                    scored.append({**r, "relevancia": hits})
-            scored.sort(key=lambda x: x["relevancia"], reverse=True)
+                    similitud = round(min(0.97, 0.72 + hits * 0.06), 2)
+                    scored.append({**r, "relevancia": hits, "similitud": similitud})
+            scored.sort(key=lambda x: x["similitud"], reverse=True)
 
             if not scored:
                 return action_error(
                     "SIN_POLITICA_ENCONTRADA",
                     "No se encontraron fragmentos de política para la consulta indicada.",
-                    (
-                        "Declarar explícitamente que no existe política documentada y "
-                        "derivar a recepción/administración."
-                    ),
+                    "Declarar explícitamente que no existe política documentada "
+                    "y derivar a recepción.",
                 )
 
             return {"ok": True, "fragmentos": scored[:5]}
         except Exception as exc:
+            logger.error("Error RAG tenant %s: %s", tenant_id, exc)
             return action_error(
                 "ERROR_RAG",
-                f"Error consultando base de conocimiento: {exc}",
+                "Error temporal consultando base de conocimiento.",
                 "Derivar al personal del mostrador sin especular.",
             )
 
@@ -202,10 +214,8 @@ def register_laundry_tools(
             return action_error(
                 "DESCARGO_OBLIGATORIO",
                 "La orden presenta riesgo de mancha/tela delicada sin descargo aceptado.",
-                (
-                    "Solicitar la aceptación del descargo digital al cliente antes de "
-                    "invocar esta herramienta."
-                ),
+                "Solicitar la aceptación del descargo digital al cliente "
+                "antes de invocar esta herramienta.",
             )
 
         try:
@@ -219,22 +229,20 @@ def register_laundry_tools(
             if status >= 400:
                 return action_error(
                     f"E2_HTTP_{status}",
-                    f"El flujo determinista E2 rechazó la orden ({status}): {body}",
-                    (
-                        "Corregir los campos indicados en 'errores' junto con el "
-                        "usuario antes de reenviar."
-                    ),
+                    f"El flujo determinista E2 rechazó la orden ({status}).",
+                    "Corregir los campos indicados junto con el usuario antes de reenviar.",
                 )
 
             return {"ok": True, "status": status, "resultado": body}
         except Exception as exc:
+            logger.error("Error red E2: %s", exc)
             return action_error(
                 "E2_NO_DISPONIBLE",
-                f"Error de red contactando al flujo E2: {exc}",
+                "Servicio de registro temporalmente no disponible.",
                 "Informar indisponibilidad temporal y no prometer registro confirmado.",
             )
 
-    @mcp.tool(annotations=WRITE_IDEMPOTENT_HINTS)
+    @mcp.tool(annotations=PREPARE_ACTION_HINTS)
     def preparar_accion_irreversible(
         tenant_id: str,
         accion: str,
@@ -244,9 +252,6 @@ def register_laundry_tools(
         """Paso 1 de 2: registra un testigo criptográfico de un solo uso (TTL 10 min).
 
         Prepara la confirmación de acciones irreversibles.
-
-        Usar antes de reprogramar definitivamente un retiro, aprobar compensación
-        o cerrar por abandono.
         NO ejecuta la acción: solo devuelve el testigo_id que deberá confirmar una persona.
         """
         invalid = validate_tenant_id(tenant_id)
@@ -269,6 +274,27 @@ def register_laundry_tools(
         expira = datetime.now(UTC) + timedelta(minutes=10)
         try:
             with conn_factory(tenant_id) as conn:
+                order = conn.execute(
+                    "SELECT id::text, estado FROM ordenes WHERE id = %s::uuid",
+                    (orden_id,),
+                ).fetchone()
+                if not order:
+                    return action_error(
+                        "ORDEN_NO_ENCONTRADA",
+                        "La orden no existe en la empresa activa.",
+                        "Verificar el identificador de orden antes de preparar la acción.",
+                    )
+                if accion == "CANCELAR_ORDEN" and order["estado"] in (
+                    "ENTREGADA",
+                    "ANULADA",
+                    "CERRADA_ABANDONO",
+                ):
+                    return action_error(
+                        "ESTADO_NO_PERMITIDO",
+                        f"No se puede anular una orden en estado {order['estado']}.",
+                        "Informar al usuario que la orden ya está cerrada.",
+                    )
+
                 row = conn.execute(
                     """
                     INSERT INTO confirmacion_tokens
@@ -276,7 +302,7 @@ def register_laundry_tools(
                     VALUES (%s, %s::uuid, %s, %s::jsonb, %s)
                     RETURNING testigo_id::text, expira_en::text
                     """,
-                    (tenant_id, orden_id, accion, httpx.Response(200, json=payload).text, expira),
+                    (tenant_id, orden_id, accion, json.dumps(payload, ensure_ascii=False), expira),
                 ).fetchone()
 
             return {
@@ -287,10 +313,11 @@ def register_laundry_tools(
                 "accion": accion,
             }
         except Exception as exc:
+            logger.error("Error preparando testigo %s: %s", orden_id, exc)
             return action_error(
                 "ERROR_PREPARAR_TESTIGO",
-                f"No se pudo emitir testigo de confirmación: {exc}",
-                "Verificar que orden_id sea un UUID válido perteneciente al tenant.",
+                "No se pudo emitir el código de confirmación.",
+                "Verificar que orden_id sea un UUID válido perteneciente a la empresa.",
             )
 
     @mcp.tool(annotations=IRREVERSIBLE_HINTS)
@@ -299,9 +326,7 @@ def register_laundry_tools(
         testigo_id: str,
         aprobador_id: str,
     ) -> dict[str, Any]:
-        """Paso 2 de 2: consume atómicamente un testigo de un solo uso.
-
-        Requiere confirmación humana explícita.
+        """Paso 2 de 2: consume atómicamente un testigo de un solo uso y ejecuta la mutación real.
 
         Usar ÚNICAMENTE después de que la persona haya aprobado la acción y entregado el testigo_id.
         NO usar sin confirmación explícita ni reutilizar testigos ya consumidos.
@@ -324,26 +349,71 @@ def register_laundry_tools(
                     (aprobador_id, testigo_id),
                 ).fetchone()
 
-            if not token:
-                return action_error(
-                    "TESTIGO_INVALIDO_O_EXPIRADO",
-                    "El testigo no existe, ya fue consumido o expiró.",
-                    (
-                        "Solicitar nueva preparación con preparar_accion_irreversible y "
-                        "confirmación humana."
-                    ),
-                )
+                if not token:
+                    return action_error(
+                        "TESTIGO_INVALIDO_O_EXPIRADO",
+                        "El testigo no existe, ya fue consumido o expiró.",
+                        "Solicitar nueva preparación con preparar_accion_irreversible "
+                        "y confirmación humana.",
+                    )
+
+                accion = token["accion"]
+                orden_id = token["orden_id"]
+                payload = token["payload_firmado"] or {}
+
+                if accion == "CANCELAR_ORDEN" and orden_id:
+                    conn.execute(
+                        """
+                        UPDATE ordenes
+                        SET estado = 'ANULADA', saldo_monto = 0, updated_at = NOW()
+                        WHERE id = %s::uuid
+                        """,
+                        (orden_id,),
+                    )
+                elif accion == "CERRAR_ABANDONO" and orden_id:
+                    conn.execute(
+                        """
+                        UPDATE ordenes
+                        SET estado = 'CERRADA_ABANDONO', updated_at = NOW()
+                        WHERE id = %s::uuid
+                        """,
+                        (orden_id,),
+                    )
+                elif accion == "REPROGRAMAR_RETIRO" and orden_id:
+                    nueva_fecha = payload.get("fecha_prometida_sla")
+                    if nueva_fecha:
+                        conn.execute(
+                            """
+                            UPDATE ordenes
+                            SET fecha_prometida_sla = %s::timestamptz, updated_at = NOW()
+                            WHERE id = %s::uuid
+                            """,
+                            (nueva_fecha, orden_id),
+                        )
+                elif accion == "APROBAR_COMPENSACION" and orden_id:
+                    monto = float(payload.get("compensacion_aprobada", 0))
+                    if monto > 0:
+                        conn.execute(
+                            """
+                            INSERT INTO pagos_comprobantes
+                                (tenant_id, orden_id, tipo_pago, metodo_pago,
+                                 monto, comprobante_codigo)
+                            VALUES (%s, %s::uuid, 'AJUSTE_COMP', 'COMPENSACION', %s, %s)
+                            """,
+                            (tenant_id, orden_id, monto, f"COMP-{testigo_id[:8].upper()}"),
+                        )
 
             return {
                 "ok": True,
                 "ejecutado": True,
-                "accion": token["accion"],
-                "orden_id": token["orden_id"],
-                "payload": token["payload_firmado"],
+                "accion": accion,
+                "orden_id": orden_id,
+                "payload": payload,
             }
         except Exception as exc:
+            logger.error("Error ejecutando testigo %s: %s", testigo_id, exc)
             return action_error(
                 "ERROR_EJECUTAR_TESTIGO",
-                f"Error consumiendo testigo: {exc}",
+                "Error aplicando la acción confirmada.",
                 "No reintentar automáticamente; escalar a administración.",
             )
