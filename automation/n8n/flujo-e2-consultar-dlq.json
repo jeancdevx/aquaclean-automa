@@ -1,0 +1,61 @@
+{
+  "name": "E2 · Consultar Cola de Fallidos (DLQ Multitenant)",
+  "nodes": [
+    {
+      "id": "dlq-webhook",
+      "name": "Webhook GET /webhook/v1/dlq",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "aquaclean-e2-dlq-read",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "v1/dlq",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "dlq-query",
+      "name": "Postgres · Consultar DLQ por tenant",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [480, 300],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_N8N_CREDENTIAL_ID",
+          "name": "PostgreSQL AquaClean App"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT e2_consultar_dlq($1::varchar) AS items;",
+        "options": {
+          "queryReplacement": "={{ [$json.query.tenant_id || 'UNKNOWN'] }}"
+        }
+      }
+    },
+    {
+      "id": "dlq-respond",
+      "name": "Responder 200 (DLQ)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [740, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, total: ($json.items || []).length, items: $json.items || [] } }}",
+        "options": { "responseCode": 200 }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook GET /webhook/v1/dlq": {
+      "main": [[{ "node": "Postgres · Consultar DLQ por tenant", "type": "main", "index": 0 }]]
+    },
+    "Postgres · Consultar DLQ por tenant": {
+      "main": [[{ "node": "Responder 200 (DLQ)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "America/Lima" },
+  "active": false
+}
