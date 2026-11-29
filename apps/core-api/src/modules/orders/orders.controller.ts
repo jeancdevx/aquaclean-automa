@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Res,
   UseGuards
@@ -32,11 +33,13 @@ export class OrdersController {
   async create(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateOrderDto,
-    @Res() res: Response
+    @Res({ passthrough: true }) res: Response
   ) {
     const result = await this.ordersService.createViaE2(user, dto)
 
-    return res.status(result.status).json(result.data)
+    res.status(result.status)
+
+    return result.data
   }
 
   @Get()
@@ -47,15 +50,18 @@ export class OrdersController {
 
   @Get(':id')
   @Roles('CLIENT', 'RECEPTION', 'PLANT', 'TENANT_ADMIN')
-  findOne(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    return this.ordersService.findOne(user.tenantId, id)
+  findOne(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string
+  ) {
+    return this.ordersService.findOne(user, id)
   }
 
   @Post(':id/qr-scan')
   @Roles('RECEPTION', 'PLANT', 'TENANT_ADMIN')
   qrScan(
     @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: QrScanDto
   ) {
     return this.ordersService.registerQrScan(user, id, dto)
