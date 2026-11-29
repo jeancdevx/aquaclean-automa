@@ -9,8 +9,11 @@ class Settings(BaseSettings):
     )
     mcp_server_url: str = "http://mcp-server:8001/mcp"
     google_api_key: str = ""
-    model_router_name: str = "gemini-2.5-flash"
-    model_deep_agent_name: str = "gemini-2.5-pro"
+    internal_service_token: str = ""
+    enable_postgres_checkpointer: bool = True
+    model_router_name: str = "gemini-3.1-flash-lite"
+    model_deep_agent_name: str = "gemini-3.1-flash-lite"
+    model_fallback_name: str = "gemini-3.1-flash-lite"
     max_deep_agent_iterations: int = 3
     max_tokens_per_run: int = 25000
     tau_auto_default: float = 0.90
