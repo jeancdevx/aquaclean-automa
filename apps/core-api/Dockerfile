@@ -1,0 +1,26 @@
+FROM node:22-alpine AS builder
+WORKDIR /app
+
+RUN apk add --no-cache openssl && corepack enable
+
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/core-api/package.json apps/core-api/
+RUN pnpm install --filter @aquaclean/core-api --frozen-lockfile=false
+
+COPY apps/core-api apps/core-api
+WORKDIR /app/apps/core-api
+RUN pnpm run prisma:generate && pnpm run build
+
+FROM node:22-alpine AS runner
+WORKDIR /app/apps/core-api
+ENV NODE_ENV=production
+
+RUN apk add --no-cache openssl
+
+COPY --from=builder /app/node_modules /app/node_modules
+COPY --from=builder /app/apps/core-api/node_modules ./node_modules
+COPY --from=builder /app/apps/core-api/dist ./dist
+COPY --from=builder /app/apps/core-api/package.json ./package.json
+
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
