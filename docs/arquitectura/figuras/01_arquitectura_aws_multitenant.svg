@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2260 1300" width="2260" height="1300">
+  <defs>
+    <filter id="shadow-sm" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrow-dark-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 10 1 L 0 5 L 10 9 z" fill="#232F3E"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#01A88D"/>
+    </marker>
+    <marker id="arrow-teal-start" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 10 1 L 0 5 L 10 9 z" fill="#01A88D"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3F8624"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B48CC"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+  
+      <rect x="0" y="0" width="2260" height="1300" fill="#FFFFFF"/>
+      <text x="36" y="42" fill="#111827" font-size="24" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">AquaClean Automa — Arquitectura de Referencia Multitenant en Amazon Web Services (AWS)</text>
+      <text x="36" y="66" fill="#4B5563" font-size="13.5" font-family="Inter,DejaVu Sans,sans-serif">Despliegue de Producción (us-east-1) · Aislamiento Físico por tenant_id (Cognito JWT + IAM ABAC + Aurora FORCE RLS + S3 KMS) · FinOps Híbrido</text>
+    
+      <rect x="1496" y="14" width="728" height="60" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+      <line x1="1516" y1="34" x2="1562" y2="34" stroke="#232F3E" stroke-width="2.2" marker-end="url(#arrow-dark)"/>
+      <text x="1572" y="38" fill="#1F2937" font-size="11.5" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">Tráfico HTTPS / REST / SSE (JWT)</text>
+
+      <line x1="1780" y1="34" x2="1826" y2="34" stroke="#01A88D" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
+      <text x="1836" y="38" fill="#0F766E" font-size="11.5" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">Orquestación IA / MCP / RAG</text>
+
+      <line x1="2030" y1="34" x2="2076" y2="34" stroke="#3F8624" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+      <text x="2086" y="38" fill="#166534" font-size="11.5" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">Media Presigned S3</text>
+
+      <line x1="1516" y1="58" x2="1562" y2="58" stroke="#D97706" stroke-width="2.2" stroke-dasharray="3 3" marker-end="url(#arrow-orange)"/>
+      <text x="1572" y="62" fill="#92400E" font-size="11.5" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">Eventos Asíncronos E2 / SLA / Telemetría</text>
+
+      <rect x="1826" y="48" width="16" height="16" rx="3" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 2"/>
+      <text x="1850" y="61" fill="#991B1B" font-size="11.5" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">Límite de Confianza / Aislamiento tenant_id</text>
+    
+      <rect x="36" y="96" width="234" height="872" rx="8" fill="#F9FAFB" stroke="#64748B" stroke-width="1.8"/>
+      <rect x="36" y="96" width="234" height="36" rx="8" fill="#334155"/>
+      <rect x="36" y="120" width="234" height="12" fill="#334155"/>
+      <text x="153" y="119" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Tenants &amp; Usuarios Externos</text>
+    
+      <rect x="48" y="146" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="64" y="168" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">1</text>
+    
+          <rect x="52" y="195" width="202" height="74" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+          <rect x="52" y="195" width="8" height="74" rx="3" fill="#2563EB"/>
+          <text x="72" y="223" fill="#111827" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">TEN-LAVA01 · El Sol</text>
+          <text x="72" y="243" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Piloto · 618 órd/mes · 2 locales</text>
+          <text x="72" y="259" fill="#2563EB" font-size="10" font-weight="700" font-family="DejaVu Sans Mono,monospace">*.aquaclean.pe (HTTPS)</text>
+        
+          <rect x="52" y="285" width="202" height="74" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+          <rect x="52" y="285" width="8" height="74" rx="3" fill="#059669"/>
+          <text x="72" y="313" fill="#111827" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">TEN-LAVA02 · Brisa Norte</text>
+          <text x="72" y="333" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Comercial · Tarifario propio</text>
+          <text x="72" y="349" fill="#059669" font-size="10" font-weight="700" font-family="DejaVu Sans Mono,monospace">*.aquaclean.pe (HTTPS)</text>
+        
+          <rect x="52" y="375" width="202" height="74" rx="7" fill="#FFFFFF" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="52" y="375" width="8" height="74" rx="3" fill="#B45309"/>
+          <text x="72" y="403" fill="#111827" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">TEN-C003 · Atelier Textil</text>
+          <text x="72" y="423" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Prendas delicadas · VIP</text>
+          <text x="72" y="439" fill="#B45309" font-size="10" font-weight="700" font-family="DejaVu Sans Mono,monospace">*.aquaclean.pe (HTTPS)</text>
+        
+      <rect x="52" y="476" width="202" height="248" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <text x="153" y="500" text-anchor="middle" fill="#1E293B" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Actores RBAC (JWT)</text>
+      <circle cx="76" cy="534" r="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+      <text x="76" y="538" text-anchor="middle" fill="#1D4ED8" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">C</text>
+      <text x="96" y="531" fill="#111827" font-size="11.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Cliente (Web Chat / WA)</text>
+      <text x="96" y="546" fill="#6B7280" font-size="10.2" font-family="Inter,DejaVu Sans,sans-serif">Solo sus órdenes (Anti-BOLA)</text>
+
+      <circle cx="76" cy="584" r="11" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+      <text x="76" y="588" text-anchor="middle" fill="#047857" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">R</text>
+      <text x="96" y="581" fill="#111827" font-size="11.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Recepción (POS Mostrador)</text>
+      <text x="96" y="596" fill="#6B7280" font-size="10.2" font-family="Inter,DejaVu Sans,sans-serif">Fotos prendas · E2 · Cobro</text>
+
+      <circle cx="76" cy="634" r="11" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+      <text x="76" y="638" text-anchor="middle" fill="#B45309" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">P</text>
+      <text x="96" y="631" fill="#111827" font-size="11.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Planta (Escáner QR)</text>
+      <text x="96" y="646" fill="#6B7280" font-size="10.2" font-family="Inter,DejaVu Sans,sans-serif">Estaciones · QC Gate 1 y 2</text>
+
+      <circle cx="76" cy="684" r="11" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+      <text x="76" y="688" text-anchor="middle" fill="#B91C1C" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">A</text>
+      <text x="96" y="681" fill="#111827" font-size="11.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Admin Tenant (HITL)</text>
+      <text x="96" y="696" fill="#6B7280" font-size="10.2" font-family="Inter,DejaVu Sans,sans-serif">Deep Agent · DLQ · Tarifas</text>
+    
+      <rect x="52" y="752" width="202" height="196" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+      <text x="153" y="776" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Canales &amp; Servicios SaaS</text>
+      <rect x="66" y="794" width="174" height="60" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4"/>
+      <text x="153" y="818" text-anchor="middle" fill="#065F46" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">WhatsApp Business API</text>
+      <text x="153" y="836" text-anchor="middle" fill="#047857" font-size="10.5" font-family="Inter,DejaVu Sans,sans-serif">Tickets 0m · Avisos 24h/72h</text>
+      <rect x="66" y="868" width="174" height="60" rx="6" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="1.4"/>
+      <text x="153" y="892" text-anchor="middle" fill="#5B21B6" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">LangSmith Cloud</text>
+      <text x="153" y="910" text-anchor="middle" fill="#6D28D9" font-size="10.5" font-family="Inter,DejaVu Sans,sans-serif">Trazas LLM · Suite 60/25/15</text>
+    
+      <rect x="310" y="96" width="1914" height="1168" rx="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="2.4"/>
+      <rect x="310" y="96" width="64" height="36" rx="4" fill="#232F3E"/>
+      <text x="342" y="119" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">aws</text>
+      <text x="386" y="120" fill="#232F3E" font-size="16" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">AWS Cloud — Región us-east-1 (Plataforma SaaS Multitenant AquaClean Automa)</text>
+    
+      <rect x="332" y="160" width="286" height="445" rx="7" fill="#FAF5FF" stroke="#8C4FFF" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text x="346" y="182" fill="#5B21B6" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Borde Global y Acceso (:443)</text>
+    
+      <rect x="574" y="170" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="590" y="192" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">2</text>
+    
+      <rect x="377" y="214" width="56" height="56" rx="6" fill="#8C4FFF" filter="url(#shadow-sm)"/>
+      
+          <circle cx="405" cy="242" r="16" fill="none" stroke="#fff" stroke-width="2.4"/>
+          <path d="M389 242 H421 M405 226 V258" stroke="#fff" stroke-width="1.8"/>
+          <rect x="395" y="234" width="20" height="16" rx="3" fill="#8C4FFF" stroke="#fff" stroke-width="1.8"/>
+          <text x="405" y="246" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">53</text>
+        
+    
+<text x="405" y="286" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon Route 53</text>
+<text x="405" y="302" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">DNS *.aquaclean.pe</text>
+      <rect x="517" y="214" width="56" height="56" rx="6" fill="#8C4FFF" filter="url(#shadow-sm)"/>
+      
+          <circle cx="545" cy="242" r="17" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <ellipse cx="545" cy="242" rx="8" ry="17" fill="none" stroke="#fff" stroke-width="1.8"/>
+          <path d="M529 236 H561 M529 248 H561" stroke="#fff" stroke-width="1.6"/>
+          <circle cx="532" cy="231" r="2.8" fill="#fff"/>
+          <circle cx="558" cy="253" r="2.8" fill="#fff"/>
+        
+    
+<text x="545" y="286" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon CloudFront</text>
+<text x="545" y="302" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">CDN HTTPS / TLS 1.3</text>
+      <rect x="377" y="350" width="56" height="56" rx="6" fill="#DD344C" filter="url(#shadow-sm)"/>
+      
+          <path d="M405 360 L420 367 V380 C420 389 413 395 405 398 C397 395 390 389 390 380 V367 Z" fill="none" stroke="#fff" stroke-width="2.3"/>
+          <path d="M395 376 H415 M395 383 H415 M405 366 V392" stroke="#fff" stroke-width="1.8"/>
+        
+    
+<text x="405" y="422" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">AWS WAF</text>
+<text x="405" y="438" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">OWASP + Rate Limit</text>
+      <rect x="517" y="350" width="56" height="56" rx="6" fill="#E7157B" filter="url(#shadow-sm)"/>
+      
+          <path d="M529 364 L538 360 V396 L529 392 Z" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <path d="M561 364 L552 360 V396 L561 392 Z" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <text x="545" y="382" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="DejaVu Sans Mono,monospace">&lt;/&gt;</text>
+        
+    
+<text x="545" y="422" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon API Gateway</text>
+<text x="545" y="438" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">REST/SSE + Throttling</text>
+      <rect x="447" y="486" width="56" height="56" rx="6" fill="#3F8624" filter="url(#shadow-sm)"/>
+      
+          <ellipse cx="475" cy="503" rx="13" ry="4.5" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M462 503 L465 526 C465 528.5 470 530 475 530 C480 530 485 528.5 485 526 L488 503" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M464 512 C471 517 479 517 486 512" fill="none" stroke="#fff" stroke-width="1.9"/>
+        
+    
+<text x="475" y="558" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon S3 (Web)</text>
+<text x="475" y="574" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Assets estáticos Astro</text>
+      <rect x="332" y="626" width="286" height="342" rx="7" fill="#FFF5F5" stroke="#DC2626" stroke-width="2" stroke-dasharray="6 3"/>
+      <text x="346" y="648" fill="#991B1B" font-size="12.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Identidad y Confianza (tenant_id)</text>
+    
+      <rect x="382" y="686" width="56" height="56" rx="6" fill="#DD344C" filter="url(#shadow-sm)"/>
+      
+          <rect x="392" y="700" width="36" height="28" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="404" cy="710" r="4.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M397 722 C397 716 411 716 411 722" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M415 708 H423 M415 714 H423 M415 720 H421" stroke="#fff" stroke-width="1.9"/>
+        
+    
+<text x="410" y="758" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon Cognito</text>
+<text x="410" y="774" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">User Pools + JWT</text>
+<text x="410" y="787" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">custom:tenant_id</text>
+      <rect x="518" y="686" width="56" height="56" rx="6" fill="#DD344C" filter="url(#shadow-sm)"/>
+      
+          <rect x="533" y="711" width="26" height="19" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M539 711 V705 C539 699 553 699 553 705 V711" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="546" cy="719" r="2.6" fill="#fff"/>
+          <path d="M546 721 V726" stroke="#fff" stroke-width="2.2"/>
+        
+    
+<text x="546" y="758" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">AWS IAM (ABAC)</text>
+<text x="546" y="774" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Session Tags</text>
+<text x="546" y="787" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">PrincipalTag/tenant_id</text>
+      <rect x="447" y="834" width="56" height="56" rx="6" fill="#DD344C" filter="url(#shadow-sm)"/>
+      
+          <circle cx="471" cy="862" r="11" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="471" cy="862" r="4" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M482 862 H493 M488 862 V868 M492 862 V867" stroke="#fff" stroke-width="2.3"/>
+        
+    
+<text x="475" y="906" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">AWS Secrets Manager</text>
+<text x="475" y="922" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Claves aisladas por tenant</text>
+<text x="475" y="935" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">(WA · R2 · LLM · DB)</text>
+      <rect x="644" y="160" width="1214" height="900" rx="8" fill="#FFFFFF" stroke="#3F8624" stroke-width="2.2"/>
+      <rect x="644" y="160" width="52" height="28" rx="4" fill="#3F8624"/>
+      <text x="670" y="179" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">VPC</text>
+      <text x="708" y="180" fill="#166534" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Amazon VPC Multi-AZ (10.0.0.0/16) — Aislamiento de Red + VPC Endpoints Privados</text>
+    
+      <rect x="662" y="218" width="136" height="404" rx="6" fill="#F2F8EE" stroke="#65A30D" stroke-width="1.5"/>
+      <text x="730" y="240" text-anchor="middle" fill="#3F6212" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Subred Pública</text>
+      <text x="730" y="255" text-anchor="middle" fill="#4D7C0F" font-size="10.2" font-family="Inter,DejaVu Sans,sans-serif">Multi-AZ</text>
+    
+      <rect x="672" y="268" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="688" y="290" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">3</text>
+    
+      <rect x="702" y="316" width="56" height="56" rx="6" fill="#8C4FFF" filter="url(#shadow-sm)"/>
+      
+          <circle cx="730" cy="332" r="4.5" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <rect x="714" y="350" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="726" y="350" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="738" y="350" width="8" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M730 337 V350 M730 344 H718 V350 M730 344 H742 V350" fill="none" stroke="#fff" stroke-width="1.9"/>
+        
+    
+<text x="730" y="388" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Application</text>
+<text x="730" y="403" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Load Balancer</text>
+<text x="730" y="419" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">TLS Terminación</text>
+<text x="730" y="432" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Routing /api · /</text>
+      <rect x="702" y="486" width="56" height="56" rx="6" fill="#ED7100" filter="url(#shadow-sm)"/>
+      
+          <rect x="714" y="500" width="32" height="28" rx="3" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <rect x="720" y="506" width="8" height="7" fill="#fff"/>
+          <rect x="732" y="506" width="8" height="7" fill="#fff"/>
+          <rect x="720" y="516" width="8" height="7" fill="#fff"/>
+          <rect x="732" y="516" width="8" height="7" fill="none" stroke="#fff" stroke-width="1.8"/>
+        
+    
+<text x="730" y="558" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon ECR</text>
+<text x="730" y="574" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Imágenes ARM64</text>
+<text x="730" y="587" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">(Graviton Scan)</text>
+      <rect x="816" y="218" width="1024" height="822" rx="6" fill="#F0F8FF" stroke="#0284C7" stroke-width="1.6"/>
+      <text x="834" y="240" fill="#0369A1" font-size="12.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Subred Privada (Multi-AZ) — Runtime Compartido, Datos Jamás (Regla S12)</text>
+    
+      <rect x="836" y="258" width="340" height="364" rx="7" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.6" stroke-dasharray="6 3"/>
+      <text x="850" y="280" fill="#9A3412" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Cómputo Core &amp; Orquestación E2</text>
+    
+      <rect x="1132" y="268" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="1148" y="290" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">4</text>
+    
+      <rect x="888" y="308" width="56" height="56" rx="6" fill="#ED7100" filter="url(#shadow-sm)"/>
+      
+          <polygon points="916,318 932,327 932,345 916,354 900,345 900,327" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <polygon points="916,327 924,331.5 924,340.5 916,345 908,340.5 908,331.5" fill="none" stroke="#fff" stroke-width="1.9"/>
+          <path d="M916 318 V327 M932 345 L924 340.5 M900 345 L908 340.5" stroke="#fff" stroke-width="1.7"/>
+        
+    
+<text x="916" y="380" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">ECS Fargate</text>
+<text x="916" y="395" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">web-portal</text>
+<text x="916" y="411" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Astro SSR + Svelte 5</text>
+<text x="916" y="424" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">ARM64 :4321</text>
+      <rect x="1054" y="308" width="56" height="56" rx="6" fill="#ED7100" filter="url(#shadow-sm)"/>
+      
+          <polygon points="1082,318 1098,327 1098,345 1082,354 1066,345 1066,327" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <polygon points="1082,327 1090,331.5 1090,340.5 1082,345 1074,340.5 1074,331.5" fill="none" stroke="#fff" stroke-width="1.9"/>
+          <path d="M1082 318 V327 M1098 345 L1090 340.5 M1066 345 L1074 340.5" stroke="#fff" stroke-width="1.7"/>
+        
+    
+<text x="1082" y="380" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">ECS Fargate</text>
+<text x="1082" y="395" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">core-api (BFF)</text>
+<text x="1082" y="411" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">NestJS + Prisma</text>
+<text x="1082" y="424" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">JWT/RBAC :3000</text>
+      <rect x="888" y="476" width="56" height="56" rx="6" fill="#ED7100" filter="url(#shadow-sm)"/>
+      
+          <polygon points="916,486 932,495 932,513 916,522 900,513 900,495" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <polygon points="916,495 924,499.5 924,508.5 916,513 908,508.5 908,499.5" fill="none" stroke="#fff" stroke-width="1.9"/>
+          <path d="M916 486 V495 M932 513 L924 508.5 M900 513 L908 508.5" stroke="#fff" stroke-width="1.7"/>
+        
+    
+<text x="916" y="548" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">ECS Fargate</text>
+<text x="916" y="563" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">n8n Engine (E2)</text>
+<text x="916" y="579" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Webhook :5678</text>
+<text x="916" y="592" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">SHA-256 + DMN</text>
+      <rect x="1054" y="476" width="56" height="56" rx="6" fill="#E7157B" filter="url(#shadow-sm)"/>
+      
+          <rect x="1067" y="490" width="11" height="7" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="1086" y="490" width="11" height="7" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="1076.5" y="511" width="11" height="7" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M1072.5 497 V504 H1091.5 V497 M1082 504 V511" fill="none" stroke="#fff" stroke-width="2"/>
+        
+    
+<text x="1082" y="548" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Step Functions +</text>
+<text x="1082" y="563" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">EventBridge</text>
+<text x="1082" y="579" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Timers 24h/72h/30d</text>
+<text x="1082" y="592" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Alertas SLA 80%</text>
+      <rect x="1222" y="258" width="598" height="364" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="6 3"/>
+      <text x="1236" y="280" fill="#115E59" font-size="12.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Capa Multiagente IA, Deep Agent HITL y Protocolo MCP</text>
+    
+      <rect x="1236" y="294" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="1252" y="316" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">5</text>
+    
+      <rect x="1774" y="268" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="1790" y="290" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">6</text>
+    
+      <rect x="1304" y="316" width="56" height="56" rx="6" fill="#01A88D" filter="url(#shadow-sm)"/>
+      
+          <rect x="1317" y="329" width="30" height="30" rx="6" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="1332" cy="341" r="5.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M1323 354 C1323 348 1341 348 1341 354" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="1343" cy="333" r="3.2" fill="#fff"/>
+        
+    
+<text x="1332" y="388" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon Bedrock</text>
+<text x="1332" y="403" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">AgentCore Runtime</text>
+<text x="1332" y="419" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">LangGraph ARM64 :8080</text>
+<text x="1332" y="432" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Deep Agent + interrupt</text>
+      <rect x="1504" y="316" width="56" height="56" rx="6" fill="#01A88D" filter="url(#shadow-sm)"/>
+      
+          <circle cx="1521" cy="344" r="5" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="1543" cy="335" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <circle cx="1543" cy="353" r="4.2" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M1526 343 L1539 336 M1526 345 L1539 352" stroke="#fff" stroke-width="2.1"/>
+        
+    
+<text x="1532" y="388" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">AgentCore Gateway</text>
+<text x="1532" y="403" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">(FastMCP)</text>
+<text x="1532" y="419" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">MCP Streamable :8001</text>
+<text x="1532" y="432" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Resources + Tools 1-uso</text>
+      <rect x="1698" y="316" width="56" height="56" rx="6" fill="#01A88D" filter="url(#shadow-sm)"/>
+      
+          <circle cx="1726" cy="344" r="15" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <circle cx="1720" cy="340" r="3" fill="#fff"/>
+          <circle cx="1732" cy="340" r="3" fill="#fff"/>
+          <circle cx="1726" cy="351" r="3" fill="#fff"/>
+          <path d="M1720 340 L1732 340 L1726 351 Z" fill="none" stroke="#fff" stroke-width="1.8"/>
+        
+    
+<text x="1726" y="388" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon Bedrock</text>
+<text x="1726" y="403" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Modelos (FinOps)</text>
+<text x="1726" y="419" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">90% Flash/Nova Lite</text>
+<text x="1726" y="432" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">10% Claude Sonnet Pro</text>
+      <rect x="1404" y="478" width="56" height="56" rx="6" fill="#01A88D" filter="url(#shadow-sm)"/>
+      
+          <circle cx="1424" cy="498" r="3.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="1441" cy="500" r="3.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="1423" cy="514" r="3.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="1440" cy="515" r="3.5" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="1432" cy="506" r="4.5" fill="#fff"/>
+          <path d="M1427 501 L1432 506 L1438 502 M1426 512 L1432 506 L1437 512" stroke="#fff" stroke-width="1.9"/>
+        
+    
+<text x="1432" y="550" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon SageMaker</text>
+<text x="1432" y="565" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Model Monitor</text>
+<text x="1432" y="581" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Calibración HITL Brier/ECE</text>
+<text x="1432" y="594" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Ajuste τ_auto / τ_rev</text>
+      <rect x="1556" y="466" width="246" height="140" rx="7" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.4"/>
+      <text x="1679" y="488" text-anchor="middle" fill="#115E59" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Guardas Multiagente (S11)</text>
+      <text x="1570" y="510" fill="#134E4A" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">• Prompts YAML v1.1 (6 bloques)</text>
+      <text x="1570" y="528" fill="#134E4A" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">• Delimitación &lt;entrada_usuario&gt;</text>
+      <text x="1570" y="546" fill="#134E4A" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">• Frenos: MAX_ITER=3, limit=15</text>
+      <text x="1570" y="564" fill="#134E4A" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">• Umbral RAG similitud ≥ 0.72</text>
+      <text x="1570" y="582" fill="#134E4A" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">• Testigo 1-uso en acciones crít.</text>
+    
+      <rect x="836" y="676" width="984" height="346" rx="7" fill="#FFFFFF" stroke="#DC2626" stroke-width="2" stroke-dasharray="8 4"/>
+      <text x="854" y="700" fill="#991B1B" font-size="13" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Frontera de Datos con Aislamiento Físico por tenant_id (PostgreSQL FORCE RLS + S3 KMS)</text>
+    
+      <rect x="1774" y="688" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="1790" y="710" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">7</text>
+    
+      <rect x="946" y="752" width="56" height="56" rx="6" fill="#3B48CC" filter="url(#shadow-sm)"/>
+      
+          <ellipse cx="971" cy="769" rx="12" ry="5" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <path d="M959 769 V790 C959 793 965 795 971 795 C977 795 983 793 983 790 V769" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <path d="M959 779 C959 782 965 784 971 784 C977 784 983 782 983 779" fill="none" stroke="#fff" stroke-width="1.7"/>
+          <path d="M988 766 L990 771 L995 773 L990 775 L988 780 L986 775 L981 773 L986 771 Z" fill="#fff"/>
+        
+    
+<text x="974" y="824" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon Aurora PostgreSQL</text>
+<text x="974" y="839" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Serverless v2 + pgvector</text>
+<text x="974" y="855" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">0.5–4 ACU · Auto-pausa 0 ACU</text>
+<text x="974" y="868" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">FORCE RLS (aquaclean_app)</text>
+<text x="974" y="881" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">UNIQUE(tenant, key) · DLQ · RAG</text>
+      <rect x="1220" y="752" width="56" height="56" rx="6" fill="#3B48CC" filter="url(#shadow-sm)"/>
+      
+          <ellipse cx="1248" cy="770" rx="13" ry="4.8" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <path d="M1235 770 V789 C1235 792 1241 794 1248 794 C1255 794 1261 792 1261 789 V770" fill="none" stroke="#fff" stroke-width="2.1"/>
+          <polygon points="1250,776 1243,783 1248,783 1246,790 1254,781 1249,781" fill="#fff"/>
+        
+    
+<text x="1248" y="824" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon ElastiCache</text>
+<text x="1248" y="839" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">(Redis 7)</text>
+<text x="1248" y="855" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Rate Limit por tenant</text>
+<text x="1248" y="868" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Circuit Breaker E2</text>
+      <rect x="1470" y="752" width="56" height="56" rx="6" fill="#3F8624" filter="url(#shadow-sm)"/>
+      
+          <ellipse cx="1498" cy="769" rx="13" ry="4.5" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M1485 769 L1488 792 C1488 794.5 1493 796 1498 796 C1503 796 1508 794.5 1508 792 L1511 769" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M1487 778 C1494 783 1502 783 1509 778" fill="none" stroke="#fff" stroke-width="1.9"/>
+        
+    
+<text x="1498" y="824" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon S3 Media</text>
+<text x="1498" y="839" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">(o Cloudflare R2)</text>
+<text x="1498" y="855" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">tenants/{tenant_id}/...</text>
+<text x="1498" y="868" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">SSE-KMS · Presigned PUT/GET</text>
+      <rect x="1626" y="736" width="176" height="266" rx="7" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.4"/>
+      <text x="1714" y="760" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Tablas RLS Activas</text>
+      <text x="1638" y="784" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• ordenes (UNIQUE)</text>
+      <text x="1638" y="804" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• prendas_qr</text>
+      <text x="1638" y="824" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• trazas_planta_qr</text>
+      <text x="1638" y="844" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• dlq_fallidos</text>
+      <text x="1638" y="864" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• confirm_tokens</text>
+      <text x="1638" y="884" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• rag_chunks(768d)</text>
+      <text x="1638" y="904" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• checkpoints (LG)</text>
+      <text x="1638" y="924" fill="#7F1D1D" font-size="10.8" font-family="DejaVu Sans Mono,monospace">• hitl_calibracion</text>
+      <rect x="1638" y="942" width="152" height="44" rx="5" fill="#DC2626"/>
+      <text x="1714" y="961" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">SET LOCAL tenant_id</text>
+      <text x="1714" y="977" text-anchor="middle" fill="#FEE2E2" font-size="10" font-family="DejaVu Sans Mono,monospace">NOBYPASSRLS = TRUE</text>
+    
+      <rect x="854" y="946" width="752" height="58" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+      <text x="868" y="970" fill="#1E3A8A" font-size="10.8" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Persistencia Unificada:</text>
+      <text x="1002" y="970" fill="#1E40AF" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Aurora v2 unifica BD operativa, idempotencia SHA-256, DLQ, HNSW pgvector y PostgresSaver.</text>
+      <text x="868" y="990" fill="#1E40AF" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Prefijo obligatorio {tenant_id}: en thread_id de LangGraph y s3://aquaclean-media/tenants/{tenant_id}/ en S3.</text>
+    
+      <rect x="1886" y="160" width="318" height="404" rx="7" fill="#FDF2F8" stroke="#DB2777" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text x="1902" y="184" fill="#9D174D" font-size="12.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Notificaciones &amp; Salida</text>
+    
+      <rect x="2156" y="170" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="2172" y="192" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">8</text>
+    
+      <rect x="2008" y="240" width="56" height="56" rx="6" fill="#E7157B" filter="url(#shadow-sm)"/>
+      
+          <circle cx="2036" cy="268" r="15" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="2036" cy="268" r="9" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="2036" cy="268" r="3.2" fill="#fff"/>
+          <path d="M2047 257 L2039 265" stroke="#fff" stroke-width="2.2"/>
+        
+    
+<text x="2036" y="312" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon Pinpoint /</text>
+<text x="2036" y="327" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">WhatsApp Gateway</text>
+<text x="2036" y="343" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Avisos 0 min · 24h · 72h</text>
+<text x="2036" y="356" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Alertas SLA 80% · Comprobante</text>
+      <rect x="1908" y="392" width="272" height="148" rx="6" fill="#FFFFFF" stroke="#F472B6" stroke-width="1.3"/>
+      <text x="2044" y="416" text-anchor="middle" fill="#831843" font-size="12" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Eventos Deterministas E2/E3</text>
+      <text x="1922" y="438" fill="#4B5563" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Ticket digital inmediato (0 min)</text>
+      <text x="1922" y="458" fill="#4B5563" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Aviso pedido listo en anaquel</text>
+      <text x="1922" y="478" fill="#4B5563" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Recordatorios 24 h / 72 h / 30 d</text>
+      <text x="1922" y="498" fill="#4B5563" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Reintento 3x (2s, 4s, 8s) + DLQ</text>
+      <text x="1922" y="518" fill="#4B5563" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Enlace seguro al Chat Web</text>
+    
+      <rect x="1886" y="588" width="318" height="472" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text x="1902" y="612" fill="#166534" font-size="12.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Observabilidad &amp; FinOps</text>
+    
+      <rect x="2156" y="598" width="32" height="32" rx="6" fill="#0073BB" filter="url(#shadow-sm)"/>
+      <text x="2172" y="620" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">9</text>
+    
+      <rect x="1944" y="668" width="56" height="56" rx="6" fill="#E7157B" filter="url(#shadow-sm)"/>
+      
+          <circle cx="1970" cy="694" r="11" fill="none" stroke="#fff" stroke-width="2.2"/>
+          <path d="M1978 702 L1988 712" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M1964 697 L1968 693 L1972 696 L1976 690" fill="none" stroke="#fff" stroke-width="2"/>
+        
+    
+<text x="1972" y="740" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Amazon</text>
+<text x="1972" y="755" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">CloudWatch</text>
+<text x="1972" y="771" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Logs/Métricas</text>
+<text x="1972" y="784" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">por tenant_id</text>
+      <rect x="2086" y="668" width="56" height="56" rx="6" fill="#E7157B" filter="url(#shadow-sm)"/>
+      
+          <circle cx="2114" cy="696" r="15" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M2105 687 L2123 705 M2123 687 L2105 705" stroke="#fff" stroke-width="2.4"/>
+          <circle cx="2114" cy="696" r="3.5" fill="#fff"/>
+        
+    
+<text x="2114" y="740" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">AWS X-Ray +</text>
+<text x="2114" y="755" text-anchor="middle" fill="#1B2430" font-size="12.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">OpenTelemetry</text>
+<text x="2114" y="771" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">Trazas E2E</text>
+<text x="2114" y="784" text-anchor="middle" fill="#4B5563" font-size="10.8" font-family="Inter,DejaVu Sans,sans-serif">OTLP :4317</text>
+      <rect x="1908" y="824" width="272" height="212" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+      <text x="2044" y="848" text-anchor="middle" fill="#14532D" font-size="12" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Control FinOps &amp; SLA</text>
+      <text x="1922" y="872" fill="#1F2937" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• AWS Cost Explorer por tenant_id</text>
+      <text x="1922" y="894" fill="#1F2937" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Tokens LLM por agente y modelo</text>
+      <text x="1922" y="916" fill="#1F2937" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Alerta tasa fallo E2 &gt; 2 %</text>
+      <text x="1922" y="938" fill="#1F2937" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Alerta DLQ profundidad &gt; 48 h</text>
+      <text x="1922" y="960" fill="#1F2937" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Deriva Brier Score / ECE HITL</text>
+      <text x="1922" y="982" fill="#1F2937" font-size="11" font-family="Inter,DejaVu Sans,sans-serif">• Enmascarado PII (Ley 29733)</text>
+      <text x="1922" y="1012" fill="#15803D" font-size="11" font-weight="700" font-family="DejaVu Sans Mono,monospace">Base: $142/m · Var: $9.60/tenant</text>
+    
+      <rect x="332" y="1096" width="1872" height="150" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="352" y="1122" fill="#0F172A" font-size="13" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Flujo Arquitectónico Numerado (Prueba Ácida S12 — Servicios, Permisos IAM y Costos Trazables)</text>
+      <text x="352" y="1146" fill="#1E293B" font-size="11.5" font-family="Inter,DejaVu Sans,sans-serif"><tspan font-weight="700" fill="#0073BB">1–2.</tspan> Usuarios de cada lavandería ingresan vía Route 53 + CloudFront + AWS WAF (:443) y autentican en Amazon Cognito obteniendo JWT firmado con custom:tenant_id y rol RBAC.</text>
+      <text x="352" y="1168" fill="#1E293B" font-size="11.5" font-family="Inter,DejaVu Sans,sans-serif"><tspan font-weight="700" fill="#0073BB">3–4.</tspan> API Gateway y ALB enrutan a ECS Fargate ARM64 (web-portal, core-api BFF y n8n E2). Step Functions/EventBridge gestionan timers deterministas (24h/72h/30d) y SLA 80 %.</text>
+      <text x="352" y="1190" fill="#1E293B" font-size="11.5" font-family="Inter,DejaVu Sans,sans-serif"><tspan font-weight="700" fill="#0073BB">5–6.</tspan> core-api invoca Bedrock AgentCore Runtime (LangGraph + Deep Agent) conectado por MCP Streamable (:8001) a AgentCore Gateway y Amazon Bedrock (90 % modelo rápido / 10 % Pro).</text>
+      <text x="352" y="1212" fill="#1E293B" font-size="11.5" font-family="Inter,DejaVu Sans,sans-serif"><tspan font-weight="700" fill="#0073BB">7–8.</tspan> Toda lectura/escritura en Aurora Serverless v2 + pgvector ejecuta SET LOCAL tenant_id bajo FORCE RLS. Fotos van directo por URL prefirmada a S3 KMS; Pinpoint/WA envía avisos.</text>
+      <text x="352" y="1234" fill="#1E293B" font-size="11.5" font-family="Inter,DejaVu Sans,sans-serif"><tspan font-weight="700" fill="#0073BB">9.</tspan> CloudWatch, AWS X-Ray (OTLP) y LangSmith recolectan trazas, latencia, DLQ, calibración Brier/ECE (SageMaker) y consumo de tokens etiquetado por tenant_id para FinOps.</text>
+    <path d="M 270 242 H 374" fill="none" stroke="#232F3E" stroke-width="2.2" marker-end="url(#arrow-dark)" stroke-linejoin="round"/>
+      <rect x="279" y="218" width="79" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="318" y="231" text-anchor="middle" fill="#1F2937" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">HTTPS :443</text>
+    <path d="M 435 242 H 512" fill="none" stroke="#232F3E" stroke-width="2.0" marker-end="url(#arrow-dark)" stroke-linejoin="round"/><path d="M 545 276 V 310 H 405 V 344" fill="none" stroke="#232F3E" stroke-width="1.9" marker-end="url(#arrow-dark)" stroke-linejoin="round"/><path d="M 435 378 H 512" fill="none" stroke="#232F3E" stroke-width="2.0" marker-end="url(#arrow-dark)" stroke-linejoin="round"/><path d="M 545 412 V 452 H 475 V 480" fill="none" stroke="#3F8624" stroke-width="1.8" marker-end="url(#arrow-green)" stroke-linejoin="round"/><path d="M 270 714 H 376" fill="none" stroke="#DC2626" stroke-width="2.0" stroke-dasharray="5 3" marker-end="url(#arrow-red)" stroke-linejoin="round"/>
+      <rect x="287" y="690" width="66" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="320" y="703" text-anchor="middle" fill="#991B1B" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">OIDC/JWT</text>
+    <path d="M 410 682 V 618 H 586 V 378 H 577" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-red)" stroke-linejoin="round"/><path d="M 576 378 H 632 V 344 H 696" fill="none" stroke="#232F3E" stroke-width="2.2" marker-end="url(#arrow-dark)" stroke-linejoin="round"/>
+      <rect x="605" y="320" width="66" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="638" y="333" text-anchor="middle" fill="#1F2937" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">JWT :443</text>
+    <path d="M 762 344 H 884" fill="none" stroke="#232F3E" stroke-width="2.2" marker-end="url(#arrow-dark)" stroke-linejoin="round"/><path d="M 948 336 H 1048" fill="none" stroke="#232F3E" stroke-width="2.1" marker-end="url(#arrow-dark)" stroke-linejoin="round"/>
+      <rect x="965" y="312" width="66" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="998" y="325" text-anchor="middle" fill="#1F2937" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">REST/SSE</text>
+    <path d="M 1054 364 H 998 V 444 H 916 V 470" fill="none" stroke="#D97706" stroke-width="2.0" stroke-dasharray="4 3" marker-end="url(#arrow-orange)" stroke-linejoin="round"/>
+      <rect x="939" y="434" width="118" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="998" y="447" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Webhook E2 :5678</text>
+    <path d="M 948 504 H 1048" fill="none" stroke="#D97706" stroke-width="1.9" stroke-dasharray="4 3" marker-end="url(#arrow-orange)" stroke-linejoin="round"/><path d="M 1114 336 H 1298" fill="none" stroke="#01A88D" stroke-width="2.3" stroke-dasharray="6 4" marker-end="url(#arrow-teal)" stroke-linejoin="round"/>
+      <rect x="1152" y="312" width="105" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1204" y="325" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">POST/SSE :8080</text>
+    <path d="M 1364 344 H 1498" fill="none" stroke="#01A88D" stroke-width="2.2" stroke-dasharray="6 4" marker-start="url(#arrow-teal-start)" marker-end="url(#arrow-teal)" stroke-linejoin="round"/>
+      <rect x="1396" y="320" width="72" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1432" y="333" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">MCP :8001</text>
+    <path d="M 1564 344 H 1692" fill="none" stroke="#01A88D" stroke-width="2.2" stroke-dasharray="6 4" marker-start="url(#arrow-teal-start)" marker-end="url(#arrow-teal)" stroke-linejoin="round"/>
+      <rect x="1586" y="320" width="85" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1628" y="333" text-anchor="middle" fill="#0F766E" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">InvokeModel</text>
+    <path d="M 1332 426 V 506 H 1398" fill="none" stroke="#01A88D" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-teal)" stroke-linejoin="round"/><path d="M 1114 352 H 1188 V 646 H 964 V 746" fill="none" stroke="#3B48CC" stroke-width="2.1" marker-end="url(#arrow-blue)" stroke-linejoin="round"/>
+      <rect x="987" y="636" width="150" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1062" y="649" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">SQL + SET LOCAL :5432</text>
+    <path d="M 916 592 V 646 H 948 V 746" fill="none" stroke="#3B48CC" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-blue)" stroke-linejoin="round"/><path d="M 1188 646 H 1248 V 746" fill="none" stroke="#3B48CC" stroke-width="1.9" marker-end="url(#arrow-blue)" stroke-linejoin="round"/><path d="M 1114 364 H 1204 V 662 H 1498 V 746" fill="none" stroke="#3F8624" stroke-width="2.0" marker-end="url(#arrow-green)" stroke-linejoin="round"/>
+      <rect x="1295" y="652" width="183" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1386" y="665" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">S3 Presigned PUT/GET (KMS)</text>
+    <path d="M 1332 426 V 634 H 986 V 746" fill="none" stroke="#01A88D" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-teal)" stroke-linejoin="round"/><path d="M 1532 426 V 634 H 1332" fill="none" stroke="#01A88D" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-teal)" stroke-linejoin="round"/><path d="M 1114 504 H 1168 V 200 H 2036 V 234" fill="none" stroke="#D97706" stroke-width="2.0" stroke-dasharray="4 3" marker-end="url(#arrow-orange)" stroke-linejoin="round"/>
+      <rect x="1483" y="190" width="215" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1590" y="203" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Avisos 0m / 24h / 72h / SLA 80%</text>
+    <path d="M 2068 268 H 2214 V 1076 H 153 V 950" fill="none" stroke="#10B981" stroke-width="1.8" marker-end="url(#arrow-green)" stroke-linejoin="round"/><path d="M 1820 546 H 1868 V 696 H 1938" fill="none" stroke="#D97706" stroke-width="2.0" stroke-dasharray="3 3" marker-end="url(#arrow-orange)" stroke-linejoin="round"/>
+      <rect x="1829" y="658" width="79" height="18" rx="4" fill="#FFFFFF" opacity="0.96"/>
+      <text x="1868" y="671" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">OTLP :4317</text>
+    
+</svg>
