@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1089 1136" width="1089" height="1136">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <filter id="win-shadow" x="-8%" y="-8%" width="118%" height="122%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1089" height="1136" rx="18" fill="url(#bg-grad)"/>
+  <rect x="34" y="34" width="1021" height="1068" rx="12" fill="#282C34" stroke="#3E4451" stroke-width="1.2" filter="url(#win-shadow)"/>
+  <rect x="34" y="34" width="1021" height="44" rx="12" fill="#21252B"/>
+  <rect x="34" y="66" width="1021" height="12" fill="#21252B"/>
+  <line x1="34" y1="78" x2="1055" y2="78" stroke="#181A1F" stroke-width="1"/>
+  <circle cx="56" cy="56" r="6.5" fill="#FF5F56"/>
+  <circle cx="78" cy="56" r="6.5" fill="#FFBD2E"/>
+  <circle cx="100" cy="56" r="6.5" fill="#27C93F"/>
+  <text x="544.5" y="61" text-anchor="middle" fill="#9DA5B4" font-size="13" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">apps/core-api/src/core/database/database.service.ts</text>
+  <rect x="937" y="45" width="102" height="22" rx="6" fill="#2C313A" stroke="#3E4451" stroke-width="1"/>
+  <text x="988" y="60" text-anchor="middle" fill="#61AFEF" font-size="11" font-weight="700" font-family="DejaVu Sans Mono,monospace">NestJS · TS</text>
+  <line x1="88" y1="78" x2="88" y2="1102" stroke="#2F343E" stroke-width="1"/>
+  <text x="76" y="104" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">1</text>
+  <text x="102" y="104" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#C678DD">import</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan></text>
+  <text x="76" y="126" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">2</text>
+  <text x="102" y="126" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#ABB2BF">BadRequestException</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="148" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">3</text>
+  <text x="102" y="148" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#ABB2BF">Injectable</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="170" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">4</text>
+  <text x="102" y="170" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#ABB2BF">Logger</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="192" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">5</text>
+  <text x="102" y="192" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#ABB2BF">OnModuleDestroy</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="214" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">6</text>
+  <text x="102" y="214" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#ABB2BF">OnModuleInit</tspan></text>
+  <text x="76" y="236" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">7</text>
+  <text x="102" y="236" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">}</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">from</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">'@nestjs/common'</tspan></text>
+  <text x="76" y="258" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">8</text>
+  <text x="102" y="258" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#C678DD">import</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">Prisma</tspan><tspan fill="#ABB2BF">,</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">PrismaClient</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">}</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">from</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">'@prisma/client'</tspan></text>
+  <text x="76" y="280" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">9</text>
+  <text x="102" y="280" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="302" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">10</text>
+  <text x="102" y="302" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#C678DD">const</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">TENANT_ID_PATTERN</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">/^TEN-[A-Z0-9]{4,12}$/</tspan></text>
+  <text x="76" y="324" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">11</text>
+  <text x="102" y="324" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="346" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">12</text>
+  <text x="102" y="346" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#C678DD">@Injectable</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="368" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">13</text>
+  <text x="102" y="368" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#C678DD">export</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">class</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">DatabaseService</tspan></text>
+  <text x="76" y="390" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">14</text>
+  <text x="102" y="390" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#C678DD">extends</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">PrismaClient</tspan></text>
+  <text x="76" y="412" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">15</text>
+  <text x="102" y="412" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#C678DD">implements</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">OnModuleInit</tspan><tspan fill="#ABB2BF">,</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">OnModuleDestroy</tspan></text>
+  <text x="76" y="434" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">16</text>
+  <text x="102" y="434" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">{</tspan></text>
+  <text x="76" y="456" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">17</text>
+  <text x="102" y="456" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#C678DD">private</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">readonly</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">logger</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">new</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">Logger</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">DatabaseService</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">name</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="478" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">18</text>
+  <text x="102" y="478" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="500" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">19</text>
+  <text x="102" y="500" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#C678DD">async</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">onModuleInit</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#56B6C2">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">Promise</tspan><tspan fill="#56B6C2">&lt;</tspan><tspan fill="#C678DD">void</tspan><tspan fill="#56B6C2">&gt;</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan></text>
+  <text x="76" y="522" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">20</text>
+  <text x="102" y="522" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">if</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">process</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">env</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">SKIP_DB_CONNECT</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">===</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">'true'</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan></text>
+  <text x="76" y="544" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">21</text>
+  <text x="102" y="544" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">      </tspan><tspan fill="#C678DD">return</tspan></text>
+  <text x="76" y="566" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">22</text>
+  <text x="102" y="566" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#ABB2BF">}</tspan></text>
+  <text x="76" y="588" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">23</text>
+  <text x="102" y="588" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="610" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">24</text>
+  <text x="102" y="610" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">await</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">this</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">$connect</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="632" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">25</text>
+  <text x="102" y="632" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="654" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">26</text>
+  <text x="102" y="654" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">const</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">rows</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">await</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">this</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">$queryRaw</tspan><tspan fill="#56B6C2">&lt;</tspan></text>
+  <text x="76" y="676" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">27</text>
+  <text x="102" y="676" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">      </tspan><tspan fill="#E5C07B">Array</tspan><tspan fill="#56B6C2">&lt;</tspan><tspan fill="#ABB2BF">{</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">rolsuper</tspan><tspan fill="#56B6C2">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">boolean</tspan><tspan fill="#ABB2BF">;</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">rolbypassrls</tspan><tspan fill="#56B6C2">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">boolean</tspan><tspan fill="#ABB2BF">;</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">rolname</tspan><tspan fill="#56B6C2">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">string</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">}</tspan><tspan fill="#56B6C2">&gt;</tspan></text>
+  <text x="76" y="698" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">28</text>
+  <text x="102" y="698" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#56B6C2">&gt;</tspan><tspan fill="#98C379">`</tspan><tspan fill="#98C379">SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user</tspan><tspan fill="#98C379">`</tspan></text>
+  <text x="76" y="720" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">29</text>
+  <text x="102" y="720" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="742" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">30</text>
+  <text x="102" y="742" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">const</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">role</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">rows</tspan><tspan fill="#ABB2BF">[</tspan><tspan fill="#D19A66">0</tspan><tspan fill="#ABB2BF">]</tspan></text>
+  <text x="76" y="764" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">31</text>
+  <text x="102" y="764" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="786" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">32</text>
+  <text x="102" y="786" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">if</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">role</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">&amp;&amp;</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">role</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">rolsuper</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">||</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">role</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">rolbypassrls</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan></text>
+  <text x="76" y="808" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">33</text>
+  <text x="102" y="808" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">      </tspan><tspan fill="#C678DD">throw</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">new</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">Error</tspan><tspan fill="#ABB2BF">(</tspan></text>
+  <text x="76" y="830" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">34</text>
+  <text x="102" y="830" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#98C379">`</tspan><tspan fill="#98C379">Violación de seguridad RLS: core-api no puede operar con el rol privilegiado '</tspan><tspan fill="#98C379">${</tspan><tspan fill="#ABB2BF">role</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">rolname</tspan><tspan fill="#98C379">}</tspan><tspan fill="#98C379">'.</tspan><tspan fill="#98C379">`</tspan></text>
+  <text x="76" y="852" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">35</text>
+  <text x="102" y="852" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">      </tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="874" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">36</text>
+  <text x="102" y="874" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#ABB2BF">}</tspan></text>
+  <text x="76" y="896" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">37</text>
+  <text x="102" y="896" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="918" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">38</text>
+  <text x="102" y="918" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">this</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">logger</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">log</tspan><tspan fill="#ABB2BF">(</tspan></text>
+  <text x="76" y="940" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">39</text>
+  <text x="102" y="940" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">      </tspan><tspan fill="#98C379">`</tspan><tspan fill="#98C379">Conexión PostgreSQL verificada con rol NOBYPASSRLS (</tspan><tspan fill="#98C379">${</tspan><tspan fill="#ABB2BF">role</tspan><tspan fill="#56B6C2">?</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">rolname</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">??</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">'ok'</tspan><tspan fill="#98C379">}</tspan><tspan fill="#98C379">).</tspan><tspan fill="#98C379">`</tspan></text>
+  <text x="76" y="962" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">40</text>
+  <text x="102" y="962" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="984" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">41</text>
+  <text x="102" y="984" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#ABB2BF">}</tspan></text>
+  <text x="76" y="1006" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">42</text>
+  <text x="102" y="1006" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="1028" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">43</text>
+  <text x="102" y="1028" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">  </tspan><tspan fill="#C678DD">async</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">onModuleDestroy</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#56B6C2">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">Promise</tspan><tspan fill="#56B6C2">&lt;</tspan><tspan fill="#C678DD">void</tspan><tspan fill="#56B6C2">&gt;</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan></text>
+  <text x="76" y="1050" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">44</text>
+  <text x="102" y="1050" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">await</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">this</tspan><tspan fill="#ABB2BF">.</tspan><tspan fill="#ABB2BF">$disconnect</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="1072" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">45</text>
+  <text x="102" y="1072" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+</svg>
