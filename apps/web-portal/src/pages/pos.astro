@@ -1,0 +1,15 @@
+---
+import WorkspaceLayout from '@/layouts/WorkspaceLayout.astro'
+
+import { PosIntakeIsland } from '@/components/PosIntake'
+
+export const prerender = true
+---
+
+<WorkspaceLayout
+  title='Recepción y caja · AquaClean'
+  pageTitle='Recepción y caja'
+  activePath='/pos'
+>
+  <PosIntakeIsland client:load />
+</WorkspaceLayout>
