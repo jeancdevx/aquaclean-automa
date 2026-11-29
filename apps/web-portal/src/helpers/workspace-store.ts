@@ -13,9 +13,11 @@ export type OrderStageLabel =
   | 'Planchado'
   | 'Control de calidad'
   | 'Listo en anaquel'
+  | 'Entregado'
   | 'Anulado'
 
 export interface WorkspaceOrder {
+  id?: string
   codigo: string
   cliente: string
   station: PlantStationId
@@ -30,6 +32,7 @@ export interface WorkspaceOrder {
 }
 
 export interface WorkspaceIncident {
+  id?: string
   threadId: string
   orden: string
   cliente: string
@@ -43,9 +46,20 @@ export interface WorkspaceIncident {
   estado: 'Pendiente' | 'Aprobado' | 'Rechazado'
 }
 
+export interface WorkspaceDlqItem {
+  id: string
+  eventoId: string
+  tipo: 'Validación' | 'Conexión' | 'Sistema'
+  mensaje: string
+  reintentos: number
+  fecha: string
+  reprocesado: boolean
+}
+
 export interface TenantWorkspaceState {
   orders: WorkspaceOrder[]
   incidents: WorkspaceIncident[]
+  dlq: WorkspaceDlqItem[]
 }
 
 export const STATION_ID_TO_LABEL: Record<PlantStationId, OrderStageLabel> = {
@@ -57,7 +71,7 @@ export const STATION_ID_TO_LABEL: Record<PlantStationId, OrderStageLabel> = {
   LISTO_ANAQUEL: 'Listo en anaquel'
 }
 
-const STORAGE_PREFIX = 'aquaclean_workspace_v2:'
+const STORAGE_PREFIX = 'aquaclean_workspace_v3:'
 
 const SEED_BY_TENANT: Record<string, TenantWorkspaceState> = {
   'TEN-LAVA01': {
@@ -184,6 +198,27 @@ const SEED_BY_TENANT: Record<string, TenantWorkspaceState> = {
           'Prenda de material crítico con baja confianza de lavado en local. Se recomienda autorizar derivación a curtiembre asociada sin costo adicional para el cliente.',
         estado: 'Pendiente'
       }
+    ],
+    dlq: [
+      {
+        id: 'dlq-sol-101',
+        eventoId: 'EVT-9F2A',
+        tipo: 'Validación',
+        mensaje:
+          'Faltó confirmar el descargo digital para una prenda delicada.',
+        reintentos: 0,
+        fecha: 'Hoy 10:14',
+        reprocesado: false
+      },
+      {
+        id: 'dlq-sol-102',
+        eventoId: 'EVT-4B8D',
+        tipo: 'Conexión',
+        mensaje: 'El envío de WhatsApp expiró temporalmente tras 3 intentos.',
+        reintentos: 3,
+        fecha: 'Hoy 12:41',
+        reprocesado: false
+      }
     ]
   },
   'TEN-LAVA02': {
@@ -230,6 +265,17 @@ const SEED_BY_TENANT: Record<string, TenantWorkspaceState> = {
           'Retraso atribuible a planta; corresponde cupón de S/ 15.00 sujeto a aprobación gerencial.',
         estado: 'Pendiente'
       }
+    ],
+    dlq: [
+      {
+        id: 'dlq-norte-201',
+        eventoId: 'EVT-N71C',
+        tipo: 'Conexión',
+        mensaje: 'Reintento pendiente de comprobante digital para Sede Norte.',
+        reintentos: 2,
+        fecha: 'Hoy 11:20',
+        reprocesado: false
+      }
     ]
   },
   'TEN-C003': {
@@ -261,7 +307,8 @@ const SEED_BY_TENANT: Record<string, TenantWorkspaceState> = {
         updatedAt: '2026-11-26T08:10:00Z'
       }
     ],
-    incidents: []
+    incidents: [],
+    dlq: []
   }
 }
 
@@ -280,7 +327,16 @@ export function loadTenantState(tenantId: string): TenantWorkspaceState {
     const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${tenantId}`)
 
     if (raw) {
-      return JSON.parse(raw) as TenantWorkspaceState
+      const parsed = JSON.parse(raw) as Partial<TenantWorkspaceState>
+      const fallback = cloneSeed(tenantId)
+
+      return {
+        orders: Array.isArray(parsed.orders) ? parsed.orders : fallback.orders,
+        incidents: Array.isArray(parsed.incidents)
+          ? parsed.incidents
+          : fallback.incidents,
+        dlq: Array.isArray(parsed.dlq) ? parsed.dlq : fallback.dlq
+      }
     }
   } catch {
     // Falls back to seed when localStorage is corrupted
@@ -308,6 +364,12 @@ export function saveTenantState(
   window.dispatchEvent(
     new CustomEvent('aquaclean:store-update', { detail: { tenantId } })
   )
+}
+
+export function countPendingIncidents(tenantId: string): number {
+  return loadTenantState(tenantId).incidents.filter(
+    i => i.estado === 'Pendiente'
+  ).length
 }
 
 export function findOrderAcrossOtherTenants(
@@ -347,6 +409,32 @@ export function upsertOrder(tenantId: string, order: WorkspaceOrder): void {
     : [order, ...state.orders]
 
   saveTenantState(tenantId, { ...state, orders })
+}
+
+export function mergeOrdersFromApi(
+  tenantId: string,
+  apiOrders: WorkspaceOrder[]
+): void {
+  if (apiOrders.length === 0) {
+    return
+  }
+
+  const state = loadTenantState(tenantId)
+  const byCode = new Map(
+    state.orders.map(o => [o.codigo.toUpperCase(), o] as const)
+  )
+
+  for (const incoming of apiOrders) {
+    const key = incoming.codigo.toUpperCase()
+    const existing = byCode.get(key)
+
+    byCode.set(key, existing ? { ...existing, ...incoming } : incoming)
+  }
+
+  saveTenantState(tenantId, {
+    ...state,
+    orders: Array.from(byCode.values())
+  })
 }
 
 export function rescheduleOrder(
@@ -407,6 +495,35 @@ export function cancelOrder(
   return updated
 }
 
+export function markOrderDelivered(
+  tenantId: string,
+  orderCode: string
+): WorkspaceOrder | null {
+  const state = loadTenantState(tenantId)
+  let updated: WorkspaceOrder | null = null
+
+  const orders = state.orders.map(o => {
+    if (o.codigo.toUpperCase() !== orderCode.toUpperCase()) {
+      return o
+    }
+
+    updated = {
+      ...o,
+      etapa: 'Entregado',
+      saldoPen: 0,
+      updatedAt: new Date().toISOString()
+    }
+
+    return updated
+  })
+
+  if (updated) {
+    saveTenantState(tenantId, { ...state, orders })
+  }
+
+  return updated
+}
+
 export function updateOrderStationAndScans(
   tenantId: string,
   orderCode: string,
@@ -453,4 +570,22 @@ export function resolveIncidentCase(
   )
 
   saveTenantState(tenantId, { ...state, incidents })
+}
+
+export function markDlqReprocessed(tenantId: string, rowId: string): void {
+  const state = loadTenantState(tenantId)
+  const dlq = state.dlq.map(r =>
+    r.id === rowId ? { ...r, reprocesado: true } : r
+  )
+
+  saveTenantState(tenantId, { ...state, dlq })
+}
+
+export function replaceDlqFromApi(
+  tenantId: string,
+  rows: WorkspaceDlqItem[]
+): void {
+  const state = loadTenantState(tenantId)
+
+  saveTenantState(tenantId, { ...state, dlq: rows })
 }
