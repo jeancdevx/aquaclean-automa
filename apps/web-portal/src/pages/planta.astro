@@ -1,0 +1,15 @@
+---
+import WorkspaceLayout from '@/layouts/WorkspaceLayout.astro'
+
+import { PlantQrIsland } from '@/components/PlantQr'
+
+export const prerender = true
+---
+
+<WorkspaceLayout
+  title='Control en planta · AquaClean'
+  pageTitle='Control en planta'
+  activePath='/planta'
+>
+  <PlantQrIsland client:load />
+</WorkspaceLayout>
