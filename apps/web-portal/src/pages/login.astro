@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+
+import { LoginIsland } from '@/components/Auth'
+
+export const prerender = true
+---
+
+<BaseLayout
+  title='Iniciar sesión · AquaClean'
+  description='Accede al espacio de trabajo de tu lavandería con aislamiento por empresa y permisos por perfil.'
+  noIndex
+>
+  <LoginIsland client:load />
+</BaseLayout>
