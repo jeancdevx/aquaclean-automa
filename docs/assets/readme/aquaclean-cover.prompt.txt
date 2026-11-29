@@ -1,0 +1,18 @@
+Tool: ChatGPT built-in image_gen
+Inputs:
+- docs/arquitectura/evidencias/app_03_pos.png
+- docs/arquitectura/evidencias/app_05_chat.png
+Purpose: editorial product cover for the root README; generated composition, not a direct screenshot.
+
+Use case: compositing / ads-marketing.
+Asset type: premium editorial GitHub README product cover / professionally edited SaaS thumbnail. Create a new polished wide landscape 16:9 image, high resolution, composed from the supplied real application screenshots.
+Inputs: Image 1 is the real AquaClean reception/POS interface, the primary screenshot to feature; Image 2 is the real AquaClean chat interface, a secondary supporting screenshot. These are real product screenshots: preserve their recognizable dark interface, AquaClean mark, sidebar architecture and Spanish labels. Do not invent a different product, financial statistics or claims.
+Art direction: Editorial Swiss Precision + Tactile Textile Care. Matte architectural black and graphite surfaces, warm linen-white type, restrained cobalt blue accents. The finish should look like an experienced product-brand editor designed it for a serious software launch. Clean hierarchy and generous negative space; exceptional typography similar to Geist sans, medium/semibold weight. Flat background, NOT a gradient background.
+Composition: arrange a short large typography block and a dominant expertly cropped presentation of the actual POS screenshot with a smaller overlapping chat screen. Give the interfaces thin graphite frames, very subtle physical perspective, crisp edges and controlled soft cast shadows, like carefully art-directed floating desktop windows. Screens should occupy most of the composition and have much more emphasis than generic illustration. Crop away empty bottom portions so the useful controls are prominent. Avoid a messy collage and excessive tiny UI cards. Use a small tasteful close-up linen texture accent only if it serves balance; keep software the protagonist.
+The only new editorial text, rendered exactly in Spanish, with impeccable letter shapes:
+'AquaClean Automa'
+'Gestión de lavandería'
+'con IA.'
+'Recepción · Planta · Asistente'
+Make the headline large enough to read when the image is displayed 900px wide. Use strong typographic alignment and sensible line breaks, with cobalt used sparingly. Small brand mark may be taken from the screenshot.
+Constraints: keep the original interface colors and character intact; preserve important UI labels rather than replacing them with gibberish. No made-up performance numbers, no badges claiming production readiness, no third-party logos, no watermarks, no people, no robots, no arrows, no neon, no lens flares, no rainbow glow, no exaggerated 3D devices, no YouTube clickbait. Ensure safe margins and a complete composition that is not accidentally cut off. Opaque final image.
