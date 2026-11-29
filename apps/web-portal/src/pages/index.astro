@@ -15,11 +15,11 @@ import { SpotlightCard } from '@/components/ui/spotlight-card'
 export const prerender = true
 
 const TRUST_BRANDS = [
-  'Brisa Sur',
-  'Atelier Clean',
-  'Tintorería Norte',
-  'Grupo Limpio Perú',
-  'Express Textil'
+  'Lavandería El Sol',
+  'Express Norte',
+  'Atelier Lino & Seda',
+  'Tintorería Pacífico',
+  'Textil del Valle'
 ]
 
 const TESTIMONIALS = [
@@ -27,27 +27,27 @@ const TESTIMONIALS = [
     quote:
       'Antes perdíamos entre seis y ocho prendas cada mes en temporada alta. Con el escaneo QR por estación bajamos los reclamos en un 83% y los clientes reciben el aviso apenas sale de planchado.',
     author: 'Renato Villalobos',
-    role: 'Fundador · Lavandería Brisa Sur (3 locales)',
+    role: 'Fundador · Lavandería El Sol (3 locales)',
     initials: 'RV',
-    gradient: 'from-sky-500 to-blue-600',
+    bg: '#2362D9',
     metric: '-83% reclamos'
   },
   {
     quote:
       'En hora punta recibimos tres veces más rápido y ya no existen cobros duplicados ni discusiones por manchas previas. La foto con firma digital en recepción nos ahorró miles de soles en compensaciones.',
     author: 'Patricia Salazar',
-    role: 'Gerente de operaciones · Atelier Clean Lima',
+    role: 'Gerente de operaciones · Atelier Lino & Seda',
     initials: 'PS',
-    gradient: 'from-violet-500 to-indigo-600',
+    bg: '#6D28D9',
     metric: '3.2x más rápido'
   },
   {
     quote:
       'Manejo cuatro sucursales desde el celular. Cada tienda ve solo sus propios pedidos y cualquier descuento o nota de crédito pasa primero por mi aprobación con toda la evidencia adjunta.',
     author: 'Héctor Mendoza',
-    role: 'Director general · Grupo Limpio Perú',
+    role: 'Director general · Lavandería Express Norte',
     initials: 'HM',
-    gradient: 'from-emerald-500 to-teal-600',
+    bg: '#047857',
     metric: '4 locales en vivo'
   }
 ]
@@ -97,21 +97,21 @@ const FAQ_ITEMS = [
 ---
 
 <BaseLayout
-  title='AquaClean · Software SaaS inteligente para lavanderías comerciales'
+  title='AquaClean · Software inteligente para lavanderías comerciales'
   description='Software en la nube para lavanderías comerciales: recepción POS sin duplicados, inspección visual de prendas delicadas, trazabilidad QR en planta y asistente 24/7.'
 >
-  <FloatingNav client:load />
+  <FloatingNav client:idle />
 
   <main id='main-content'>
-    <section class='relative overflow-hidden border-b border-border-subtle pt-32 pb-24 sm:pt-40 sm:pb-28'>
-      <div class='mx-auto flex max-w-6xl flex-col gap-14 px-4 sm:px-6 lg:px-8'>
+    <section class='relative overflow-hidden border-b border-border-subtle pt-32 pb-24 sm:pt-40 sm:pb-24'>
+      <div class='mx-auto flex max-w-6xl flex-col gap-12 px-4 sm:px-6 lg:px-8'>
         <div class='mx-auto flex max-w-[780px] flex-col items-center gap-6 text-center'>
-          <span class='apple-glass caption-3 inline-flex items-center gap-2 rounded-full border border-border-subtle px-3.5 py-1.5 text-fg-secondary'>
+          <span class='apple-glass inline-flex items-center gap-2 rounded-full border border-border-subtle px-3.5 py-1.5 caption-3 text-fg-secondary'>
             <span class='relative flex size-2'>
-              <span class='absolute inline-flex h-full w-full animate-ping rounded-full bg-status-ok opacity-60'></span>
+              <span class='absolute inline-flex h-full w-full rounded-full bg-status-ok opacity-60 motion-safe:animate-ping'></span>
               <span class='relative inline-flex size-2 rounded-full bg-status-ok'></span>
             </span>
-            SaaS en la nube para lavanderías y tintorerías · Desde S/ 119 al mes
+            Software en la nube para lavanderías · Desde S/ 119 al mes
           </span>
 
           <h1 class='display-hero hero-headline-gradient'>
@@ -120,7 +120,7 @@ const FAQ_ITEMS = [
             Sin perder una sola prenda.
           </h1>
 
-          <p class='body-3 max-w-[610px] text-fg-secondary'>
+          <p class='max-w-[610px] body-3 text-fg-secondary'>
             El sistema todo en uno para lavanderías comerciales: recepción POS
             sin duplicados, inspección visual de telas delicadas, control QR en
             planta y asistente 24/7 para tus clientes.
@@ -129,14 +129,14 @@ const FAQ_ITEMS = [
           <div class='flex flex-col items-center gap-5 pt-2'>
             <div class='flex flex-wrap items-center justify-center gap-3'>
               <a
-                href='/chat'
-                class='pressable button-md inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-white hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none'
+                href='/login'
+                class='pressable inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 button-md text-white hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none'
               >
-                Probar demo interactiva
+                Iniciar sesión en la demo
               </a>
               <a
                 href='#precios'
-                class='pressable button-md inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface px-6 py-3 text-fg-primary hover:bg-elevated focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+                class='pressable inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface px-6 py-3 button-md text-fg-primary hover:bg-elevated focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
               >
                 Ver planes y precios
               </a>
@@ -150,7 +150,7 @@ const FAQ_ITEMS = [
                 Activación en menos de una hora
               </span>
               <span class='caption-5 text-fg-muted'>
-                Aislamiento total por empresa
+                Datos aislados por empresa
               </span>
             </div>
           </div>
@@ -159,7 +159,7 @@ const FAQ_ITEMS = [
         <div class='relative'>
           <div class='specular-hairline mx-auto mb-px h-px w-3/4'></div>
           <div class='hardware-frame rounded-2xl'>
-            <HeroWorkbenchPreview client:load />
+            <HeroWorkbenchPreview client:idle />
           </div>
         </div>
 
@@ -169,7 +169,7 @@ const FAQ_ITEMS = [
           </span>
           <div class='flex flex-wrap items-center justify-center gap-x-10 gap-y-4'>
             {TRUST_BRANDS.map(brand => (
-              <span class='title-3 font-medium text-fg-muted/90 transition-colors hover:text-fg-primary'>
+              <span class='title-3 font-medium text-fg-muted transition-colors hover:text-fg-primary'>
                 {brand}
               </span>
             ))}
@@ -180,14 +180,14 @@ const FAQ_ITEMS = [
 
     <section
       id='recorrido'
-      class='reveal-section scroll-mt-24 border-b border-border-subtle py-24 sm:py-28'
+      class='reveal-section scroll-mt-24 border-b border-border-subtle py-20 sm:py-24'
     >
       <div class='mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6 lg:px-8'>
         <div class='flex max-w-2xl flex-col gap-3'>
-          <span class='caption-3 font-mono text-accent uppercase'>
+          <span class='font-mono caption-3 text-accent uppercase'>
             Recorrido interactivo
           </span>
-          <h2 class='heading-3 sm:heading-2 text-fg-primary'>
+          <h2 class='heading-3 text-fg-primary sm:heading-2'>
             De mostrador a entrega en un solo flujo conectado.
           </h2>
           <p class='body-3 text-fg-secondary'>
@@ -202,14 +202,14 @@ const FAQ_ITEMS = [
 
     <section
       id='producto'
-      class='reveal-section scroll-mt-24 border-b border-border-subtle bg-surface py-24 sm:py-28'
+      class='reveal-section scroll-mt-24 border-b border-border-subtle bg-surface py-20 sm:py-24'
     >
       <div class='mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8'>
         <div class='flex flex-col gap-5 lg:col-span-5'>
-          <span class='caption-3 font-mono text-accent uppercase'>
+          <span class='font-mono caption-3 text-accent uppercase'>
             Inspección visual en mostrador
           </span>
-          <h2 class='heading-3 sm:heading-2 text-fg-primary'>
+          <h2 class='heading-3 text-fg-primary sm:heading-2'>
             Detecta el riesgo antes de tocar el agua.
           </h2>
           <p class='body-3 text-fg-secondary'>
@@ -220,7 +220,7 @@ const FAQ_ITEMS = [
 
           <div class='grid grid-cols-2 gap-4 border-t border-border-subtle pt-5'>
             <div class='flex flex-col gap-1'>
-              <span class='heading-5 font-mono text-fg-primary tabular-nums'>
+              <span class='font-mono heading-5 text-fg-primary tabular-nums'>
                 &lt; 2 s
               </span>
               <span class='caption-5 text-fg-muted'>
@@ -228,7 +228,7 @@ const FAQ_ITEMS = [
               </span>
             </div>
             <div class='flex flex-col gap-1'>
-              <span class='heading-5 font-mono text-fg-primary tabular-nums'>
+              <span class='font-mono heading-5 text-fg-primary tabular-nums'>
                 100%
               </span>
               <span class='caption-5 text-fg-muted'>
@@ -244,23 +244,23 @@ const FAQ_ITEMS = [
       </div>
     </section>
 
-    <section class='reveal-section border-b border-border-subtle py-24 sm:py-28'>
+    <section class='reveal-section border-b border-border-subtle py-20 sm:py-24'>
       <div class='mx-auto flex max-w-6xl flex-col gap-12 px-4 sm:px-6 lg:px-8'>
         <div class='flex max-w-2xl flex-col gap-3'>
-          <span class='caption-3 font-mono text-accent uppercase'>
+          <span class='font-mono caption-3 text-accent uppercase'>
             Resultados en lavanderías reales
           </span>
-          <h2 class='heading-4 sm:heading-3 text-fg-primary'>
+          <h2 class='heading-4 text-fg-primary sm:heading-3'>
             Menos reclamos, caja más rápida y control total por local.
           </h2>
         </div>
 
         <div class='grid grid-cols-1 gap-6 lg:grid-cols-3'>
           {TESTIMONIALS.map(item => (
-            <SpotlightCard client:visible>
+            <SpotlightCard>
               <article class='flex h-full flex-col justify-between gap-6 p-6'>
                 <div class='flex flex-col gap-4'>
-                  <span class='caption-3 inline-flex w-fit rounded-full border border-border-subtle bg-elevated px-3 py-1 font-mono text-accent'>
+                  <span class='inline-flex w-fit rounded-full border border-border-subtle bg-elevated px-3 py-1 font-mono caption-3 text-accent'>
                     {item.metric}
                   </span>
                   <p class='body-6 text-fg-secondary'>“{item.quote}”</p>
@@ -268,16 +268,17 @@ const FAQ_ITEMS = [
 
                 <div class='flex items-center gap-3 border-t border-border-subtle pt-4'>
                   <span
-                    class={`caption-3 flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white ${item.gradient}`}
+                    class='flex size-10 shrink-0 items-center justify-center rounded-full caption-3 text-white'
+                    style={`background-color: ${item.bg};`}
                     aria-hidden='true'
                   >
                     {item.initials}
                   </span>
                   <div class='flex min-w-0 flex-col'>
-                    <span class='title-4 truncate text-fg-primary'>
+                    <span class='truncate title-4 text-fg-primary'>
                       {item.author}
                     </span>
-                    <span class='caption-5 truncate text-fg-muted'>
+                    <span class='truncate caption-5 text-fg-muted'>
                       {item.role}
                     </span>
                   </div>
@@ -291,7 +292,7 @@ const FAQ_ITEMS = [
 
     <section
       id='precios'
-      class='reveal-section scroll-mt-24 border-b border-border-subtle bg-surface py-24 sm:py-28'
+      class='reveal-section scroll-mt-24 border-b border-border-subtle bg-canvas py-20 sm:py-24'
     >
       <div class='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
         <PricingSection client:visible />
@@ -305,11 +306,11 @@ const FAQ_ITEMS = [
 
     <section
       id='faq'
-      class='reveal-section scroll-mt-24 border-t border-border-subtle py-24 sm:py-28'
+      class='reveal-section scroll-mt-24 border-t border-border-subtle py-20 sm:py-24'
     >
       <div class='mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8'>
         <div class='flex flex-col gap-3 lg:col-span-5'>
-          <span class='caption-3 font-mono text-accent uppercase'>
+          <span class='font-mono caption-3 text-accent uppercase'>
             Preguntas frecuentes
           </span>
           <h2 class='heading-4 text-fg-primary'>
@@ -327,29 +328,28 @@ const FAQ_ITEMS = [
       </div>
     </section>
 
-    <section class='border-t border-border-subtle bg-surface py-24'>
+    <section class='border-t border-border-subtle bg-surface py-20 sm:py-24'>
       <div class='mx-auto flex max-w-3xl flex-col items-start gap-6 px-4 sm:items-center sm:px-6 sm:text-center'>
-        <span class='caption-3 font-mono text-accent uppercase'>
+        <span class='font-mono caption-3 text-accent uppercase'>
           Empieza hoy sin riesgo
         </span>
-        <h2 class='heading-4 sm:heading-2 hero-headline-gradient'>
-          Lleva tu lavandería al siguiente nivel esta semana.
+        <h2 class='heading-4 text-fg-primary sm:heading-2'>
+          Ordena tu mostrador y tu planta esta misma semana.
         </h2>
         <p class='body-3 text-fg-secondary'>
-          Prueba el espacio de trabajo completo con datos de demostración,
-          cambia de rol de usuario y comprueba cómo trabaja tu equipo desde el
-          primer día.
+          Inicia sesión en el espacio de trabajo completo, prueba el control QR
+          por estación y comprueba cómo trabaja tu equipo desde el primer día.
         </p>
         <div class='flex flex-wrap items-center gap-3'>
           <a
-            href='/chat'
-            class='pressable button-md inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-white hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+            href='/login'
+            class='pressable inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 button-md text-white hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
           >
-            Probar demo gratis ahora
+            Iniciar sesión en la demo
           </a>
           <a
             href='#precios'
-            class='pressable button-md inline-flex items-center justify-center rounded-full border border-border-subtle bg-elevated px-6 py-3 text-fg-primary hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+            class='pressable inline-flex items-center justify-center rounded-full border border-border-subtle bg-elevated px-6 py-3 button-md text-fg-primary hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
           >
             Comparar planes
           </a>
@@ -371,103 +371,103 @@ const FAQ_ITEMS = [
         <span class='caption-3 text-fg-primary'>Producto</span>
         <a
           href='#recorrido'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Recorrido interactivo
         </a>
         <a
           href='#producto'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Inspección visual IA
         </a>
         <a
           href='#precios'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Planes y precios
         </a>
       </div>
 
       <div class='flex flex-col gap-2'>
-        <span class='caption-3 text-fg-primary'>Demo en vivo</span>
+        <span class='caption-3 text-fg-primary'>Aplicación</span>
+        <a
+          href='/login'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+        >
+          Iniciar sesión
+        </a>
         <a
           href='/chat'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Asistente IA
         </a>
         <a
           href='/pos'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Recepción y caja
         </a>
         <a
           href='/planta'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Control en planta
-        </a>
-        <a
-          href='/admin'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
-        >
-          Aprobaciones y calidad
         </a>
       </div>
 
       <div class='flex flex-col gap-2'>
-        <span class='caption-3 text-fg-primary'>Empresa</span>
+        <span class='caption-3 text-fg-primary'>Soporte</span>
         <a
           href='#faq'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
           Preguntas frecuentes
         </a>
         <a
-          href='#precios'
-          class='caption-5 text-fg-secondary hover:text-fg-primary'
+          href='mailto:hola@aquaclean.pe'
+          class='rounded caption-5 text-fg-secondary hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
         >
-          Solicitar demostración
+          hola@aquaclean.pe
         </a>
         <span class='caption-5 text-fg-muted'>© 2026 AquaClean Automa</span>
       </div>
     </div>
   </footer>
 
-  <script is:inline>
-    ;(function () {
-      function initReveals() {
-        var nodes = document.querySelectorAll('.reveal-section')
+  <script>
+    let activeObserver: IntersectionObserver | null = null
 
-        if (!('IntersectionObserver' in window)) {
-          nodes.forEach(function (el) {
-            el.setAttribute('data-visible', 'true')
-          })
+    function initReveals() {
+      activeObserver?.disconnect()
+      const nodes = document.querySelectorAll('.reveal-section')
 
-          return
-        }
+      if (!('IntersectionObserver' in window)) {
+        nodes.forEach(el => el.setAttribute('data-visible', 'true'))
 
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                entry.target.setAttribute('data-visible', 'true')
-                observer.unobserve(entry.target)
-              }
-            })
-          },
-          { threshold: 0.08 }
-        )
-
-        nodes.forEach(function (el) {
-          observer.observe(el)
-        })
+        return
       }
 
-      initReveals()
-      document.addEventListener('astro:page-load', initReveals)
-    })()
+      activeObserver = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.setAttribute('data-visible', 'true')
+              activeObserver?.unobserve(entry.target)
+            }
+          })
+        },
+        { threshold: 0.01, rootMargin: '0px 0px -30px 0px' }
+      )
+
+      nodes.forEach(el => activeObserver?.observe(el))
+    }
+
+    document.addEventListener('astro:page-load', initReveals)
+    document.addEventListener('astro:before-swap', () => {
+      activeObserver?.disconnect()
+      activeObserver = null
+    })
   </script>
 </BaseLayout>
