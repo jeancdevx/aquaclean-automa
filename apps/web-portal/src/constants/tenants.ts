@@ -17,8 +17,8 @@ export const TENANTS: TenantProfile[] = [
     nombre: 'Lavandería El Sol',
     sucursal: 'Trujillo Centro',
     plan: 'Pro',
-    accentOklch: 'oklch(0.62 0.17 245)',
-    accentHex: '#2E7CF6',
+    accentOklch: 'oklch(0.51 0.19 252)',
+    accentHex: '#2362D9',
     tauAuto: 0.9,
     tauRev: 0.65
   },
@@ -28,8 +28,8 @@ export const TENANTS: TenantProfile[] = [
     nombre: 'Lavandería Express Norte',
     sucursal: 'Sede Norte',
     plan: 'Enterprise',
-    accentOklch: 'oklch(0.64 0.15 175)',
-    accentHex: '#10B981',
+    accentOklch: 'oklch(0.46 0.13 168)',
+    accentHex: '#047857',
     tauAuto: 0.92,
     tauRev: 0.7
   },
@@ -39,8 +39,8 @@ export const TENANTS: TenantProfile[] = [
     nombre: 'Atelier Lino & Seda',
     sucursal: 'Miraflores',
     plan: 'Enterprise',
-    accentOklch: 'oklch(0.66 0.15 45)',
-    accentHex: '#D97706',
+    accentOklch: 'oklch(0.49 0.14 50)',
+    accentHex: '#B45309',
     tauAuto: 0.91,
     tauRev: 0.66
   }

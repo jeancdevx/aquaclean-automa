@@ -32,6 +32,18 @@
     theme = next
     document.documentElement.setAttribute('data-theme', next)
     window.localStorage.setItem('aquaclean_theme', next)
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        next === 'light' ? '#faf9f6' : '#000000'
+      )
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('aquaclean:theme-change', { detail: next })
+    )
   }
 </script>
 

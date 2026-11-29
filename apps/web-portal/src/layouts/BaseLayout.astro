@@ -21,7 +21,7 @@ interface Props {
 
 const {
   title,
-  description = 'Software inteligente para lavanderías comerciales con control pieza por pieza, evaluación visual de manchas y atención al cliente en vivo.',
+  description = 'Software en la nube para lavanderías comerciales con control pieza por pieza, evaluación visual de manchas y atención al cliente en vivo.',
   noIndex = false
 } = Astro.props
 ---
@@ -30,7 +30,10 @@ const {
 <html lang='es' data-theme='dark'>
   <head>
     <meta charset='utf-8' />
-    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <meta
+      name='viewport'
+      content='width=device-width, initial-scale=1, viewport-fit=cover'
+    />
     <title>{title}</title>
     <meta name='description' content={description} />
     {noIndex && <meta name='robots' content='noindex, nofollow' />}
@@ -57,18 +60,40 @@ const {
 
     <script is:inline>
       ;(function () {
-        function applyTheme() {
+        var ACCENTS = {
+          'TEN-LAVA01': 'oklch(0.51 0.19 252)',
+          'TEN-LAVA02': 'oklch(0.46 0.13 168)',
+          'TEN-C003': 'oklch(0.49 0.14 50)'
+        }
+
+        function applyPreferences() {
           try {
             var saved = localStorage.getItem('aquaclean_theme')
+            var theme = saved === 'light' ? 'light' : 'dark'
 
-            if (saved === 'light' || saved === 'dark') {
-              document.documentElement.setAttribute('data-theme', saved)
+            document.documentElement.setAttribute('data-theme', theme)
+            var metaTheme = document.querySelector('meta[name="theme-color"]')
+
+            if (metaTheme) {
+              metaTheme.setAttribute(
+                'content',
+                theme === 'light' ? '#faf9f6' : '#000000'
+              )
+            }
+
+            var tenant = localStorage.getItem('aquaclean_tenant_id')
+
+            if (tenant && ACCENTS[tenant]) {
+              document.documentElement.style.setProperty(
+                '--tenant-accent',
+                ACCENTS[tenant]
+              )
             }
           } catch (e) {}
         }
 
-        applyTheme()
-        document.addEventListener('astro:after-swap', applyTheme)
+        applyPreferences()
+        document.addEventListener('astro:after-swap', applyPreferences)
       })()
     </script>
   </head>
@@ -80,6 +105,8 @@ const {
       Saltar al contenido principal
     </a>
     <slot />
-    <Toaster client:idle />
+    <div transition:persist='aquaclean-toaster'>
+      <Toaster client:idle />
+    </div>
   </body>
 </html>
