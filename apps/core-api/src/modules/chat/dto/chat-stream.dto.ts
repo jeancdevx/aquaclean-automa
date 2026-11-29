@@ -1,4 +1,10 @@
-import { IsArray, IsOptional, IsString, MaxLength } from 'class-validator'
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsOptional,
+  IsString,
+  MaxLength
+} from 'class-validator'
 
 export class ChatStreamDto {
   @IsString()
@@ -12,6 +18,7 @@ export class ChatStreamDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(5)
   @IsString({ each: true })
   media_keys?: string[]
 }

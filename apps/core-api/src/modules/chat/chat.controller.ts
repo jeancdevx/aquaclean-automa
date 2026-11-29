@@ -1,5 +1,5 @@
-import { Body, Controller, Post, Res, UseGuards } from '@nestjs/common'
-import { Response } from 'express'
+import { Body, Controller, Post, Req, Res, UseGuards } from '@nestjs/common'
+import { Request, Response } from 'express'
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 
@@ -24,6 +24,7 @@ export class ChatController {
   async stream(
     @CurrentUser() user: AuthUser,
     @Body() dto: ChatStreamDto,
+    @Req() req: Request,
     @Res() res: Response
   ): Promise<void> {
     const mediaUrls = await Promise.all(
@@ -31,16 +32,29 @@ export class ChatController {
         this.r2.createPresignedReadUrl(user.tenantId, key)
       )
     )
-    const sessionId = dto.session_id ?? `chat-${user.sub}`
-    const upstream = await this.agentClient.openChatStream({
-      tenant_id: user.tenantId,
-      sucursal_id: user.sucursalId,
-      user_role: user.role,
-      thread_id: `${user.tenantId}:${sessionId}`,
-      message: dto.message,
-      media_keys: dto.media_keys ?? [],
-      media_urls: mediaUrls
+    const rawSession = (dto.session_id ?? 'default').replace(
+      /[^a-zA-Z0-9_-]/g,
+      ''
+    )
+    const threadId = `${user.tenantId}:${user.sub}:${rawSession}`
+    const controller = new AbortController()
+
+    req.on('close', () => {
+      controller.abort()
     })
+
+    const upstream = await this.agentClient.openChatStream(
+      {
+        tenant_id: user.tenantId,
+        sucursal_id: user.sucursalId,
+        user_role: user.role,
+        thread_id: threadId,
+        message: dto.message,
+        media_keys: dto.media_keys ?? [],
+        media_urls: mediaUrls
+      },
+      controller.signal
+    )
 
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
     res.setHeader('Cache-Control', 'no-cache, no-transform')
@@ -57,6 +71,12 @@ export class ChatController {
 
     try {
       while (true) {
+        if (controller.signal.aborted) {
+          await reader.cancel()
+
+          break
+        }
+
         const { done, value } = await reader.read()
 
         if (done) {
@@ -66,6 +86,7 @@ export class ChatController {
         res.write(Buffer.from(value))
       }
     } finally {
+      reader.releaseLock()
       res.end()
     }
   }
