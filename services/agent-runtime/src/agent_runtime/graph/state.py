@@ -26,6 +26,7 @@ class EstadoLavanderia(TypedDict, total=False):
     mensajes: Annotated[list[dict[str, Any]], add]
     entrada_actual: str
     media_keys_r2: list[str]
+    media_urls: list[str]
     intencion: str | None
 
     tau_auto: float
@@ -36,6 +37,8 @@ class EstadoLavanderia(TypedDict, total=False):
     archivos: dict[str, str]
     iteraciones_da: int
     tokens_consumidos: int
+    tokens_turno_actual: int
+    modelo_usado: str
     dictamen_valido: bool
 
     pendiente_aprobacion_hitl: bool
