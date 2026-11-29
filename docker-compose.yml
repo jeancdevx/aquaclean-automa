@@ -2,7 +2,7 @@ name: aquaclean-automa
 
 services:
   postgres-pgvector:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:0.8.7-pg16-bookworm@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
     container_name: aquaclean-postgres
     restart: unless-stopped
     environment:
@@ -35,7 +35,7 @@ services:
           memory: 1g
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: aquaclean-redis
     restart: unless-stopped
     command: >
@@ -62,7 +62,7 @@ services:
           memory: 256m
 
   n8n-engine:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:2.50.3@sha256:6dc48a8dbdfe070b3babacd128995635e61cd19da9172b9aa0d5546792bd4a23
     container_name: aquaclean-n8n
     restart: unless-stopped
     depends_on:
@@ -108,7 +108,7 @@ services:
           memory: 768m
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.114.0
+    image: otel/opentelemetry-collector-contrib:0.166.0@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
     container_name: aquaclean-otel
     profiles: ['obs']
     restart: unless-stopped
@@ -128,7 +128,7 @@ services:
           memory: 256m
 
   prometheus:
-    image: prom/prometheus:v2.55.1
+    image: prom/prometheus:v2.55.1@sha256:2659f4c2ebb718e7695cb9b25ffa7d6be64db013daba13e05c875451cf51b0d3
     container_name: aquaclean-prometheus
     profiles: ['obs']
     restart: unless-stopped
@@ -141,16 +141,17 @@ services:
       - ./infra/observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
       - prometheus_data:/prometheus
     ports:
-      - '9090:9090'
+      - '127.0.0.1:9090:9090'
     networks:
       - obs_net
+      - internal_net
     deploy:
       resources:
         limits:
           memory: 384m
 
   loki:
-    image: grafana/loki:3.2.1
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
     container_name: aquaclean-loki
     profiles: ['obs']
     restart: unless-stopped
@@ -159,7 +160,7 @@ services:
       - ./infra/observability/loki.yaml:/etc/loki/loki.yaml:ro
       - loki_data:/loki
     ports:
-      - '3100:3100'
+      - '127.0.0.1:3100:3100'
     networks:
       - obs_net
     deploy:
@@ -168,7 +169,7 @@ services:
           memory: 384m
 
   tempo:
-    image: grafana/tempo:2.6.1
+    image: grafana/tempo:2.10.9@sha256:cb1fb66cd6ac32ae189b88c5b8544d2f425d968671ce7d727fbea856cd103aa9
     container_name: aquaclean-tempo
     profiles: ['obs']
     restart: unless-stopped
@@ -177,7 +178,7 @@ services:
       - ./infra/observability/tempo.yaml:/etc/tempo/tempo.yaml:ro
       - tempo_data:/var/tempo
     ports:
-      - '3200:3200'
+      - '127.0.0.1:3200:3200'
     networks:
       - obs_net
     deploy:
@@ -186,7 +187,7 @@ services:
           memory: 384m
 
   grafana:
-    image: grafana/grafana:11.3.0
+    image: grafana/grafana:11.6.16@sha256:d67af92050b8d93b393dc741864752a69c9da1ffa39c1bb9af49ad5d9e47d2c3
     container_name: aquaclean-grafana
     profiles: ['obs']
     restart: unless-stopped
@@ -232,7 +233,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: 8001
     ports:
-      - '${MCP_PORT:-8001}:8001'
+      - '127.0.0.1:${MCP_PORT:-8001}:8001'
     networks:
       - internal_net
     deploy:
@@ -257,15 +258,15 @@ services:
       MCP_SERVER_URL: http://mcp-server:8001/mcp
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      MODEL_ROUTER_NAME: ${MODEL_ROUTER_NAME:-gemini-2.5-flash}
-      MODEL_DEEP_AGENT_NAME: ${MODEL_DEEP_AGENT_NAME:-gemini-2.5-pro}
+      MODEL_ROUTER_NAME: ${MODEL_ROUTER_NAME:-gemini-3.1-flash-lite}
+      MODEL_DEEP_AGENT_NAME: ${MODEL_DEEP_AGENT_NAME:-gemini-3.1-flash-lite}
       EMBEDDING_MODEL_NAME: ${EMBEDDING_MODEL_NAME:-gemini-embedding-001}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4317}
       LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2:-false}
       LANGCHAIN_API_KEY: ${LANGCHAIN_API_KEY:-}
       LANGCHAIN_PROJECT: ${LANGCHAIN_PROJECT:-aquaclean-multitenant-dev}
     ports:
-      - '${AGENT_RUNTIME_PORT:-8000}:8000'
+      - '127.0.0.1:${AGENT_RUNTIME_PORT:-8000}:8000'
     networks:
       - internal_net
     deploy:
@@ -290,7 +291,9 @@ services:
       agent-runtime:
         condition: service_started
     environment:
+      NODE_ENV: ${NODE_ENV:-development}
       CORE_API_PORT: 3000
+      DEMO_MODE: ${DEMO_MODE:-true}
       DATABASE_URL: postgresql://${POSTGRES_APP_USER:-aquaclean_app}:${POSTGRES_APP_PASS:-aquaclean_app_dev}@postgres-pgvector:5432/${POSTGRES_DB:-aquaclean}
       JWT_SECRET: ${JWT_SECRET:-dev_only_jwt_secret_change_in_production_32chars}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
@@ -336,7 +339,9 @@ services:
           memory: 384m
 
   minio:
-    image: minio/minio:latest
+    build:
+      context: .
+      dockerfile: infra/minio/Dockerfile
     container_name: aquaclean-minio
     profiles: ['offline']
     restart: unless-stopped
