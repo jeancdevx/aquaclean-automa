@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Tabs } from 'bits-ui'
   import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft'
   import ArrowRight from 'phosphor-svelte/lib/ArrowRight'
   import CheckCircle from 'phosphor-svelte/lib/CheckCircle'
@@ -19,7 +20,7 @@
     operatorName: string
     operatorRole: string
     operatorInitials: string
-    operatorGradient: string
+    operatorBg: string
     summary: string
     metrics: Array<{ label: string; value: string }>
     highlights: string[]
@@ -37,20 +38,20 @@
       thumbLine2: 'Mostrador POS',
       image: '/brand/stage/stage-recepcion.webp',
       alt: 'Inspección macro de tejido de lino delicado en mesa de recepción',
-      accent: '#2E7CF6',
+      accent: '#2362D9',
       arcTilt: -10,
       badgeValue: '< 2 s',
       badgeLabel: 'por prenda',
       operatorName: 'Sofía Roldán',
-      operatorRole: 'Jefa de mostrador · Brisa Sur',
+      operatorRole: 'Jefa de mostrador · El Sol',
       operatorInitials: 'SR',
-      operatorGradient: 'from-sky-500 to-blue-600',
+      operatorBg: '#2362D9',
       summary:
         'Sube varias prendas a la vez al recibirlas, detecta automáticamente el servicio, identifica seda o manchas y solicita conformidad digital antes de emitir el ticket.',
       metrics: [
-        { label: 'Tiempo de recepción', value: '42 s' },
+        { label: 'Tiempo en caja', value: '42 s' },
         { label: 'Errores de tarifa', value: '0%' },
-        { label: 'Duplicados en caja', value: '0' }
+        { label: 'Cobros dobles', value: '0' }
       ],
       highlights: [
         'Clasificación automática de lotes de 1 a N prendas',
@@ -69,20 +70,20 @@
       thumbLine2: 'Seis estaciones',
       image: '/brand/stage/stage-planta.webp',
       alt: 'Camisa recién planchada con etiqueta QR de control en planta',
-      accent: '#10B981',
+      accent: '#047857',
       arcTilt: 14,
       badgeValue: '-83%',
       badgeLabel: 'extravíos',
       operatorName: 'Carlos Vera',
       operatorRole: 'Supervisor de planta · Express Norte',
       operatorInitials: 'CV',
-      operatorGradient: 'from-emerald-500 to-teal-600',
+      operatorBg: '#047857',
       summary:
         'Cada prenda avanza por recepción, pretratamiento, lavado, planchado, calidad y anaquel con límite estricto de piezas y alerta automática al cliente.',
       metrics: [
-        { label: 'Entregas a tiempo', value: '98.4%' },
-        { label: 'Piezas faltantes', value: '0.2%' },
-        { label: 'Estaciones activas', value: '6' }
+        { label: 'A tiempo', value: '98.4%' },
+        { label: 'Faltantes', value: '0.2%' },
+        { label: 'Estaciones', value: '6' }
       ],
       highlights: [
         'Bloqueo automático contra escaneos duplicados',
@@ -101,25 +102,25 @@
       thumbLine2: 'Consultas y fotos',
       image: '/brand/stage/stage-chat.webp',
       alt: 'Prendas empaquetadas listas para entrega y seguimiento en línea',
-      accent: '#8B5CF6',
+      accent: '#6D28D9',
       arcTilt: -22,
       badgeValue: '24/7',
       badgeLabel: 'respuesta',
       operatorName: 'Valeria León',
-      operatorRole: 'Directora de operaciones · Atelier Lino',
+      operatorRole: 'Operaciones · Atelier Lino',
       operatorInitials: 'VL',
-      operatorGradient: 'from-violet-500 to-indigo-600',
+      operatorBg: '#6D28D9',
       summary:
         'Responde el estado exacto de cada pedido, evalúa fotos de manchas antes de la visita y aplica reprogramaciones de recojo solo tras confirmación en dos pasos.',
       metrics: [
-        { label: 'Consultas resueltas', value: '74%' },
-        { label: 'Tiempo de respuesta', value: '1.4 s' },
-        { label: 'Aislamiento por local', value: '100%' }
+        { label: 'Resueltas', value: '74%' },
+        { label: 'Respuesta', value: '1.4 s' },
+        { label: 'Privacidad', value: '100%' }
       ],
       highlights: [
-        'Consulta en vivo las órdenes activas de tu sucursal',
-        'Confirmación de un solo uso para cambios de entrega',
-        'Defensa activa contra consultas de otras empresas'
+        'Consulta en vivo únicamente pedidos autorizados',
+        'Confirmación en dos pasos antes de mover entregas',
+        'Escalamiento limpio cuando el cliente pide ayuda humana'
       ],
       href: '/chat',
       ctaLabel: 'Probar asistente en vivo'
@@ -133,20 +134,20 @@
       thumbLine2: 'Control gerencial',
       image: '/brand/stage/stage-multilocal.webp',
       alt: 'Toallas blancas y ropa de cama perfectamente dobladas en mostrador',
-      accent: '#D97706',
+      accent: '#B45309',
       arcTilt: 26,
       badgeValue: '100%',
       badgeLabel: 'control humano',
       operatorName: 'Martín Quispe',
       operatorRole: 'Gerente general · Lavandería El Sol',
       operatorInitials: 'MQ',
-      operatorGradient: 'from-amber-500 to-orange-600',
+      operatorBg: '#B45309',
       summary:
         'Ningún reembolso ni descuento sale sin tu visto bueno. Revisa reclamos documentados automáticamente con foto de ingreso, último escaneo QR y tope de política.',
       metrics: [
-        { label: 'Reclamos documentados', value: '100%' },
-        { label: 'Ahorro en merma', value: 'S/ 2,400' },
-        { label: 'Sucursales por cuenta', value: 'Ilimitadas' }
+        { label: 'Respaldo', value: '100%' },
+        { label: 'Ahorro/mes', value: 'S/ 2.4k' },
+        { label: 'Sucursales', value: 'Sin límite' }
       ],
       highlights: [
         'Expediente automático con foto previa y rastro QR',
@@ -160,8 +161,8 @@
 
   let activeIndex = $state(0)
   let direction = $state<1 | -1>(1)
-  let cardTab = $state<'summary' | 'metrics'>('summary')
-  let dragStartX = $state<number | null>(null)
+  let cardTab = $state('summary')
+  let dragStart = $state<{ x: number; y: number } | null>(null)
 
   const current = $derived(STAGES[activeIndex])
 
@@ -182,6 +183,12 @@
   }
 
   function handleKeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLElement | null
+
+    if (target?.closest('[role="tablist"], [role="tab"], input, textarea')) {
+      return
+    }
+
     if (event.key === 'ArrowRight') {
       event.preventDefault()
       step(1)
@@ -192,21 +199,34 @@
   }
 
   function handlePointerDown(event: PointerEvent) {
-    dragStartX = event.clientX
-  }
+    const target = event.target as HTMLElement | null
 
-  function handlePointerUp(event: PointerEvent) {
-    if (dragStartX === null) {
+    if (target?.closest('a, button, input, [role="tab"]')) {
+      dragStart = null
+
       return
     }
 
-    const deltaX = event.clientX - dragStartX
+    dragStart = { x: event.clientX, y: event.clientY }
+  }
 
-    dragStartX = null
-
-    if (Math.abs(deltaX) > 48) {
-      step(deltaX < 0 ? 1 : -1)
+  function handlePointerUp(event: PointerEvent) {
+    if (!dragStart) {
+      return
     }
+
+    const dx = event.clientX - dragStart.x
+    const dy = event.clientY - dragStart.y
+
+    dragStart = null
+
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      step(dx < 0 ? 1 : -1)
+    }
+  }
+
+  function handlePointerCancel() {
+    dragStart = null
   }
 </script>
 
@@ -218,12 +238,17 @@
   onkeydown={handleKeydown}
   onpointerdown={handlePointerDown}
   onpointerup={handlePointerUp}
-  class="relative flex flex-col gap-8 overflow-hidden rounded-[2rem] border border-border-subtle bg-surface p-6 sm:p-10 lg:p-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+  onpointercancel={handlePointerCancel}
+  class="relative flex flex-col gap-8 overflow-hidden rounded-3xl border border-border-subtle bg-surface p-5 touch-pan-y sm:p-10 lg:p-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
 >
+  <span class="sr-only" aria-live="polite">
+    Módulo {activeIndex + 1} de {STAGES.length}: {current.title} {current.subtitle}
+  </span>
+
   <svg
     aria-hidden="true"
     viewBox="0 0 900 620"
-    class="pointer-events-none absolute -top-24 -left-24 h-[520px] w-[520px] opacity-30 transition-transform duration-700 sm:h-[680px] sm:w-[680px]"
+    class="orbital-svg pointer-events-none absolute -top-24 -left-24 h-[520px] w-[520px] opacity-25 transition-transform duration-700 motion-reduce:transition-none sm:h-[680px] sm:w-[680px]"
     style="transition-timing-function: var(--ease-editorial); transform: rotate({current.arcTilt}deg);"
   >
     <circle
@@ -234,7 +259,6 @@
       stroke={current.accent}
       stroke-width="1.5"
       stroke-dasharray="8 10"
-      class="transition-colors duration-500"
     />
     <path
       d="M 140 170 A 260 260 0 0 1 580 185"
@@ -243,62 +267,47 @@
       stroke-width="28"
       stroke-linecap="round"
       opacity="0.22"
-      class="transition-colors duration-500"
     />
-    <circle
-      cx="580"
-      cy="185"
-      r="7"
-      fill={current.accent}
-      class="transition-colors duration-500"
-    />
+    <circle cx="580" cy="185" r="7" fill={current.accent} />
   </svg>
 
-  <div class="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-    <div class="hidden flex-col items-center gap-2.5 lg:col-span-1 lg:flex">
+  <div class="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+    <div class="hidden flex-col items-center gap-1 lg:col-span-1 lg:flex">
       {#each STAGES as stage, idx (stage.id)}
+        {@const active = idx === activeIndex}
         <button
           type="button"
           onclick={() => goTo(idx)}
           aria-label={`Ir a ${stage.title} ${stage.subtitle}`}
-          aria-current={idx === activeIndex ? 'true' : undefined}
-          class="group flex cursor-pointer items-center justify-center p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-current={active ? 'true' : undefined}
+          class="flex size-7 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <span
-            class="block rounded-full transition-all duration-300"
+            class="block h-5 w-1.5 origin-center rounded-full transition-transform duration-300 motion-reduce:transition-none"
             style="
               transition-timing-function: var(--ease-editorial);
-              width: 6px;
-              height: {idx === activeIndex ? '32px' : '8px'};
-              background-color: {idx === activeIndex
-              ? current.accent
-              : 'var(--border-strong)'};
+              transform: scaleY({active ? 1.4 : 0.4});
+              background-color: {active ? current.accent : 'var(--border-strong)'};
             "
           ></span>
         </button>
       {/each}
     </div>
 
-    <div class="flex flex-col items-center gap-5 lg:col-span-5">
-      <div class="relative flex items-center justify-center gap-3 sm:gap-4">
+    <div class="flex flex-col items-center gap-4 lg:col-span-5">
+      <div class="relative flex w-full items-center justify-center gap-2 sm:gap-4">
         <button
           type="button"
           onclick={() => step(-1)}
           aria-label="Módulo anterior"
-          class="pressable flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-elevated text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          class="pressable flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-elevated text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:size-10"
         >
           <ArrowLeft size={16} />
         </button>
 
-        <div class="relative flex size-60 items-center justify-center sm:size-76">
+        <div class="relative flex size-48 shrink-0 items-center justify-center sm:size-72">
           <div
-            aria-hidden="true"
-            class="absolute inset-3 rounded-full opacity-20 blur-2xl transition-colors duration-500"
-            style="background-color: {current.accent};"
-          ></div>
-
-          <div
-            class="relative size-56 rounded-full border border-border-subtle bg-canvas p-2.5 shadow-2xl sm:size-72"
+            class="relative size-44 rounded-full border border-border-subtle bg-canvas p-2 shadow-xl sm:size-68 sm:p-2.5"
           >
             {#key current.id}
               <div
@@ -318,10 +327,10 @@
           </div>
 
           <div
-            class="apple-glass absolute right-0 bottom-3 flex flex-col items-end rounded-2xl border border-border-subtle px-3.5 py-2"
+            class="apple-glass absolute right-0 bottom-1 flex flex-col items-end rounded-xl border border-border-subtle px-3 py-1.5 sm:bottom-3 sm:px-3.5 sm:py-2"
           >
             <span
-              class="heading-5 font-mono tabular-nums"
+              class="title-2 font-mono font-semibold tabular-nums sm:heading-5"
               style="color: {current.accent};"
             >
               {current.badgeValue}
@@ -334,14 +343,14 @@
           type="button"
           onclick={() => step(1)}
           aria-label="Siguiente módulo"
-          class="pressable flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-elevated text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          class="pressable flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-subtle bg-elevated text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:size-10"
         >
           <ArrowRight size={16} />
         </button>
       </div>
     </div>
 
-    <div class="flex flex-col gap-5 lg:col-span-6">
+    <div class="flex min-w-0 flex-col gap-5 lg:col-span-6">
       {#key current.id}
         <div class="stage-copy flex flex-col gap-2">
           <span
@@ -350,8 +359,8 @@
           >
             {current.eyebrow}
           </span>
-          <h3 class="text-4xl leading-none tracking-tight text-fg-primary sm:text-5xl">
-            <span class="block font-light text-fg-secondary">
+          <h3 class="heading-3 sm:heading-2 text-fg-primary">
+            <span class="block font-normal text-fg-secondary">
               {current.title}
             </span>
             <span class="block font-semibold text-fg-primary">
@@ -361,63 +370,48 @@
         </div>
       {/key}
 
-      <div
-        class="apple-glass flex flex-col gap-4 rounded-2xl border border-border-subtle p-5"
+      <Tabs.Root
+        bind:value={cardTab}
+        class="apple-glass flex flex-col gap-4 rounded-2xl border border-border-subtle p-4 sm:p-5"
       >
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-          <div class="flex items-center gap-3">
+          <div class="flex min-w-0 items-center gap-3">
             <span
-              class={[
-                'caption-3 flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white',
-                current.operatorGradient
-              ]}
+              class="caption-3 flex size-10 shrink-0 items-center justify-center rounded-full text-white"
+              style="background-color: {current.operatorBg};"
               aria-hidden="true"
             >
               {current.operatorInitials}
             </span>
-            <div class="flex flex-col">
-              <span class="title-4 text-fg-primary">{current.operatorName}</span>
-              <span class="caption-5 text-fg-muted">{current.operatorRole}</span>
+            <div class="flex min-w-0 flex-col">
+              <span class="title-4 truncate text-fg-primary">
+                {current.operatorName}
+              </span>
+              <span class="caption-5 truncate text-fg-muted">
+                {current.operatorRole}
+              </span>
             </div>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Vista de la tarjeta"
+          <Tabs.List
             class="inline-flex rounded-full border border-border-subtle bg-canvas p-0.5"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={cardTab === 'summary'}
-              onclick={() => (cardTab = 'summary')}
-              class={[
-                'caption-3 cursor-pointer rounded-full px-3 py-1 transition-colors duration-150',
-                cardTab === 'summary'
-                  ? 'bg-elevated text-fg-primary'
-                  : 'text-fg-muted hover:text-fg-primary'
-              ]}
+            <Tabs.Trigger
+              value="summary"
+              class="caption-3 cursor-pointer rounded-full px-3 py-1.5 text-fg-muted transition-colors duration-150 hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
             >
               Resumen
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={cardTab === 'metrics'}
-              onclick={() => (cardTab = 'metrics')}
-              class={[
-                'caption-3 cursor-pointer rounded-full px-3 py-1 transition-colors duration-150',
-                cardTab === 'metrics'
-                  ? 'bg-elevated text-fg-primary'
-                  : 'text-fg-muted hover:text-fg-primary'
-              ]}
+            </Tabs.Trigger>
+            <Tabs.Trigger
+              value="metrics"
+              class="caption-3 cursor-pointer rounded-full px-3 py-1.5 text-fg-muted transition-colors duration-150 hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
             >
               Resultados
-            </button>
-          </div>
+            </Tabs.Trigger>
+          </Tabs.List>
         </div>
 
-        {#if cardTab === 'summary'}
+        <Tabs.Content value="summary" class="flex flex-col gap-4 focus:outline-none">
           <p class="body-6 text-fg-secondary">{current.summary}</p>
 
           <ul class="flex flex-col gap-2">
@@ -432,11 +426,13 @@
               </li>
             {/each}
           </ul>
-        {:else}
-          <div class="grid grid-cols-3 gap-3 py-2">
+        </Tabs.Content>
+
+        <Tabs.Content value="metrics" class="flex flex-col gap-3 focus:outline-none">
+          <div class="grid grid-cols-1 gap-3 py-1 sm:grid-cols-3">
             {#each current.metrics as item (item.label)}
-              <div class="rounded-xl border border-border-subtle bg-canvas/80 p-3">
-                <span class="heading-5 block font-mono tabular-nums text-fg-primary">
+              <div class="min-w-0 rounded-xl border border-border-subtle bg-canvas/80 p-3">
+                <span class="title-2 sm:heading-5 block truncate font-mono font-semibold tabular-nums text-fg-primary">
                   {item.value}
                 </span>
                 <span class="caption-5 text-fg-muted">{item.label}</span>
@@ -446,7 +442,7 @@
           <p class="caption-5 text-fg-muted">
             Métricas verificadas en operación piloto comercial con control QR por estación y registro sin duplicados.
           </p>
-        {/if}
+        </Tabs.Content>
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
           <span class="caption-5 text-fg-muted">
@@ -461,12 +457,12 @@
             <ArrowRight size={14} weight="bold" />
           </a>
         </div>
-      </div>
+      </Tabs.Root>
     </div>
   </div>
 
   <div
-    class="relative z-10 grid grid-cols-2 gap-3 border-t border-border-subtle pt-6 sm:grid-cols-4"
+    class="relative z-10 grid grid-cols-1 gap-2.5 border-t border-border-subtle pt-6 sm:grid-cols-2 lg:grid-cols-4"
   >
     {#each STAGES as stage, idx (stage.id)}
       {@const selected = idx === activeIndex}
@@ -475,9 +471,9 @@
         onclick={() => goTo(idx)}
         aria-pressed={selected}
         class={[
-          'pressable flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+          'flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
           selected
-            ? 'border-border-strong bg-elevated text-fg-primary shadow-sm'
+            ? 'bg-elevated text-fg-primary shadow-sm'
             : 'border-border-subtle bg-canvas/70 text-fg-secondary hover:bg-hover hover:text-fg-primary'
         ]}
         style={selected ? `border-color: ${stage.accent};` : undefined}
@@ -485,10 +481,10 @@
         <img
           src={stage.image}
           alt=""
-          width="44"
-          height="44"
+          width="40"
+          height="40"
           loading="lazy"
-          class="size-11 shrink-0 rounded-full border border-border-subtle object-cover"
+          class="size-10 shrink-0 rounded-full border border-border-subtle object-cover"
         />
         <div class="flex min-w-0 flex-1 flex-col">
           <span class="title-4 truncate text-fg-primary">
@@ -539,6 +535,10 @@
     .orbit-medallion,
     .stage-copy {
       animation: none;
+    }
+
+    .orbital-svg {
+      transition: none;
     }
   }
 </style>
