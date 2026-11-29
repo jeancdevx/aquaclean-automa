@@ -32,6 +32,19 @@
     buildStatefulAssistantResponse
   } from './MultimodalChat.helpers'
 
+  interface SpeechRecognitionLike {
+    lang: string
+    interimResults: boolean
+    onresult:
+      | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+      | null
+    onerror: (() => void) | null
+    onend: (() => void) | null
+    start: () => void
+    stop: () => void
+    abort: () => void
+  }
+
   let tenantId = $state(DEFAULT_TENANT.id)
   let activeRole = $state<UserRole>('TENANT_ADMIN')
   let storeRevision = $state(0)
@@ -44,7 +57,12 @@
   let stopRequested = $state(false)
   let errorMessage = $state('')
   let listeningVoice = $state(false)
+  let isNearBottom = $state(true)
+  let liveAnnouncement = $state('')
   let threadBottomEl = $state<HTMLDivElement | null>(null)
+
+  let activeRecognition: SpeechRecognitionLike | null = null
+  let activeStreamAbort: AbortController | null = null
 
   const currentTenant = $derived(
     TENANTS.find(t => t.id === tenantId) ?? DEFAULT_TENANT
@@ -61,6 +79,32 @@
   })
 
   const showTechnicalDetails = $derived(activeRole !== 'CLIENT')
+
+  function revokeBlobList(urls: string[]) {
+    for (const url of urls) {
+      if (url.startsWith('blob:')) {
+        URL.revokeObjectURL(url)
+      }
+    }
+  }
+
+  function resetConversation() {
+    stopRequested = true
+    activeStreamAbort?.abort()
+    activeStreamAbort = null
+    isStreaming = false
+
+    for (const msg of messages) {
+      if (msg.attachments) {
+        revokeBlobList(msg.attachments)
+      }
+    }
+
+    revokeBlobList(attachedPreviews)
+    attachedPreviews = []
+    messages = []
+    lastOrderCode = null
+  }
 
   $effect(() => {
     const savedTenant = window.localStorage.getItem('aquaclean_tenant_id')
@@ -81,8 +125,7 @@
 
       if (detail?.id) {
         tenantId = detail.id
-        messages = []
-        lastOrderCode = null
+        resetConversation()
       }
     }
 
@@ -91,8 +134,7 @@
 
       if (nextRole) {
         activeRole = nextRole
-        messages = []
-        lastOrderCode = null
+        resetConversation()
       }
     }
 
@@ -105,14 +147,43 @@
     window.addEventListener('aquaclean:store-update', onStoreUpdate)
 
     return () => {
+      stopRequested = true
+      activeStreamAbort?.abort()
+      activeRecognition?.abort()
+      activeRecognition = null
+      revokeBlobList(attachedPreviews)
       window.removeEventListener('aquaclean:tenant-change', onTenantChange)
       window.removeEventListener('aquaclean:role-change', onRoleChange)
       window.removeEventListener('aquaclean:store-update', onStoreUpdate)
     }
   })
 
+  $effect(() => {
+    if (!threadBottomEl || !('IntersectionObserver' in window)) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        isNearBottom = Boolean(entries[0]?.isIntersecting)
+      },
+      { threshold: 0.1 }
+    )
+
+    observer.observe(threadBottomEl)
+
+    return () => observer.disconnect()
+  })
+
   function scrollToBottom() {
-    threadBottomEl?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    threadBottomEl?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'end'
+    })
   }
 
   function handleFiles(files: File[]) {
@@ -136,6 +207,7 @@
   }
 
   function removeAttachment(url: string) {
+    revokeBlobList([url])
     attachedPreviews = attachedPreviews.filter(item => item !== url)
   }
 
@@ -153,25 +225,19 @@
       return
     }
 
-    if (listeningVoice) {
+    if (listeningVoice && activeRecognition) {
+      activeRecognition.stop()
+      activeRecognition = null
       listeningVoice = false
 
       return
     }
 
-    const recognition = new (SpeechRec as new () => {
-      lang: string
-      interimResults: boolean
-      onresult:
-        | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
-        | null
-      onerror: (() => void) | null
-      onend: (() => void) | null
-      start: () => void
-    })()
+    const recognition = new (SpeechRec as new () => SpeechRecognitionLike)()
 
     recognition.lang = 'es-PE'
     recognition.interimResults = false
+    activeRecognition = recognition
     listeningVoice = true
 
     recognition.onresult = event => {
@@ -184,28 +250,30 @@
 
     recognition.onerror = () => {
       toast.error('No se pudo activar el micrófono')
+      activeRecognition = null
       listeningVoice = false
     }
 
     recognition.onend = () => {
+      activeRecognition = null
       listeningVoice = false
     }
 
     recognition.start()
   }
 
-  async function notifyBackendChatTelemetry(
+  async function tryConsumeLiveBackendStream(
     userPrompt: string,
-    attachmentCount: number
-  ) {
+    signal: AbortSignal
+  ): Promise<string | null> {
     const token = await ensureAuthSession(tenantId, activeRole)
 
     if (!token) {
-      return
+      return null
     }
 
     try {
-      await fetch(`${getCoreApiBaseUrl()}/api/v1/chat/stream`, {
+      const res = await fetch(`${getCoreApiBaseUrl()}/api/v1/chat/stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -214,14 +282,70 @@
         body: JSON.stringify({
           message: userPrompt || 'Evaluación de fotografías adjuntas',
           session_id: `web-${tenantId.toLowerCase()}-${activeRole.toLowerCase()}`,
-          media_keys: Array.from(
-            { length: attachmentCount },
-            (_, idx) => `tenants/${tenantId}/chat/upload-${Date.now()}-${idx}.webp`
-          )
-        })
+          media_keys: []
+        }),
+        signal
       })
+
+      if (!res.ok || !res.body) {
+        return null
+      }
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let fullReply = ''
+
+      try {
+        while (true) {
+          if (stopRequested || signal.aborted) {
+            await reader.cancel()
+
+            break
+          }
+
+          const { done, value } = await reader.read()
+
+          if (done) {
+            break
+          }
+
+          const chunk = decoder.decode(value, { stream: true })
+
+          for (const line of chunk.split('\n')) {
+            if (!line.startsWith('data:')) {
+              continue
+            }
+
+            const raw = line.slice(5).trim()
+
+            if (!raw || raw === '[DONE]') {
+              continue
+            }
+
+            try {
+              const parsed = JSON.parse(raw) as {
+                type?: string
+                content?: string
+                token?: string
+              }
+
+              if (parsed.type === 'token' && parsed.content) {
+                fullReply += parsed.content
+              } else if (parsed.token) {
+                fullReply += parsed.token
+              }
+            } catch {
+              // Ignore non-JSON keepalive lines
+            }
+          }
+        }
+      } finally {
+        reader.releaseLock()
+      }
+
+      return fullReply.trim() || null
     } catch {
-      // Non-blocking telemetry sync when Core API is unreachable
+      return null
     }
   }
 
@@ -230,6 +354,10 @@
     attachmentCount: number
   ) {
     stopRequested = false
+    activeStreamAbort?.abort()
+    activeStreamAbort = new AbortController()
+    const currentSignal = activeStreamAbort.signal
+
     const assistantId = `msg-${Date.now()}-ai`
     const response = buildStatefulAssistantResponse({
       prompt: userPrompt,
@@ -260,13 +388,13 @@
     ]
     scrollToBottom()
 
-    void notifyBackendChatTelemetry(userPrompt, attachmentCount)
+    void tryConsumeLiveBackendStream(userPrompt, currentSignal)
 
     const tokens = response.text.split(' ')
     let built = ''
 
     for (let idx = 0; idx < tokens.length; idx += 1) {
-      if (stopRequested) {
+      if (stopRequested || currentSignal.aborted) {
         break
       }
 
@@ -288,6 +416,10 @@
       await new Promise(resolve => window.setTimeout(resolve, 16))
     }
 
+    if (currentSignal.aborted) {
+      return
+    }
+
     messages = messages.map(m =>
       m.id === assistantId
         ? {
@@ -300,6 +432,7 @@
           }
         : m
     )
+    liveAnnouncement = built
     scrollToBottom()
   }
 
@@ -340,6 +473,12 @@
     } finally {
       isStreaming = false
     }
+  }
+
+  function handleStop() {
+    stopRequested = true
+    activeStreamAbort?.abort()
+    isStreaming = false
   }
 
   function handleConfirmDecision(
@@ -417,8 +556,7 @@
           variant="ghost"
           size="sm"
           onclick={() => {
-            messages = []
-            lastOrderCode = null
+            resetConversation()
             toast('Conversación reiniciada')
           }}
         >
@@ -429,9 +567,13 @@
     </div>
   </header>
 
+  <span class="sr-only" aria-live="polite" aria-atomic="true">
+    {liveAnnouncement}
+  </span>
+
   <section
     aria-label="Historial de conversación"
-    aria-live="polite"
+    aria-busy={isStreaming}
     class="flex flex-1 flex-col gap-4"
   >
     {#if messages.length === 0}
@@ -482,7 +624,7 @@
         <div bind:this={threadBottomEl}></div>
       </div>
 
-      {#if messages.length > 3}
+      {#if !isNearBottom && messages.length > 2}
         <div class="flex justify-center">
           <Button
             variant="secondary"
@@ -498,11 +640,15 @@
     {/if}
   </section>
 
-  <footer class="sticky bottom-3 flex flex-col gap-2">
+  <footer
+    class="sticky bottom-0 flex flex-col gap-2 bg-canvas/95 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+  >
     {#if errorMessage}
-      <Alert tone="danger" title="Revisa el mensaje">
-        {errorMessage}
-      </Alert>
+      <div role="alert">
+        <Alert tone="danger" title="Revisa el mensaje">
+          {errorMessage}
+        </Alert>
+      </div>
     {/if}
 
     <PromptInput
@@ -512,7 +658,7 @@
       streaming={isStreaming}
       {listeningVoice}
       onSubmit={() => submitMessage()}
-      onStop={() => (stopRequested = true)}
+      onStop={handleStop}
       onFiles={handleFiles}
       onRemoveAttachment={removeAttachment}
       onToggleVoice={toggleVoiceDictation}

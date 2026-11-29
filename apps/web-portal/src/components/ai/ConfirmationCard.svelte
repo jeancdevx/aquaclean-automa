@@ -3,7 +3,6 @@
   import Clock from 'phosphor-svelte/lib/Clock'
   import ShieldWarning from 'phosphor-svelte/lib/ShieldWarning'
   import XCircle from 'phosphor-svelte/lib/XCircle'
-  import { toast } from 'svelte-sonner'
 
   import { Badge } from '@/components/ui/badge'
   import { Button } from '@/components/ui/button'
@@ -25,8 +24,10 @@
 
   let secondsLeft = $state(598)
 
+  const expired = $derived(secondsLeft <= 0 && confirmation.status === 'pending')
+
   $effect(() => {
-    if (confirmation.status !== 'pending') {
+    if (confirmation.status !== 'pending' || secondsLeft <= 0) {
       return
     }
 
@@ -45,17 +46,15 @@
   })
 
   function handleApprove() {
+    if (expired) {
+      return
+    }
+
     onDecision('approved')
-    toast.success(`Cambio aplicado en ${confirmation.orderCode}`, {
-      description: 'Se registró la confirmación de un solo uso.'
-    })
   }
 
   function handleReject() {
     onDecision('rejected')
-    toast('Solicitud cancelada', {
-      description: 'No se realizaron modificaciones en el pedido.'
-    })
   }
 </script>
 
@@ -68,9 +67,9 @@
       {confirmation.title}
     </span>
     {#if confirmation.status === 'pending'}
-      <Badge variant="warn" class="font-mono">
+      <Badge variant={expired ? 'danger' : 'warn'} class="font-mono">
         <Clock size={12} weight="regular" />
-        Expira en {formattedTimer}
+        {expired ? 'Expirado' : `Expira en ${formattedTimer}`}
       </Badge>
     {/if}
   </div>
@@ -90,9 +89,14 @@
           <XCircle size={15} weight="regular" />
           Cancelar
         </Button>
-        <Button size="sm" variant="primary" onclick={handleApprove}>
+        <Button
+          size="sm"
+          variant="primary"
+          disabled={expired}
+          onclick={handleApprove}
+        >
           <CheckCircle size={15} weight="regular" />
-          Confirmar cambio
+          {expired ? 'Código expirado' : 'Confirmar cambio'}
         </Button>
       </div>
     </div>
