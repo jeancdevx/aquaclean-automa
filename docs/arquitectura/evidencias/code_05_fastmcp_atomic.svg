@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1131 1268" width="1131" height="1268">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <filter id="win-shadow" x="-8%" y="-8%" width="118%" height="122%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1131" height="1268" rx="18" fill="url(#bg-grad)"/>
+  <rect x="34" y="34" width="1063" height="1200" rx="12" fill="#282C34" stroke="#3E4451" stroke-width="1.2" filter="url(#win-shadow)"/>
+  <rect x="34" y="34" width="1063" height="44" rx="12" fill="#21252B"/>
+  <rect x="34" y="66" width="1063" height="12" fill="#21252B"/>
+  <line x1="34" y1="78" x2="1097" y2="78" stroke="#181A1F" stroke-width="1"/>
+  <circle cx="56" cy="56" r="6.5" fill="#FF5F56"/>
+  <circle cx="78" cy="56" r="6.5" fill="#FFBD2E"/>
+  <circle cx="100" cy="56" r="6.5" fill="#27C93F"/>
+  <text x="565.5" y="61" text-anchor="middle" fill="#9DA5B4" font-size="13" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">services/mcp-server/src/mcp_server/tools/laundry_tools.py</text>
+  <rect x="979" y="45" width="102" height="22" rx="6" fill="#2C313A" stroke="#3E4451" stroke-width="1"/>
+  <text x="1030" y="60" text-anchor="middle" fill="#61AFEF" font-size="11" font-weight="700" font-family="DejaVu Sans Mono,monospace">FastMCP · Py</text>
+  <line x1="88" y1="78" x2="88" y2="1234" stroke="#2F343E" stroke-width="1"/>
+  <text x="76" y="104" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">320</text>
+  <text x="102" y="104" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#61AFEF">@mcp</tspan><tspan fill="#56B6C2">.</tspan><tspan fill="#ABB2BF">tool</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">annotations</tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF">IRREVERSIBLE_HINTS</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="126" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">321</text>
+  <text x="102" y="126" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#C678DD">def</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#61AFEF">ejecutar_accion_con_testigo</tspan><tspan fill="#ABB2BF">(</tspan></text>
+  <text x="76" y="148" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">322</text>
+  <text x="102" y="148" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#ABB2BF">tenant_id</tspan><tspan fill="#ABB2BF">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">str</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="170" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">323</text>
+  <text x="102" y="170" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#ABB2BF">testigo_id</tspan><tspan fill="#ABB2BF">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">str</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="192" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">324</text>
+  <text x="102" y="192" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#ABB2BF">aprobador_id</tspan><tspan fill="#ABB2BF">:</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">str</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="214" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">325</text>
+  <text x="102" y="214" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">    </tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">-</tspan><tspan fill="#56B6C2">&gt;</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#E5C07B">dict</tspan><tspan fill="#ABB2BF">[</tspan><tspan fill="#E5C07B">str</tspan><tspan fill="#ABB2BF">,</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">Any</tspan><tspan fill="#ABB2BF">]</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="236" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">326</text>
+  <text x="102" y="236" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#98C379">"""Paso 2 de 2: consume atómicamente un testigo de un solo uso y ejecuta la mutación real.</tspan></text>
+  <text x="76" y="258" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">327</text>
+  <text x="102" y="258" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="280" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">328</text>
+  <text x="102" y="280" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">        Usar ÚNICAMENTE después de que la persona haya aprobado la acción y entregado el testigo_id.</tspan></text>
+  <text x="76" y="302" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">329</text>
+  <text x="102" y="302" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">        NO usar sin confirmación explícita ni reutilizar testigos ya consumidos.</tspan></text>
+  <text x="76" y="324" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">330</text>
+  <text x="102" y="324" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">        """</tspan></text>
+  <text x="76" y="346" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">331</text>
+  <text x="102" y="346" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#ABB2BF">invalid</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">validate_tenant_id</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">tenant_id</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="368" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">332</text>
+  <text x="102" y="368" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#C678DD">if</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">invalid</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="390" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">333</text>
+  <text x="102" y="390" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">            </tspan><tspan fill="#C678DD">return</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">invalid</tspan></text>
+  <text x="76" y="412" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">334</text>
+  <text x="102" y="412" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="434" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">335</text>
+  <text x="102" y="434" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">        </tspan><tspan fill="#C678DD">try</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="456" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">336</text>
+  <text x="102" y="456" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">            </tspan><tspan fill="#C678DD">with</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">conn_factory</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">tenant_id</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">as</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">conn</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="478" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">337</text>
+  <text x="102" y="478" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#ABB2BF">token</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">conn</tspan><tspan fill="#56B6C2">.</tspan><tspan fill="#ABB2BF">execute</tspan><tspan fill="#ABB2BF">(</tspan></text>
+  <text x="76" y="500" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">338</text>
+  <text x="102" y="500" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                    </tspan><tspan fill="#98C379">"""</tspan></text>
+  <text x="76" y="522" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">339</text>
+  <text x="102" y="522" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                    UPDATE confirmacion_tokens</tspan></text>
+  <text x="76" y="544" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">340</text>
+  <text x="102" y="544" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                    SET consumido = TRUE, consumido_por = %s</tspan></text>
+  <text x="76" y="566" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">341</text>
+  <text x="102" y="566" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                    WHERE testigo_id = %s::uuid</tspan></text>
+  <text x="76" y="588" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">342</text>
+  <text x="102" y="588" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                      AND consumido = FALSE</tspan></text>
+  <text x="76" y="610" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">343</text>
+  <text x="102" y="610" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                      AND expira_en &gt; NOW()</tspan></text>
+  <text x="76" y="632" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">344</text>
+  <text x="102" y="632" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                    RETURNING testigo_id::text, orden_id::text, accion, payload_firmado</tspan></text>
+  <text x="76" y="654" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">345</text>
+  <text x="102" y="654" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                    """</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="676" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">346</text>
+  <text x="102" y="676" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                    </tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">aprobador_id</tspan><tspan fill="#ABB2BF">,</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">testigo_id</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="698" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">347</text>
+  <text x="102" y="698" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#56B6C2">.</tspan><tspan fill="#ABB2BF">fetchone</tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="720" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">348</text>
+  <text x="102" y="720" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="742" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">349</text>
+  <text x="102" y="742" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#C678DD">if</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">not</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">token</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="764" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">350</text>
+  <text x="102" y="764" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                    </tspan><tspan fill="#C678DD">return</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">action_error</tspan><tspan fill="#ABB2BF">(</tspan></text>
+  <text x="76" y="786" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">351</text>
+  <text x="102" y="786" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                        </tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">TESTIGO_INVALIDO_O_EXPIRADO</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="808" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">352</text>
+  <text x="102" y="808" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                        </tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">El testigo no existe, ya fue consumido o expiró.</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="830" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">353</text>
+  <text x="102" y="830" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                        </tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">Solicitar nueva preparación con preparar_accion_irreversible y confirmación humana.</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="852" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">354</text>
+  <text x="102" y="852" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                    </tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="874" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">355</text>
+  <text x="102" y="874" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="896" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">356</text>
+  <text x="102" y="896" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#ABB2BF">accion</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">token</tspan><tspan fill="#ABB2BF">[</tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">accion</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF">]</tspan></text>
+  <text x="76" y="918" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">357</text>
+  <text x="102" y="918" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#ABB2BF">orden_id</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">token</tspan><tspan fill="#ABB2BF">[</tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">orden_id</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF">]</tspan></text>
+  <text x="76" y="940" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">358</text>
+  <text x="102" y="940" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#ABB2BF">payload</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">=</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">token</tspan><tspan fill="#ABB2BF">[</tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">payload_firmado</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF">]</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">or</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">{</tspan><tspan fill="#ABB2BF">}</tspan></text>
+  <text x="76" y="962" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">359</text>
+  <text x="102" y="962" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+  <text x="76" y="984" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">360</text>
+  <text x="102" y="984" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#C678DD">if</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">accion</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">==</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">CANCELAR_ORDEN</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">and</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">orden_id</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="1006" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">361</text>
+  <text x="102" y="1006" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                    </tspan><tspan fill="#ABB2BF">conn</tspan><tspan fill="#56B6C2">.</tspan><tspan fill="#ABB2BF">execute</tspan><tspan fill="#ABB2BF">(</tspan></text>
+  <text x="76" y="1028" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">362</text>
+  <text x="102" y="1028" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                        </tspan><tspan fill="#98C379">"""</tspan></text>
+  <text x="76" y="1050" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">363</text>
+  <text x="102" y="1050" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                        UPDATE ordenes</tspan></text>
+  <text x="76" y="1072" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">364</text>
+  <text x="102" y="1072" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                        SET estado = 'ANULADA', saldo_monto = 0, updated_at = NOW()</tspan></text>
+  <text x="76" y="1094" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">365</text>
+  <text x="102" y="1094" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                        WHERE id = %s::uuid</tspan></text>
+  <text x="76" y="1116" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">366</text>
+  <text x="102" y="1116" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#98C379">                        """</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="1138" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">367</text>
+  <text x="102" y="1138" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                        </tspan><tspan fill="#ABB2BF">(</tspan><tspan fill="#ABB2BF">orden_id</tspan><tspan fill="#ABB2BF">,</tspan><tspan fill="#ABB2BF">)</tspan><tspan fill="#ABB2BF">,</tspan></text>
+  <text x="76" y="1160" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">368</text>
+  <text x="102" y="1160" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                    </tspan><tspan fill="#ABB2BF">)</tspan></text>
+  <text x="76" y="1182" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">369</text>
+  <text x="102" y="1182" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"><tspan fill="#ABB2BF">                </tspan><tspan fill="#C678DD">elif</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">accion</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#56B6C2">==</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#98C379">"</tspan><tspan fill="#98C379">CERRAR_ABANDONO</tspan><tspan fill="#98C379">"</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#C678DD">and</tspan><tspan fill="#ABB2BF"> </tspan><tspan fill="#ABB2BF">orden_id</tspan><tspan fill="#ABB2BF">:</tspan></text>
+  <text x="76" y="1204" text-anchor="end" fill="#4B5263" font-size="13" font-family="DejaVu Sans Mono,Liberation Mono,monospace">370</text>
+  <text x="102" y="1204" xml:space="preserve" font-size="13.5" font-family="DejaVu Sans Mono,Liberation Mono,monospace"></text>
+</svg>
