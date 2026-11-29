@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException
+} from '@nestjs/common'
 
 import { DatabaseService } from '@/core/database/database.service'
 
@@ -40,6 +44,12 @@ export class HitlService {
           throw new NotFoundException(`Incidencia ${incidentId} no encontrada.`)
         }
 
+        if (found.estado !== 'PENDIENTE_HITL') {
+          throw new ConflictException(
+            `La incidencia ya fue procesada (estado actual: ${found.estado}).`
+          )
+        }
+
         const createdToken = await tx.confirmacionToken.create({
           data: {
             tenantId: user.tenantId,
@@ -66,11 +76,17 @@ export class HitlService {
           }
         })
 
+        const dictamen = (found.dictamenDeepAgent ?? {}) as {
+          confianza_p?: number
+        }
+        const confianzaPredicha =
+          typeof dictamen.confianza_p === 'number' ? dictamen.confianza_p : 0.75
+
         await tx.hitlCalibracionEvento.create({
           data: {
             tenantId: user.tenantId,
             tipoDecision: 'incidencia_compensacion',
-            confianzaPredichaP: 0.75,
+            confianzaPredichaP: confianzaPredicha,
             etiquetaHumanaCorrecta: dto.modelo_acerto ?? dto.aprobar,
             rutaAplicada: 'escalar_admin'
           }
