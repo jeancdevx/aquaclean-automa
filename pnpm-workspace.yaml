@@ -1,2 +1,11 @@
 packages:
   - 'apps/*'
+
+saveExact: true
+
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+  - sharp
