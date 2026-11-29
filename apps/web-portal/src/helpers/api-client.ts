@@ -1,4 +1,4 @@
-import { type UserRole, getAccountForTenantRole } from '@/constants/navigation'
+import type { UserRole } from '@/constants/navigation'
 import { DEFAULT_TENANT } from '@/constants/tenants'
 
 const API_BASE =
@@ -6,7 +6,13 @@ const API_BASE =
     ? String(import.meta.env.PUBLIC_CORE_API_URL)
     : 'http://localhost:3000'
 
-const DEMO_CREDENTIAL_KEY = ['AquaClean', '2026!'].join('')
+export interface AuthSessionUser {
+  sub: string
+  tenantId: string
+  sucursalId: string
+  email: string
+  role: UserRole
+}
 
 export interface ApiResult<T> {
   ok: boolean
@@ -22,6 +28,20 @@ export function getStoredToken(): string | null {
   }
 
   return window.localStorage.getItem('aquaclean_jwt')
+}
+
+export function getStoredUser(): AuthSessionUser | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  try {
+    const raw = window.localStorage.getItem('aquaclean_user')
+
+    return raw ? (JSON.parse(raw) as AuthSessionUser) : null
+  } catch {
+    return null
+  }
 }
 
 export function getActiveSessionContext(): {
@@ -41,7 +61,105 @@ export function getActiveSessionContext(): {
   return { tenantId, role }
 }
 
-let inFlightLogin: Promise<string | null> | null = null
+export function persistAuthSession(
+  accessToken: string,
+  user: AuthSessionUser
+): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  const scopeKey = `${user.tenantId}:${user.role}`
+
+  window.localStorage.setItem('aquaclean_jwt', accessToken)
+  window.localStorage.setItem('aquaclean_jwt_scope', scopeKey)
+  window.localStorage.setItem('aquaclean_user', JSON.stringify(user))
+  window.localStorage.setItem('aquaclean_tenant_id', user.tenantId)
+  window.localStorage.setItem('aquaclean_role', user.role)
+}
+
+export function logoutSession(): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  window.localStorage.removeItem('aquaclean_jwt')
+  window.localStorage.removeItem('aquaclean_jwt_scope')
+  window.localStorage.removeItem('aquaclean_user')
+}
+
+function extractApiError(parsed: unknown, fallback: string): string {
+  if (!parsed || typeof parsed !== 'object') {
+    return fallback
+  }
+
+  const record = parsed as {
+    message?: string | string[]
+    detail?: string | { message?: string | string[] }
+  }
+
+  const candidate =
+    record.message ??
+    (typeof record.detail === 'string' ? record.detail : record.detail?.message)
+
+  if (Array.isArray(candidate)) {
+    return candidate.join('. ')
+  }
+
+  return typeof candidate === 'string' && candidate.trim()
+    ? candidate
+    : fallback
+}
+
+export async function loginWithCredentials(params: {
+  tenantId: string
+  email: string
+  password: string
+}): Promise<ApiResult<{ accessToken: string; user: AuthSessionUser }>> {
+  try {
+    const response = await fetch(`${API_BASE}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tenant_id: params.tenantId,
+        email: params.email.trim().toLowerCase(),
+        password: params.password
+      })
+    })
+    const text = await response.text()
+    const parsed = text
+      ? (JSON.parse(text) as { accessToken?: string; user?: AuthSessionUser })
+      : undefined
+
+    if (!response.ok || !parsed?.accessToken || !parsed.user) {
+      return {
+        ok: false,
+        status: response.status,
+        error: extractApiError(
+          parsed,
+          'Credenciales inválidas. Verifica tu lavandería, correo y contraseña.'
+        )
+      }
+    }
+
+    persistAuthSession(parsed.accessToken, parsed.user)
+
+    return {
+      ok: true,
+      status: response.status,
+      data: { accessToken: parsed.accessToken, user: parsed.user }
+    }
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      offlineFallback: true,
+      error: 'No se pudo conectar con el servidor de autenticación.'
+    }
+  }
+}
+
+const inFlightByScope = new Map<string, Promise<string | null>>()
 
 export async function ensureAuthSession(
   tenantId?: string,
@@ -63,21 +181,20 @@ export async function ensureAuthSession(
     return existingToken
   }
 
-  if (inFlightLogin && !forceRefresh) {
-    return inFlightLogin
+  const pending = inFlightByScope.get(scopeKey)
+
+  if (pending && !forceRefresh) {
+    return pending
   }
 
-  const account = getAccountForTenantRole(targetTenant, targetRole)
-
-  inFlightLogin = (async () => {
+  const request = (async () => {
     try {
-      const response = await fetch(`${API_BASE}/api/v1/auth/login`, {
+      const response = await fetch(`${API_BASE}/api/v1/auth/demo-session`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tenant_id: targetTenant,
-          email: account.email,
-          password: DEMO_CREDENTIAL_KEY
+          role: targetRole
         })
       })
 
@@ -85,36 +202,50 @@ export async function ensureAuthSession(
         return null
       }
 
-      const data = (await response.json()) as { accessToken?: string }
+      const data = (await response.json()) as {
+        accessToken?: string
+        user?: AuthSessionUser
+      }
 
-      if (data.accessToken) {
-        window.localStorage.setItem('aquaclean_jwt', data.accessToken)
-        window.localStorage.setItem('aquaclean_jwt_scope', scopeKey)
+      const latest = getActiveSessionContext()
+
+      if (
+        data.accessToken &&
+        data.user &&
+        `${latest.tenantId}:${latest.role}` === scopeKey
+      ) {
+        persistAuthSession(data.accessToken, data.user)
 
         return data.accessToken
       }
 
-      return null
+      return data.accessToken ?? null
     } catch {
       return null
     } finally {
-      inFlightLogin = null
+      inFlightByScope.delete(scopeKey)
     }
   })()
 
-  return inFlightLogin
+  inFlightByScope.set(scopeKey, request)
+
+  return request
 }
 
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<ApiResult<T>> {
-  let token = await ensureAuthSession()
+  let token = getStoredToken() ?? (await ensureAuthSession())
 
   const runFetch = async (authToken: string | null) => {
     const headers = new Headers(init.headers)
 
-    if (!headers.has('Content-Type') && init.body) {
+    if (
+      !headers.has('Content-Type') &&
+      init.body &&
+      !(init.body instanceof FormData)
+    ) {
       headers.set('Content-Type', 'application/json')
     }
 
@@ -151,15 +282,13 @@ export async function apiRequest<T>(
     }
 
     if (!response.ok) {
-      const msgObj = parsed as { message?: string | string[] } | undefined
-      const rawMsg = Array.isArray(msgObj?.message)
-        ? msgObj.message.join('. ')
-        : msgObj?.message
-
       return {
         ok: false,
         status: response.status,
-        error: rawMsg ?? `Error HTTP ${response.status} al consultar ${path}`
+        error: extractApiError(
+          parsed,
+          `Error HTTP ${response.status} al consultar ${path}`
+        )
       }
     }
 
@@ -173,7 +302,7 @@ export async function apiRequest<T>(
       ok: false,
       status: 0,
       offlineFallback: true,
-      error: 'Core API no alcanzable en local. Operando en modo demostración.'
+      error: 'Servidor no alcanzable en local. Operando en modo sin conexión.'
     }
   }
 }
