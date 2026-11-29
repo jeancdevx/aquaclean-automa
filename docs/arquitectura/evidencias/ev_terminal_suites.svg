@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="1080" height="560">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>
+<rect width="1080" height="560" rx="16" fill="url(#bg)"/>
+<rect x="28" y="28" width="1024" height="504" rx="12" fill="#282C34" stroke="#3E4451" stroke-width="1.2"/>
+<rect x="28" y="28" width="1024" height="40" rx="12" fill="#21252B"/>
+<rect x="28" y="56" width="1024" height="12" fill="#21252B"/>
+<circle cx="50" cy="48" r="6" fill="#FF5F56"/><circle cx="70" cy="48" r="6" fill="#FFBD2E"/><circle cx="90" cy="48" r="6" fill="#27C93F"/>
+<text x="540.0" y="53" text-anchor="middle" fill="#9DA5B4" font-size="13" font-weight="600" font-family="Inter,DejaVu Sans,sans-serif">zsh — aquaclean-automa · Suites E2 (P1–P6) y RLS (R1–R7)</text>
+<text x="50" y="96" fill="#61AFEF" font-size="13" font-weight="700" font-family="DejaVu Sans Mono,monospace">$ python3 tests/e2/test_rls_isolation.py</text>
+<text x="50" y="117.5" fill="#E5C07B" font-size="13" font-weight="700" font-family="DejaVu Sans Mono,monospace">=== SUITE DE VERIFICACIÓN POSTGRESQL 16 + PGVECTOR + FORCE RLS ===</text>
+<text x="50" y="139.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R1 · Sin app.current_tenant_id -&gt; 0 filas visibles (aislamiento por defecto)</text>
+<text x="50" y="160.5" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R2 · Lectura aislada por tenant (TEN-LAVA01=5 tarifas, TEN-LAVA02=5 tarifas)</text>
+<text x="50" y="182.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R3 · Escritura cruzada entre tenants bloqueada físicamente por PostgreSQL RLS</text>
+<text x="50" y="203.5" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R4 · Idempotencia UNIQUE verificada (ORD-26-0950: 1.º created=True, 2.º idempotente=True)</text>
+<text x="50" y="225.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R5 · Aislamiento multitenant de órdenes verificado (TEN-LAVA02 invisible para TEN-LAVA01)</text>
+<text x="50" y="246.5" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R6 · Cola de fallidos DLQ (6 campos + carga_original) verificada (total=13)</text>
+<text x="50" y="268.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] R7 · Búsqueda vectorial pgvector (768d HNSW) aislada por tenant verificada (chunks=4)</text>
+<text x="50" y="289.5" fill="#56B6C2" font-size="13" font-weight="700" font-family="DejaVu Sans Mono,monospace">ALL 7 POSTGRESQL + PGVECTOR + RLS TESTS PASSED 100%!</text>
+<text x="50" y="311.0" fill="#ABB2BF" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace"></text>
+<text x="50" y="332.5" fill="#61AFEF" font-size="13" font-weight="700" font-family="DejaVu Sans Mono,monospace">$ python3 tests/e2/probar_flujo.py --base-url http://localhost:5678</text>
+<text x="50" y="354.0" fill="#E5C07B" font-size="13" font-weight="700" font-family="DejaVu Sans Mono,monospace">=== RESULTADOS BANCO DE PRUEBAS E2 (P1–P6) ===</text>
+<text x="50" y="375.5" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] P1 · Validación (5 casos 400) -&gt; codes=[400, 400, 400, 400, 400]</text>
+<text x="50" y="397.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] P2 · Idempotencia (doble envío) -&gt; 1.º=201(ORD-26-0952), 2.º=200(ORD-26-0952)</text>
+<text x="50" y="418.5" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] P3 · Cola de fallidos DLQ (6 campos) -&gt; http=200, entries=22</text>
+<text x="50" y="440.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] P4 · Códigos HTTP por clase -&gt; dmn_invalido=400</text>
+<text x="50" y="461.5" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] P5 · Lote múltiple (3 órdenes) -&gt; ordenes=['ORD-26-0953', 'ORD-26-0954', 'ORD-26-0955']</text>
+<text x="50" y="483.0" fill="#98C379" font-size="13" font-weight="400" font-family="DejaVu Sans Mono,monospace">[PASS] P6 · Aislamiento multitenant (tarifas) -&gt; TEN-LAVA01=S/24.5, TEN-LAVA02=S/27</text>
+<text x="50" y="504.5" fill="#56B6C2" font-size="13" font-weight="700" font-family="DejaVu Sans Mono,monospace">Resumen: 6 de 6 pruebas superadas.</text>
+</svg>
