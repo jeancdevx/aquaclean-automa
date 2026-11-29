@@ -1,0 +1,40 @@
+# Entorno y secretos (NUNCA subir credenciales al repositorio)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+
+# Dependencias y builds
+node_modules/
+.pnpm-store/
+dist/
+build/
+.astro/
+.svelte-kit/
+*.tsbuildinfo
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Volúmenes y datos locales de Docker
+docker-data/
+pgdata/
+*.log
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Agents
+.agents/
+skills-lock.json

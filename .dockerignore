@@ -1,0 +1,12 @@
+.git
+.env
+.agents
+.husky
+**/node_modules
+**/dist
+**/.astro
+**/.svelte-kit
+**/__pycache__
+**/*.pyc
+automatizacion-proyecto
+docs
