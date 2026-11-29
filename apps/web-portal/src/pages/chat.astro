@@ -1,0 +1,15 @@
+---
+import WorkspaceLayout from '@/layouts/WorkspaceLayout.astro'
+
+import { MultimodalChatIsland } from '@/components/MultimodalChat'
+
+export const prerender = true
+---
+
+<WorkspaceLayout
+  title='Asistente IA · AquaClean'
+  pageTitle='Asistente IA'
+  activePath='/chat'
+>
+  <MultimodalChatIsland client:load />
+</WorkspaceLayout>
