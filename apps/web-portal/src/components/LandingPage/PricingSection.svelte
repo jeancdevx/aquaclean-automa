@@ -31,7 +31,7 @@
       monthlyPrice: 149,
       annualPrice: 119,
       ctaLabel: 'Empezar prueba de 14 días',
-      ctaAction: 'demo',
+      ctaAction: 'workspace',
       features: [
         '1 sucursal y hasta 1,000 pedidos al mes',
         'Caja con tarifas exactas y cero cobros duplicados',
@@ -45,10 +45,10 @@
       name: 'Profesional',
       tagline: 'Para lavanderías en crecimiento que suman inspección visual IA y asistente 24/7.',
       monthlyPrice: 329,
-      annualPrice: 263,
+      annualPrice: 259,
       highlighted: true,
       badge: 'Más elegido',
-      ctaLabel: 'Probar plan Profesional',
+      ctaLabel: 'Agendar demo Profesional',
       ctaAction: 'demo',
       features: [
         'Hasta 3 sucursales y 4,500 pedidos al mes',
@@ -110,7 +110,7 @@
 
     demoDialogOpen = false
     toast.success(`Solicitud recibida para ${businessName.trim()}`, {
-      description: `Te enviamos la agenda para el plan ${selectedPlanName} a ${contactEmail.trim()}.`
+      description: `Te enviamos la agenda para el plan ${selectedPlanName} (${branchCount}) a ${contactEmail.trim()}.`
     })
     contactName = ''
     businessName = ''
@@ -130,8 +130,9 @@
         id="demo-name"
         type="text"
         placeholder="Ej. Andrea Morales"
+        aria-invalid={Boolean(formError && !contactName.trim())}
         bind:value={contactName}
-        class="body-6 h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        class="h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-base text-fg-primary sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       />
     </div>
 
@@ -142,9 +143,10 @@
       <input
         id="demo-business"
         type="text"
-        placeholder="Ej. Lavandería Brisa Sur"
+        placeholder="Ej. Lavandería El Sol"
+        aria-invalid={Boolean(formError && !businessName.trim())}
         bind:value={businessName}
-        class="body-6 h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        class="h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-base text-fg-primary sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       />
     </div>
 
@@ -155,8 +157,9 @@
           id="demo-email"
           type="email"
           placeholder="hola@tulavanderia.pe"
+          aria-invalid={Boolean(formError)}
           bind:value={contactEmail}
-          class="body-6 h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          class="h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-base text-fg-primary sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         />
       </div>
 
@@ -172,9 +175,10 @@
           {#each ['1 a 3 locales', '4 o más'] as option (option)}
             <button
               type="button"
+              aria-pressed={branchCount === option}
               onclick={() => (branchCount = option)}
               class={[
-                'body-6 flex h-11 cursor-pointer items-center justify-center rounded-xl border px-3 text-center transition-colors',
+                'body-6 flex h-11 cursor-pointer items-center justify-center rounded-xl border px-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 branchCount === option
                   ? 'border-accent bg-accent/15 font-medium text-fg-primary'
                   : 'border-border-subtle bg-elevated text-fg-secondary hover:bg-hover'
@@ -188,7 +192,7 @@
     </div>
 
     {#if formError}
-      <p class="caption-3 text-status-danger">{formError}</p>
+      <p role="alert" class="caption-3 text-status-danger">{formError}</p>
     {/if}
 
     <div class="flex items-center justify-end gap-2 pt-2">
@@ -253,10 +257,10 @@
       {@const displayPrice = annual ? plan.annualPrice : plan.monthlyPrice}
       <article
         class={[
-          'relative flex flex-col justify-between gap-6 rounded-3xl border p-6 sm:p-8',
+          'relative flex flex-col justify-between gap-6 rounded-3xl border bg-surface p-6 sm:p-8',
           plan.highlighted
-            ? 'border-accent bg-elevated shadow-2xl'
-            : 'border-border-subtle bg-surface'
+            ? 'border-accent shadow-2xl ring-1 ring-accent/25'
+            : 'border-border-subtle'
         ]}
       >
         <div class="flex flex-col gap-5">
@@ -304,20 +308,30 @@
         </div>
 
         <div class="flex flex-col gap-2.5 pt-2">
-          <Button
-            variant={plan.highlighted ? 'primary' : 'secondary'}
-            size="md"
-            class="w-full rounded-full"
-            onclick={() => openDemoFor(plan.name)}
-          >
-            {plan.ctaLabel}
-            <ArrowRight size={15} weight="bold" />
-          </Button>
+          {#if plan.ctaAction === 'workspace'}
+            <a
+              href="/login"
+              class="pressable button-md inline-flex w-full items-center justify-center gap-2 rounded-full border border-border-subtle bg-elevated px-4 py-2.5 text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {plan.ctaLabel}
+              <ArrowRight size={15} weight="bold" />
+            </a>
+          {:else}
+            <Button
+              variant={plan.highlighted ? 'primary' : 'secondary'}
+              size="md"
+              class="w-full rounded-full"
+              onclick={() => openDemoFor(plan.name)}
+            >
+              {plan.ctaLabel}
+              <ArrowRight size={15} weight="bold" />
+            </Button>
+          {/if}
           <a
-            href="/chat"
-            class="caption-5 text-center text-fg-muted transition-colors hover:text-fg-primary"
+            href="/login"
+            class="caption-5 rounded-md py-0.5 text-center text-fg-muted transition-colors hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            o explora la demo interactiva ahora
+            o inicia sesión en la demo interactiva
           </a>
         </div>
       </article>

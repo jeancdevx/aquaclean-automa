@@ -14,6 +14,7 @@
 
   let activeTab = $state('chat')
   let activeTenantIndex = $state(0)
+  let previewDecision = $state<'pending' | 'approved' | 'rejected'>('pending')
 
   const tenant = $derived(TENANTS[activeTenantIndex] ?? TENANTS[0])
 
@@ -51,9 +52,13 @@
       {#each TENANTS as item, idx (item.id)}
         <button
           type="button"
-          onclick={() => (activeTenantIndex = idx)}
+          aria-pressed={activeTenantIndex === idx}
+          onclick={() => {
+            activeTenantIndex = idx
+            previewDecision = 'pending'
+          }}
           class={[
-            'caption-3 flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition-colors duration-150',
+            'caption-3 flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
             activeTenantIndex === idx
               ? 'bg-elevated text-fg-primary'
               : 'text-fg-muted hover:text-fg-secondary'
@@ -75,21 +80,21 @@
       <Tabs.List class="flex flex-wrap items-center gap-1">
         <Tabs.Trigger
           value="chat"
-          class="caption-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-fg-secondary transition-colors duration-150 hover:text-fg-primary data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
+          class="caption-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-fg-secondary transition-colors duration-150 hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
         >
           <ChatCircleDots size={14} weight="regular" />
           Asistente IA
         </Tabs.Trigger>
         <Tabs.Trigger
           value="triage"
-          class="caption-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-fg-secondary transition-colors duration-150 hover:text-fg-primary data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
+          class="caption-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-fg-secondary transition-colors duration-150 hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
         >
           <Camera size={14} weight="regular" />
           Inspección visual
         </Tabs.Trigger>
         <Tabs.Trigger
           value="plant"
-          class="caption-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-fg-secondary transition-colors duration-150 hover:text-fg-primary data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
+          class="caption-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-fg-secondary transition-colors duration-150 hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent data-[state=active]:bg-elevated data-[state=active]:text-fg-primary"
         >
           <QrCode size={14} weight="regular" />
           Planta QR
@@ -122,21 +127,42 @@
 
           <div class="flex flex-col gap-1">
             <span class="caption-5 px-2 pb-1 text-fg-muted">Operación</span>
-            <div class="caption-3 rounded-lg bg-elevated px-2.5 py-2 text-fg-primary">
+            <button
+              type="button"
+              onclick={() => (activeTab = 'chat')}
+              class={[
+                'cursor-pointer rounded-lg px-2.5 py-2 text-left transition-colors',
+                activeTab === 'chat'
+                  ? 'caption-3 bg-elevated text-fg-primary'
+                  : 'caption-5 text-fg-secondary hover:bg-hover'
+              ]}
+            >
               Asistente IA
-            </div>
-            <div class="caption-5 px-2.5 py-1.5 text-fg-secondary">
-              Recepción y caja
-            </div>
-            <div class="caption-5 px-2.5 py-1.5 text-fg-secondary">
+            </button>
+            <button
+              type="button"
+              onclick={() => (activeTab = 'triage')}
+              class={[
+                'cursor-pointer rounded-lg px-2.5 py-2 text-left transition-colors',
+                activeTab === 'triage'
+                  ? 'caption-3 bg-elevated text-fg-primary'
+                  : 'caption-5 text-fg-secondary hover:bg-hover'
+              ]}
+            >
+              Inspección y caja
+            </button>
+            <button
+              type="button"
+              onclick={() => (activeTab = 'plant')}
+              class={[
+                'cursor-pointer rounded-lg px-2.5 py-2 text-left transition-colors',
+                activeTab === 'plant'
+                  ? 'caption-3 bg-elevated text-fg-primary'
+                  : 'caption-5 text-fg-secondary hover:bg-hover'
+              ]}
+            >
               Control en planta
-            </div>
-            <div class="caption-5 flex items-center justify-between px-2.5 py-1.5 text-fg-secondary">
-              <span>Aprobaciones</span>
-              <span class="caption-5 rounded bg-status-warn/20 px-1.5 font-mono text-status-warn">
-                2
-              </span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -149,7 +175,7 @@
       </div>
 
       <div class="p-4 sm:p-6 lg:col-span-9">
-        <Tabs.Content value="chat" class="surface-enter flex flex-col gap-4">
+        <Tabs.Content value="chat" class="surface-enter flex flex-col gap-4 focus:outline-none">
           <div class="flex justify-end">
             <div class="max-w-md rounded-2xl border border-border-subtle bg-elevated px-4 py-2.5">
               <p class="body-6 text-fg-primary">
@@ -158,7 +184,7 @@
             </div>
           </div>
 
-          <div class="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-canvas/60 p-4">
+          <div class="flex flex-col gap-3 rounded-xl border border-border-subtle bg-canvas/60 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="caption-3 flex items-center gap-1.5 text-fg-secondary">
                 <Sparkle size={13} weight="fill" style="color: var(--preview-accent);" />
@@ -179,25 +205,50 @@
                   Reprogramar entrega · Mañana 11:00
                 </span>
                 <span class="caption-5 text-fg-muted">
-                  Requiere tu confirmación antes de modificar la agenda
+                  {#if previewDecision === 'approved'}
+                    Confirmado en vista previa · Nueva entrega guardada
+                  {:else if previewDecision === 'rejected'}
+                    Cancelado · Se mantiene el horario original
+                  {:else}
+                    Requiere tu confirmación antes de modificar la agenda
+                  {/if}
                 </span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="caption-3 rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-fg-secondary">
-                  Cancelar
-                </span>
-                <span
-                  class="caption-3 rounded-lg px-2.5 py-1.5 text-white"
-                  style="background-color: var(--preview-accent);"
-                >
-                  Confirmar cambio
-                </span>
+                {#if previewDecision === 'pending'}
+                  <button
+                    type="button"
+                    onclick={() => (previewDecision = 'rejected')}
+                    class="caption-3 cursor-pointer rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-fg-secondary hover:bg-hover hover:text-fg-primary"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onclick={() => (previewDecision = 'approved')}
+                    class="pressable caption-3 cursor-pointer rounded-lg px-3 py-1.5 text-white hover:brightness-110"
+                    style="background-color: var(--preview-accent);"
+                  >
+                    Confirmar cambio
+                  </button>
+                {:else}
+                  <Badge variant={previewDecision === 'approved' ? 'ok' : 'neutral'}>
+                    {previewDecision === 'approved' ? 'Aplicado' : 'Cancelado'}
+                  </Badge>
+                  <button
+                    type="button"
+                    onclick={() => (previewDecision = 'pending')}
+                    class="caption-5 cursor-pointer text-fg-muted underline hover:text-fg-primary"
+                  >
+                    Reiniciar
+                  </button>
+                {/if}
               </div>
             </div>
           </div>
         </Tabs.Content>
 
-        <Tabs.Content value="triage" class="surface-enter grid grid-cols-1 gap-4 sm:grid-cols-12">
+        <Tabs.Content value="triage" class="surface-enter grid grid-cols-1 gap-4 focus:outline-none sm:grid-cols-12">
           <div class="relative overflow-hidden rounded-xl border border-border-subtle sm:col-span-6">
             <img
               src="/brand/editorial/triage-macro-linen.webp"
@@ -207,7 +258,7 @@
               class="h-full min-h-48 w-full object-cover"
             />
             <span
-              class="caption-3 absolute bottom-2.5 left-2.5 rounded-lg border border-white/20 bg-black/75 px-2.5 py-1 text-white backdrop-blur-sm"
+              class="apple-glass-dark caption-3 absolute bottom-2.5 left-2.5 rounded-lg border border-white/20 px-2.5 py-1 text-white"
             >
               Etiqueta detectada · Lavado en frío
             </span>
@@ -237,7 +288,7 @@
           </div>
         </Tabs.Content>
 
-        <Tabs.Content value="plant" class="surface-enter flex flex-col gap-3">
+        <Tabs.Content value="plant" class="surface-enter flex flex-col gap-3 focus:outline-none">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-col">
               <span class="title-4 font-mono text-fg-primary">ORD-26-0936</span>
@@ -253,14 +304,14 @@
               <div
                 class="flex items-center justify-between rounded-xl border border-border-subtle bg-canvas/70 px-3 py-2.5"
               >
-                <div class="flex items-center gap-2">
+                <div class="flex min-w-0 items-center gap-2">
                   {#if piece.done}
-                    <CheckCircle size={15} weight="fill" class="text-status-ok" />
+                    <CheckCircle size={15} weight="fill" class="shrink-0 text-status-ok" />
                   {:else}
-                    <Clock size={15} weight="regular" class="text-status-warn" />
+                    <Clock size={15} weight="regular" class="shrink-0 text-status-warn" />
                   {/if}
-                  <div class="flex flex-col">
-                    <span class="caption-3 text-fg-primary">{piece.name}</span>
+                  <div class="flex min-w-0 flex-col">
+                    <span class="caption-3 truncate text-fg-primary">{piece.name}</span>
                     <span class="caption-5 font-mono text-fg-muted">{piece.code}</span>
                   </div>
                 </div>
