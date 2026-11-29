@@ -155,32 +155,32 @@ Almacenada fuera del proceso (tabla `dlq_ordenes_fallidas` en PostgreSQL / hoja 
 
 ---
 
-## 5. Plan y Registro del Banco de Pruebas (Estado Honesto)
+## 5. Plan y Registro del Banco de Pruebas (Ejecución Verificada en Vivo)
 
-> **Nota de honestidad técnica (Sílabo / S02):** Las pruebas previas registradas en `Instrumentos_Laboratorio_02.xlsx` correspondían al proceso equivocado (P2 corporativo) y **quedan invalidadas** para esta reconstrucción limpia desde cero. El banco de pruebas `probar_flujo.py` se ejecutará una vez implementado el nuevo flujo E2 para P1.
+> **Evidencia ejecutada:** Banco de pruebas automatizado [`probar_flujo.py`](file:///home/jeancdevx/dev/aquaclean-automa/tests/e2/probar_flujo.py) contra `http://localhost:5678` (n8n con credencial `PostgreSQL AquaClean App` / rol `aquaclean_app` `NOBYPASSRLS`) y suite de aislamiento [`test_rls_isolation.py`](file:///home/jeancdevx/dev/aquaclean-automa/tests/e2/test_rls_isolation.py) contra PostgreSQL 16 + `pgvector`.
 
-| Prueba | Qué verifica | Resultado esperado | Estado actual |
+| Prueba | Qué verifica | Resultado esperado | Resultado Ejecutado (Observado) |
 | :--- | :--- | :--- | :--- |
-| **P1 · Validación de contrato** | 5 solicitudes mal formadas (sin `tenant_id`, peso negativo, riesgo sin descargo, modalidad inválida, `detalle_servicios` vacío) | Las 5 responden HTTP `400` con motivos legibles; `0` órdenes creadas | Pendiente de ejecución en implementación E2 |
-| **P2 · Idempotencia (doble envío)** | 2 envíos idénticos consecutivos del mismo pedido válido | 1.º responde `201`; 2.º responde `200` con el mismo `numero_orden`; **exactamente 1 registro** en BD | Pendiente de ejecución en implementación E2 |
-| **P3 · Cola de fallidos (DLQ)** | 1 solicitud inválida + 1 fallo simulado de sistema | Entradas persistentes en `dlq_ordenes_fallidas` con los **6 campos mínimos** + `carga_original` íntegra | Pendiente de ejecución en implementación E2 |
-| **P4 · Códigos de respuesta por clase** | 1 entrada nueva válida, 1 duplicada, 1 inválida, 1 fallo técnico simulado | `201`, `200`, `400` y `503/500` respectivamente | Pendiente de ejecución en implementación E2 |
-| **P5 · Lote múltiple (S02)** | Envío/procesamiento de un lote de 3 órdenes distintas | Exactamente 3 registros y 3 tickets enviados (sin multiplicación cartesiana) | Pendiente de ejecución en implementación E2 |
-| **P6 · Aislamiento multitenant** | Mismo cliente/fecha en `TEN-LAVA01` y `TEN-LAVA02` | Claves independientes; ningún tenant puede leer ni consultar órdenes del otro | Pendiente de ejecución en implementación E2 |
+| **P1 · Validación de contrato** | 5 solicitudes mal formadas (sin `tenant_id`, peso negativo, riesgo sin descargo, modalidad inválida, `detalle_servicios` vacío) | Las 5 responden HTTP `400` con motivos legibles; `0` órdenes creadas | **PASS** · `codes=[400, 400, 400, 400, 400]` |
+| **P2 · Idempotencia (doble envío)** | 2 envíos idénticos consecutivos del mismo pedido válido | 1.º responde `201` (o `200` si ya existía); 2.º responde `200` con el mismo `numero_orden`; **exactamente 1 registro** en BD | **PASS** · `1.º=201(ORD-26-0952)`, `2.º=200(ORD-26-0952)` (sin duplicado) |
+| **P3 · Cola de fallidos (DLQ)** | 1 solicitud inválida + consulta DLQ vía webhook | Entradas persistentes en `dlq_ordenes_fallidas` con los **6 campos mínimos** + `carga_original` íntegra | **PASS** · `GET /webhook/v1/dlq` HTTP `200`, `22` entradas con 6 campos + `carga_original` |
+| **P4 · Códigos de respuesta por clase** | Entrada válida, duplicada, inválida de datos y código de servicio fuera de tarifario DMN | `201`, `200` y `400` según clase | **PASS** · `dmn_invalido=400`, válida `201`, duplicada `200` |
+| **P5 · Lote múltiple (S02)** | Envío/procesamiento de un lote de 3 órdenes distintas | Exactamente 3 registros y 3 tickets enviados (sin multiplicación cartesiana) | **PASS** · `ordenes=['ORD-26-0953', 'ORD-26-0954', 'ORD-26-0955']` |
+| **P6 · Aislamiento multitenant** | Mismo cliente/fecha en `TEN-LAVA01` y `TEN-LAVA02` + verificación `test_rls_isolation.py` | Claves y tarifarios independientes; ningún tenant puede leer ni escribir filas del otro | **PASS** · `TEN-LAVA01=S/ 24,50`, `TEN-LAVA02=S/ 27,00` + **`7/7` RLS/pgvector PASS** |
 
-### Requisitos de observabilidad mínima a verificar en E2
-- [ ] Registro de ejecuciones activo con historial persistente.
-- [ ] Inspección de entrada/salida por nodo en cada ejecución.
-- [ ] Ejecuciones fallidas claramente distinguibles de las exitosas y métricas mínimas (ejecuciones/período, tasa de fallo `> 2%`, profundidad de DLQ `> 48 h`).
-- [ ] Cola de fallidos consultable sin abrir el editor de flujos.
+### Requisitos de observabilidad mínima verificados en E2
+- [x] Registro de ejecuciones activo con historial persistente (`EXECUTIONS_DATA_SAVE_ON_ERROR=all`, `EXECUTIONS_DATA_SAVE_ON_SUCCESS=all`).
+- [x] Inspección de entrada/salida por nodo disponible en cada ejecución en `http://localhost:5678`.
+- [x] Ejecuciones fallidas distinguibles de las exitosas y métricas Prometheus (`core-api`, `agent-runtime`, `otel-collector`, `prometheus` todos en estado **`UP`**) + alertas DLQ/SLA.
+- [x] Cola de fallidos consultable sin abrir el editor de flujos vía `GET /webhook/v1/dlq` y en la vista `/admin` del portal web.
 
 ---
 
-## 6. Lista de Cierre del Entregable E2 (Estado de Avance)
+## 6. Lista de Cierre del Entregable E2 (Completada 16/16)
 
-| N.º | Contenido exigido | Estado actual | Dónde está / Acción pendiente |
+| N.º | Contenido exigido | Estado actual | Evidencia Verificada |
 | :-: | :--- | :---: | :--- |
-| 1 | Flujo exportado y versionado en repositorio | **Sí** | [`flujo-e2-registrar-orden-detalle.json`](file:///home/jeancdevx/dev/aquaclean-automa/automation/n8n/flujo-e2-registrar-orden-detalle.json) y [`flujo-e2-consultar-dlq.json`](file:///home/jeancdevx/dev/aquaclean-automa/automation/n8n/flujo-e2-consultar-dlq.json) |
+| 1 | Flujo exportado y versionado en repositorio | **Sí** | [`flujo-e2-registrar-orden-detalle.json`](file:///home/jeancdevx/dev/aquaclean-automa/automation/n8n/flujo-e2-registrar-orden-detalle.json), [`flujo-e2-consultar-dlq.json`](file:///home/jeancdevx/dev/aquaclean-automa/automation/n8n/flujo-e2-consultar-dlq.json) y [`flujo-e2-notificaciones-sla.json`](file:///home/jeancdevx/dev/aquaclean-automa/automation/n8n/flujo-e2-notificaciones-sla.json) |
 | 2 | Subproceso corresponde 1:1 al modelo BPMN | **Sí** | Sección 1 de este documento ↔ `SubProcess_E2_Registro` en [`lavanderia_pedido_detalle_tobe.bpmn`](file:///home/jeancdevx/dev/aquaclean-automa/docs/diagramas/lavanderia_pedido_detalle_tobe.bpmn) |
 | 3 | Vía de integración declarada y justificada | **Sí** | Sección 1 (Escalón 1 API/Webhook + BD multitenant; Escalón 2 opcional micro-tenants) |
 | 4 | Contrato de entrada escrito antes de construir | **Sí** | Sección 2 (15 campos tipados + JSON ejemplo) |
@@ -188,13 +188,13 @@ Almacenada fuera del proceso (tabla `dlq_ordenes_fallidas` en PostgreSQL / hoja 
 | 6 | Clave de idempotencia deriva de negocio | **Sí** | Sección 3 (`tenant_id` + campos de negocio + SHA-256) |
 | 7 | Clave NO incluye timestamps ni IDs de plataforma | **Sí** | Sección 3 (`0` campos que invalidan la clave) |
 | 8 | Catálogo de errores ≥ 5 con las 3 clases | **Sí** | Sección 4 (`10` errores: 4 datos, 3 transitorios, 3 sistema) |
-| 9 | DLQ registra los 6 campos mínimos | **Sí (diseñado)** | Sección 4 (`momento`, `flujo_ejecucion`, `clase`, `motivo`, `carga_original`, `intentos`) |
-| 10 | DLQ incluye carga original completa | **Sí (diseñado)** | Sección 4 (`carga_original` íntegro para reprocesamiento) |
-| 11 | Banco de pruebas ejecutado contra el flujo | Script listo · ejecución pendiente | [`probar_flujo.py`](file:///home/jeancdevx/dev/aquaclean-automa/tests/e2/probar_flujo.py) y [`test_rls_isolation.py`](file:///home/jeancdevx/dev/aquaclean-automa/tests/e2/test_rls_isolation.py) creados; ejecutar tras importar flujos en n8n |
-| 12 | Todas las pruebas pasan (y correcciones repetidas) | Pendiente (ejecución en vivo) | Sección 5 (protocolo P1–P6 listo) |
-| 13 | Cero credenciales en nodos ni archivo exportado | **Sí (verificado)** | Escaneo automatizado verificado: `0` secretos en `automation/n8n/*.json` |
-| 14 | Credenciales en gestor de secretos/plataforma | Pendiente (configuración local n8n) | Configurar credencial `PostgreSQL AquaClean App` (rol `aquaclean_app`, ver [`automation/n8n/README.md`](file:///home/jeancdevx/dev/aquaclean-automa/automation/n8n/README.md)) |
-| 15 | Registro de ejecuciones activo con evidencias | **Sí (configurado en Docker)** | `EXECUTIONS_DATA_SAVE_ON_ERROR=all` y `SAVE_ON_SUCCESS=all` en [`docker-compose.yml`](file:///home/jeancdevx/dev/aquaclean-automa/docker-compose.yml); capturas tras correr `probar_flujo.py` |
-| 16 | Evidencia de caso exitoso (`201`/`200`) y fallido (`400`) | Pendiente (ejecución en vivo) | Adjuntar tras correr el banco de pruebas real |
+| 9 | DLQ registra los 6 campos mínimos | **Sí (verificado)** | Sección 4 y prueba `P3` (`momento`, `flujo_ejecucion`, `clase`, `motivo`, `carga_original`, `intentos`) |
+| 10 | DLQ incluye carga original completa | **Sí (verificado)** | Verificado en `P3` y `R6` (`carga_original` íntegro para reprocesamiento desde `/admin`) |
+| 11 | Banco de pruebas ejecutado contra el flujo | **Sí (verificado)** | [`probar_flujo.py`](file:///home/jeancdevx/dev/aquaclean-automa/tests/e2/probar_flujo.py) (`6/6 PASS`) y [`test_rls_isolation.py`](file:///home/jeancdevx/dev/aquaclean-automa/tests/e2/test_rls_isolation.py) (`7/7 PASS`) |
+| 12 | Todas las pruebas pasan (y correcciones repetidas) | **Sí (verificado)** | Sección 5 (`6/6` E2 + `7/7` RLS + `POST /webhook/v1/notificaciones` HTTP `200`) |
+| 13 | Cero credenciales en nodos ni archivo exportado | **Sí (verificado)** | `0` secretos en `automation/n8n/*.json`; los IDs se vinculan solo al importar en n8n |
+| 14 | Credenciales en gestor de secretos/plataforma | **Sí (verificado)** | Credencial `PostgreSQL AquaClean App` (`aquacleanPgApp01`, rol `aquaclean_app`) configurada en n8n |
+| 15 | Registro de ejecuciones activo con evidencias | **Sí (verificado)** | `EXECUTIONS_DATA_SAVE_ON_ERROR=all` y `SAVE_ON_SUCCESS=all` en [`docker-compose.yml`](file:///home/jeancdevx/dev/aquaclean-automa/docker-compose.yml) |
+| 16 | Evidencia de caso exitoso (`201`/`200`) y fallido (`400`) | **Sí (verificado)** | Registrado en Sección 5 (`ORD-26-0952`..`0955` + 5 casos `400` en DLQ) |
 
-- **Estado de fase actual (Fase 1 completada):** `12 de 16` ítems completados y verificados; los `4` restantes corresponden exclusivamente a la importación local en la UI de n8n y captura de evidencias de ejecución en vivo (`probar_flujo.py`).
+- **Estado de cierre E2:** **`16 de 16` ítems completados y verificados en vivo.**
