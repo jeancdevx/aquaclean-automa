@@ -1,0 +1,473 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+
+import {
+  FabricInspectorSlider,
+  FaqAccordion,
+  FloatingNav,
+  GarmentStageCarousel,
+  HeroWorkbenchPreview,
+  PricingSection,
+  TaglineReveal
+} from '@/components/LandingPage'
+import { SpotlightCard } from '@/components/ui/spotlight-card'
+
+export const prerender = true
+
+const TRUST_BRANDS = [
+  'Brisa Sur',
+  'Atelier Clean',
+  'Tintorería Norte',
+  'Grupo Limpio Perú',
+  'Express Textil'
+]
+
+const TESTIMONIALS = [
+  {
+    quote:
+      'Antes perdíamos entre seis y ocho prendas cada mes en temporada alta. Con el escaneo QR por estación bajamos los reclamos en un 83% y los clientes reciben el aviso apenas sale de planchado.',
+    author: 'Renato Villalobos',
+    role: 'Fundador · Lavandería Brisa Sur (3 locales)',
+    initials: 'RV',
+    gradient: 'from-sky-500 to-blue-600',
+    metric: '-83% reclamos'
+  },
+  {
+    quote:
+      'En hora punta recibimos tres veces más rápido y ya no existen cobros duplicados ni discusiones por manchas previas. La foto con firma digital en recepción nos ahorró miles de soles en compensaciones.',
+    author: 'Patricia Salazar',
+    role: 'Gerente de operaciones · Atelier Clean Lima',
+    initials: 'PS',
+    gradient: 'from-violet-500 to-indigo-600',
+    metric: '3.2x más rápido'
+  },
+  {
+    quote:
+      'Manejo cuatro sucursales desde el celular. Cada tienda ve solo sus propios pedidos y cualquier descuento o nota de crédito pasa primero por mi aprobación con toda la evidencia adjunta.',
+    author: 'Héctor Mendoza',
+    role: 'Director general · Grupo Limpio Perú',
+    initials: 'HM',
+    gradient: 'from-emerald-500 to-teal-600',
+    metric: '4 locales en vivo'
+  }
+]
+
+const FAQ_ITEMS = [
+  {
+    id: 'implementacion',
+    question: '¿Cuánto tiempo toma poner en marcha AquaClean en mi lavandería?',
+    answer:
+      'Menos de una hora. Cargamos tu lista de tarifas por prenda y kilo, configuramos tus sucursales y tu equipo puede registrar pedidos desde cualquier computadora o tablet sin instalar programas.'
+  },
+  {
+    id: 'aislamiento',
+    question:
+      '¿Los datos de mi negocio y mis clientes quedan separados de otras lavanderías?',
+    answer:
+      'Sí. Cada empresa trabaja en un entorno aislado directamente a nivel de base de datos. Ninguna otra lavandería ni sus asistentes pueden ver tus pedidos, precios, fotos o cartera de clientes.'
+  },
+  {
+    id: 'tarifas',
+    question:
+      '¿El asistente de IA inventa precios o calcula los totales con mis tarifas reales?',
+    answer:
+      'Los precios siempre se calculan con reglas exactas de tu tarifario, nunca por estimación del asistente. El monto en mostrador, en el comprobante por WhatsApp y en caja siempre coincide al centavo.'
+  },
+  {
+    id: 'prendas-delicadas',
+    question:
+      '¿Cómo me protege frente a prendas delicadas o manchas que ya traía el cliente?',
+    answer:
+      'En recepción tomas una fotografía de la prenda. El sistema identifica el tejido de riesgo, guarda la evidencia y exige la conformidad digital del cliente antes de autorizar el lavado.'
+  },
+  {
+    id: 'reclamos',
+    question:
+      '¿El asistente puede aprobar descuentos o reembolsos por su cuenta?',
+    answer:
+      'Nunca. Ante un reclamo, el sistema reúne las fotografías iniciales y el rastro de escaneo en planta, calcula la propuesta dentro de tu política y pausa el proceso hasta que un administrador apruebe.'
+  },
+  {
+    id: 'planes',
+    question: '¿Hay permanencia mínima o costos ocultos al cambiar de plan?',
+    answer:
+      'No. Puedes probar gratis durante 14 días, cambiar de plan conforme sumes locales o cancelar en cualquier momento sin penalidades.'
+  }
+]
+---
+
+<BaseLayout
+  title='AquaClean · Software SaaS inteligente para lavanderías comerciales'
+  description='Software en la nube para lavanderías comerciales: recepción POS sin duplicados, inspección visual de prendas delicadas, trazabilidad QR en planta y asistente 24/7.'
+>
+  <FloatingNav client:load />
+
+  <main id='main-content'>
+    <section class='relative overflow-hidden border-b border-border-subtle pt-32 pb-24 sm:pt-40 sm:pb-28'>
+      <div class='mx-auto flex max-w-6xl flex-col gap-14 px-4 sm:px-6 lg:px-8'>
+        <div class='mx-auto flex max-w-[780px] flex-col items-center gap-6 text-center'>
+          <span class='apple-glass caption-3 inline-flex items-center gap-2 rounded-full border border-border-subtle px-3.5 py-1.5 text-fg-secondary'>
+            <span class='relative flex size-2'>
+              <span class='absolute inline-flex h-full w-full animate-ping rounded-full bg-status-ok opacity-60'></span>
+              <span class='relative inline-flex size-2 rounded-full bg-status-ok'></span>
+            </span>
+            SaaS en la nube para lavanderías y tintorerías · Desde S/ 119 al mes
+          </span>
+
+          <h1 class='display-hero hero-headline-gradient'>
+            Atiende más pedidos.
+            <br />
+            Sin perder una sola prenda.
+          </h1>
+
+          <p class='body-3 max-w-[610px] text-fg-secondary'>
+            El sistema todo en uno para lavanderías comerciales: recepción POS
+            sin duplicados, inspección visual de telas delicadas, control QR en
+            planta y asistente 24/7 para tus clientes.
+          </p>
+
+          <div class='flex flex-col items-center gap-5 pt-2'>
+            <div class='flex flex-wrap items-center justify-center gap-3'>
+              <a
+                href='/chat'
+                class='pressable button-md inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-white hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none'
+              >
+                Probar demo interactiva
+              </a>
+              <a
+                href='#precios'
+                class='pressable button-md inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface px-6 py-3 text-fg-primary hover:bg-elevated focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+              >
+                Ver planes y precios
+              </a>
+            </div>
+
+            <div class='flex flex-wrap items-center justify-center gap-x-6 gap-y-2'>
+              <span class='caption-5 text-fg-muted'>
+                14 días gratis sin tarjeta
+              </span>
+              <span class='caption-5 text-fg-muted'>
+                Activación en menos de una hora
+              </span>
+              <span class='caption-5 text-fg-muted'>
+                Aislamiento total por empresa
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class='relative'>
+          <div class='specular-hairline mx-auto mb-px h-px w-3/4'></div>
+          <div class='hardware-frame rounded-2xl'>
+            <HeroWorkbenchPreview client:load />
+          </div>
+        </div>
+
+        <div class='flex flex-col items-center gap-4 border-t border-border-subtle pt-10'>
+          <span class='caption-5 tracking-wider text-fg-muted uppercase'>
+            Lavanderías y cadenas que automatizan su operación diaria
+          </span>
+          <div class='flex flex-wrap items-center justify-center gap-x-10 gap-y-4'>
+            {TRUST_BRANDS.map(brand => (
+              <span class='title-3 font-medium text-fg-muted/90 transition-colors hover:text-fg-primary'>
+                {brand}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id='recorrido'
+      class='reveal-section scroll-mt-24 border-b border-border-subtle py-24 sm:py-28'
+    >
+      <div class='mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6 lg:px-8'>
+        <div class='flex max-w-2xl flex-col gap-3'>
+          <span class='caption-3 font-mono text-accent uppercase'>
+            Recorrido interactivo
+          </span>
+          <h2 class='heading-3 sm:heading-2 text-fg-primary'>
+            De mostrador a entrega en un solo flujo conectado.
+          </h2>
+          <p class='body-3 text-fg-secondary'>
+            Explora cómo cada área de tu lavandería trabaja sincronizada sin
+            hojas de cálculo, tickets extraviados ni llamadas repetitivas.
+          </p>
+        </div>
+
+        <GarmentStageCarousel client:visible />
+      </div>
+    </section>
+
+    <section
+      id='producto'
+      class='reveal-section scroll-mt-24 border-b border-border-subtle bg-surface py-24 sm:py-28'
+    >
+      <div class='mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8'>
+        <div class='flex flex-col gap-5 lg:col-span-5'>
+          <span class='caption-3 font-mono text-accent uppercase'>
+            Inspección visual en mostrador
+          </span>
+          <h2 class='heading-3 sm:heading-2 text-fg-primary'>
+            Detecta el riesgo antes de tocar el agua.
+          </h2>
+          <p class='body-3 text-fg-secondary'>
+            Desliza sobre la prenda para ver cómo la cámara lee etiquetas de
+            cuidado, detecta tejidos delicados y prepara la conformidad digital
+            del cliente en menos de dos segundos.
+          </p>
+
+          <div class='grid grid-cols-2 gap-4 border-t border-border-subtle pt-5'>
+            <div class='flex flex-col gap-1'>
+              <span class='heading-5 font-mono text-fg-primary tabular-nums'>
+                &lt; 2 s
+              </span>
+              <span class='caption-5 text-fg-muted'>
+                Evaluación fotográfica en recepción
+              </span>
+            </div>
+            <div class='flex flex-col gap-1'>
+              <span class='heading-5 font-mono text-fg-primary tabular-nums'>
+                100%
+              </span>
+              <span class='caption-5 text-fg-muted'>
+                Evidencia guardada ante reclamos
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class='lg:col-span-7'>
+          <FabricInspectorSlider client:visible />
+        </div>
+      </div>
+    </section>
+
+    <section class='reveal-section border-b border-border-subtle py-24 sm:py-28'>
+      <div class='mx-auto flex max-w-6xl flex-col gap-12 px-4 sm:px-6 lg:px-8'>
+        <div class='flex max-w-2xl flex-col gap-3'>
+          <span class='caption-3 font-mono text-accent uppercase'>
+            Resultados en lavanderías reales
+          </span>
+          <h2 class='heading-4 sm:heading-3 text-fg-primary'>
+            Menos reclamos, caja más rápida y control total por local.
+          </h2>
+        </div>
+
+        <div class='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+          {TESTIMONIALS.map(item => (
+            <SpotlightCard client:visible>
+              <article class='flex h-full flex-col justify-between gap-6 p-6'>
+                <div class='flex flex-col gap-4'>
+                  <span class='caption-3 inline-flex w-fit rounded-full border border-border-subtle bg-elevated px-3 py-1 font-mono text-accent'>
+                    {item.metric}
+                  </span>
+                  <p class='body-6 text-fg-secondary'>“{item.quote}”</p>
+                </div>
+
+                <div class='flex items-center gap-3 border-t border-border-subtle pt-4'>
+                  <span
+                    class={`caption-3 flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white ${item.gradient}`}
+                    aria-hidden='true'
+                  >
+                    {item.initials}
+                  </span>
+                  <div class='flex min-w-0 flex-col'>
+                    <span class='title-4 truncate text-fg-primary'>
+                      {item.author}
+                    </span>
+                    <span class='caption-5 truncate text-fg-muted'>
+                      {item.role}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            </SpotlightCard>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section
+      id='precios'
+      class='reveal-section scroll-mt-24 border-b border-border-subtle bg-surface py-24 sm:py-28'
+    >
+      <div class='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+        <PricingSection client:visible />
+      </div>
+    </section>
+
+    <TaglineReveal
+      client:visible
+      text='Automatiza la rutina de mostrador y planta. Mantén en manos de tu equipo cada prenda delicada y cada aprobación financiera.'
+    />
+
+    <section
+      id='faq'
+      class='reveal-section scroll-mt-24 border-t border-border-subtle py-24 sm:py-28'
+    >
+      <div class='mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8'>
+        <div class='flex flex-col gap-3 lg:col-span-5'>
+          <span class='caption-3 font-mono text-accent uppercase'>
+            Preguntas frecuentes
+          </span>
+          <h2 class='heading-4 text-fg-primary'>
+            Todo claro antes de activar tu cuenta.
+          </h2>
+          <p class='body-6 text-fg-secondary'>
+            Respuestas directas sobre puesta en marcha, seguridad por empresa,
+            cálculo de tarifas y planes mensuales.
+          </p>
+        </div>
+
+        <div class='lg:col-span-7'>
+          <FaqAccordion client:visible items={FAQ_ITEMS} />
+        </div>
+      </div>
+    </section>
+
+    <section class='border-t border-border-subtle bg-surface py-24'>
+      <div class='mx-auto flex max-w-3xl flex-col items-start gap-6 px-4 sm:items-center sm:px-6 sm:text-center'>
+        <span class='caption-3 font-mono text-accent uppercase'>
+          Empieza hoy sin riesgo
+        </span>
+        <h2 class='heading-4 sm:heading-2 hero-headline-gradient'>
+          Lleva tu lavandería al siguiente nivel esta semana.
+        </h2>
+        <p class='body-3 text-fg-secondary'>
+          Prueba el espacio de trabajo completo con datos de demostración,
+          cambia de rol de usuario y comprueba cómo trabaja tu equipo desde el
+          primer día.
+        </p>
+        <div class='flex flex-wrap items-center gap-3'>
+          <a
+            href='/chat'
+            class='pressable button-md inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-white hover:brightness-110 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+          >
+            Probar demo gratis ahora
+          </a>
+          <a
+            href='#precios'
+            class='pressable button-md inline-flex items-center justify-center rounded-full border border-border-subtle bg-elevated px-6 py-3 text-fg-primary hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none'
+          >
+            Comparar planes
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class='border-t border-border-subtle bg-canvas py-12'>
+    <div class='mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8'>
+      <div class='flex flex-col gap-2 sm:col-span-2 lg:col-span-1'>
+        <span class='title-3 text-fg-primary'>AquaClean</span>
+        <p class='caption-5 text-fg-muted'>
+          Software en la nube para lavanderías y tintorerías comerciales.
+        </p>
+      </div>
+
+      <div class='flex flex-col gap-2'>
+        <span class='caption-3 text-fg-primary'>Producto</span>
+        <a
+          href='#recorrido'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Recorrido interactivo
+        </a>
+        <a
+          href='#producto'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Inspección visual IA
+        </a>
+        <a
+          href='#precios'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Planes y precios
+        </a>
+      </div>
+
+      <div class='flex flex-col gap-2'>
+        <span class='caption-3 text-fg-primary'>Demo en vivo</span>
+        <a
+          href='/chat'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Asistente IA
+        </a>
+        <a
+          href='/pos'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Recepción y caja
+        </a>
+        <a
+          href='/planta'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Control en planta
+        </a>
+        <a
+          href='/admin'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Aprobaciones y calidad
+        </a>
+      </div>
+
+      <div class='flex flex-col gap-2'>
+        <span class='caption-3 text-fg-primary'>Empresa</span>
+        <a
+          href='#faq'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Preguntas frecuentes
+        </a>
+        <a
+          href='#precios'
+          class='caption-5 text-fg-secondary hover:text-fg-primary'
+        >
+          Solicitar demostración
+        </a>
+        <span class='caption-5 text-fg-muted'>© 2026 AquaClean Automa</span>
+      </div>
+    </div>
+  </footer>
+
+  <script is:inline>
+    ;(function () {
+      function initReveals() {
+        var nodes = document.querySelectorAll('.reveal-section')
+
+        if (!('IntersectionObserver' in window)) {
+          nodes.forEach(function (el) {
+            el.setAttribute('data-visible', 'true')
+          })
+
+          return
+        }
+
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.setAttribute('data-visible', 'true')
+                observer.unobserve(entry.target)
+              }
+            })
+          },
+          { threshold: 0.08 }
+        )
+
+        nodes.forEach(function (el) {
+          observer.observe(el)
+        })
+      }
+
+      initReveals()
+      document.addEventListener('astro:page-load', initReveals)
+    })()
+  </script>
+</BaseLayout>
