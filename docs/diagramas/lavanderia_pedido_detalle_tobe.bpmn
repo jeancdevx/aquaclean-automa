@@ -1,0 +1,1889 @@
+<?xml version="1.0" encoding="utf-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Lavanderia_TOBE" targetNamespace="http://aquaclean-automa.pe/bpmn" exporter="AquaClean BPMN Senior Generator" exporterVersion="2.0">
+  <bpmn:error id="Error_DatosInvalidos" name="Contrato de entrada inválido (HTTP 400)" errorCode="ERR_DATOS_400"/>
+  <bpmn:error id="Error_SistemaTecnico" name="Fallo técnico transitorio agotado o de sistema" errorCode="ERR_SISTEMA_500"/>
+  <bpmn:error id="Error_IncidenciaTOBE" name="Incidencia de prenda dañada o extraviada" errorCode="ERR_PRENDA_INCIDENCIA"/>
+  <bpmn:collaboration id="Collaboration_Defs_Lavanderia_TOBE">
+    <bpmn:participant id="Pool_Cliente" name="Cliente (Web Multimodal estilo ChatGPT / WhatsApp / Mostrador)"/>
+    <bpmn:participant id="Pool_Lavanderia_TOBE" name="Plataforma Multiagente Multitenant — Gestionar Pedido de Lavandería al Detalle (TO-BE)" processRef="Process_Lavanderia_TOBE"/>
+    <bpmn:messageFlow id="TMF01" sourceRef="Pool_Cliente" targetRef="Start_PedidoTOBE" name="Solicitud multimodal (texto/voz/foto/prendas)"/>
+    <bpmn:messageFlow id="TMF02" sourceRef="Task_EnviarDescargo" targetRef="Pool_Cliente" name="Descargo digital"/>
+    <bpmn:messageFlow id="TMF03" sourceRef="Pool_Cliente" targetRef="EvSub_Start" name="Consulta multimodal Web Chat"/>
+    <bpmn:messageFlow id="TMF04" sourceRef="EvSub_Responder" targetRef="Pool_Cliente" name="Respuesta multimodal Chat"/>
+    <bpmn:messageFlow id="TMF05" sourceRef="E2_EnviarTicket" targetRef="Pool_Cliente" name="Ticket digital + QR + link Chat"/>
+    <bpmn:messageFlow id="TMF06" sourceRef="Task_AlertaSLA" targetRef="Pool_Cliente" name="Aviso proactivo SLA"/>
+    <bpmn:messageFlow id="TMF07" sourceRef="Task_NotifAutoListo" targetRef="Pool_Cliente" name="Aviso automático listo + pago"/>
+    <bpmn:messageFlow id="TMF08" sourceRef="Pool_Cliente" targetRef="Ev_TOBE_Ret1" name="Cliente acude a retirar"/>
+    <bpmn:messageFlow id="TMF09" sourceRef="Task_RecAuto24h" targetRef="Pool_Cliente" name="Recordatorio 24 h"/>
+    <bpmn:messageFlow id="TMF10" sourceRef="Pool_Cliente" targetRef="Ev_TOBE_Ret2" name="Cliente acude (2.º aviso)"/>
+    <bpmn:messageFlow id="TMF11" sourceRef="Task_RecAuto72h" targetRef="Pool_Cliente" name="Aviso final 72 h"/>
+    <bpmn:messageFlow id="TMF12" sourceRef="Pool_Cliente" targetRef="Ev_TOBE_Ret3" name="Cliente acude (aviso final)"/>
+    <bpmn:messageFlow id="TMF13" sourceRef="Task_CobroConciliado" targetRef="Pool_Cliente" name="Comprobante electrónico"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Lavanderia_TOBE" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Process_Lavanderia_TOBE">
+      <bpmn:lane id="Lane_Mostrador" name="Mostrador / Recepción (Web Multimodal / POS)">
+        <bpmn:flowNodeRef>Start_PedidoTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CapturarMultimodal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RevTriajeHITL</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_RiesgoTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_AutorizaTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DevolverTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_RechazadoTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergeRiesgo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergeRegistro</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CorregirDatos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EtiquetarQR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_MergeRet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EntregaQR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_Conforme</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_Reproc</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Multiagente" name="Capa Multiagente IA (LangGraph · Deep Agents · RAG · MCP)">
+        <bpmn:flowNodeRef>Task_OrqLangGraph</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AgenteTriajeTextil</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CapaDecide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_DecideHITL</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_MergeTriaje</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EventSub_ChatMultimodal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_MergeInc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_DeepAgent_Incid</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_MotorDet" name="Motor Transaccional Determinista (Flujos E2 · MCP Tools · DMN · DLQ)">
+        <bpmn:flowNodeRef>Task_EnviarDescargo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_E2_Registro</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_E2_Datos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_E2_Sistema</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AlertaSLA</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SLAPreventivo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifAutoListo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_Ev1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_TOBE_Ret1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_TOBE_24h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecAuto24h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_Ev2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_TOBE_Ret2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_TOBE_72h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RecAuto72h</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_TOBE_Ev3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_TOBE_Ret3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_TOBE_30d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CobroConciliado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_EntregadaTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_TicketReproceso</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Planta" name="Planta de Lavado y Acabado (Trazabilidad QR)">
+        <bpmn:flowNodeRef>GW_MergePlantaTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_PlantaTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_SLA80</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BE_IncPlantaTOBE</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Admin" name="Administración / Supervisión (HITL · Gobernanza · Observabilidad)">
+        <bpmn:flowNodeRef>Task_EscalarRiesgoAdmin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarDLQSist</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RevisarDLQ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_DLQ</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CerrarAbandTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_AbandonoTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AprobarCompHITL</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RegistrarAjusteTOBE</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_IncidenciaTOBE</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_PedidoTOBE" name="Solicitud multimodal recibida">
+      <bpmn:outgoing>T01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Start_PedidoTOBE_ed"/>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_CapturarMultimodal" name="Capturar prendas, foto de estado/manchas y datos en Web">
+      <bpmn:incoming>T01</bpmn:incoming>
+      <bpmn:outgoing>T02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_OrqLangGraph" name="Enrutar contexto y validar sesión multitenant (LangGraph)">
+      <bpmn:incoming>T02</bpmn:incoming>
+      <bpmn:outgoing>T03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_AgenteTriajeTextil" name="Analizar foto/mancha/etiqueta con Agente Multimodal + RAG">
+      <bpmn:incoming>T03</bpmn:incoming>
+      <bpmn:outgoing>T04</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DIA_RAG1">
+        <bpmn:sourceRef>DS_PGVector</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_CapaDecide" name="Ejecutar Capa Sistema 1 decide() y calcular confianza p">
+      <bpmn:incoming>T04</bpmn:incoming>
+      <bpmn:outgoing>T05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_DecideHITL" name="¿Nivel de confianza p (HITL)?">
+      <bpmn:incoming>T05</bpmn:incoming>
+      <bpmn:outgoing>T06</bpmn:outgoing>
+      <bpmn:outgoing>T07</bpmn:outgoing>
+      <bpmn:outgoing>T08</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_RevTriajeHITL" name="Validar triaje y riesgo en mostrador (HITL)">
+      <bpmn:incoming>T07</bpmn:incoming>
+      <bpmn:outgoing>T09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EscalarRiesgoAdmin" name="Evaluar prenda crítica y aprobar admisión (HITL)">
+      <bpmn:incoming>T08</bpmn:incoming>
+      <bpmn:outgoing>T10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_MergeTriaje">
+      <bpmn:incoming>T06</bpmn:incoming>
+      <bpmn:incoming>T09</bpmn:incoming>
+      <bpmn:incoming>T10</bpmn:incoming>
+      <bpmn:outgoing>T11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_RiesgoTOBE" name="¿Prendas aptas sin riesgo especial?">
+      <bpmn:incoming>T11</bpmn:incoming>
+      <bpmn:outgoing>T12</bpmn:outgoing>
+      <bpmn:outgoing>T13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_EnviarDescargo" name="Enviar alerta de riesgo y descargo digital">
+      <bpmn:incoming>T13</bpmn:incoming>
+      <bpmn:outgoing>T14</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="GW_AutorizaTOBE" name="¿Cliente acepta descargo digital?">
+      <bpmn:incoming>T14</bpmn:incoming>
+      <bpmn:outgoing>T15</bpmn:outgoing>
+      <bpmn:outgoing>T16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_DevolverTOBE" name="Devolver prendas y anular pre-orden">
+      <bpmn:incoming>T16</bpmn:incoming>
+      <bpmn:outgoing>T17</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_RechazadoTOBE" name="Servicio rechazado por cliente">
+      <bpmn:incoming>T17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_MergeRiesgo">
+      <bpmn:incoming>T12</bpmn:incoming>
+      <bpmn:incoming>T15</bpmn:incoming>
+      <bpmn:outgoing>T18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_MergeRegistro">
+      <bpmn:incoming>T18</bpmn:incoming>
+      <bpmn:incoming>T21</bpmn:incoming>
+      <bpmn:outgoing>T19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_CorregirDatos" name="Corregir datos de recepción según motivo (400)">
+      <bpmn:incoming>T20</bpmn:incoming>
+      <bpmn:outgoing>T21</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:subProcess id="EventSub_ChatMultimodal" name="Atender consultas multimodales en vivo — Web ChatGPT / WhatsApp (Event Sub-Process No-Interruptor)" triggeredByEvent="true">
+      <bpmn:startEvent id="EvSub_Start" name="Mensaje multimodal&#10;(texto/voz/foto)" isInterrupting="false">
+        <bpmn:outgoing>ECF01</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="EvSub_Start_ed"/>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="EvSub_OrqChat" name="Clasificar intención y recuperar memoria (LangGraph + tenant_id)">
+        <bpmn:incoming>ECF01</bpmn:incoming>
+        <bpmn:outgoing>ECF02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="EvSub_GW_Intencion" name="¿Tipo de solicitud?">
+        <bpmn:incoming>ECF02</bpmn:incoming>
+        <bpmn:outgoing>ECF03</bpmn:outgoing>
+        <bpmn:outgoing>ECF04</bpmn:outgoing>
+        <bpmn:outgoing>ECF05</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="EvSub_AgenteConsulta" name="Consultar estado/tarifas vía MCP (solo lectura) y RAG pgvector">
+        <bpmn:incoming>ECF03</bpmn:incoming>
+        <bpmn:outgoing>ECF06</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="EvSub_AgenteCambio" name="Preparar reprogramación MCP con testigo de confirmación (2 pasos)">
+        <bpmn:incoming>ECF04</bpmn:incoming>
+        <bpmn:outgoing>ECF07</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:userTask id="EvSub_EscalarHITL" name="Derivar caso ambiguo/adverso a recepción con contexto completo">
+        <bpmn:incoming>ECF05</bpmn:incoming>
+        <bpmn:outgoing>ECF08</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="EvSub_Merge">
+        <bpmn:incoming>ECF06</bpmn:incoming>
+        <bpmn:incoming>ECF07</bpmn:incoming>
+        <bpmn:incoming>ECF08</bpmn:incoming>
+        <bpmn:outgoing>ECF09</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sendTask id="EvSub_Responder" name="Enviar respuesta fundamentada y registrar traza en Observabilidad">
+        <bpmn:incoming>ECF09</bpmn:incoming>
+        <bpmn:outgoing>ECF10</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="EvSub_End" name="Consulta atendida">
+        <bpmn:incoming>ECF10</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="ECF01" sourceRef="EvSub_Start" targetRef="EvSub_OrqChat"/>
+      <bpmn:sequenceFlow id="ECF02" sourceRef="EvSub_OrqChat" targetRef="EvSub_GW_Intencion"/>
+      <bpmn:sequenceFlow id="ECF03" sourceRef="EvSub_GW_Intencion" targetRef="EvSub_AgenteConsulta" name="Consulta / foto"/>
+      <bpmn:sequenceFlow id="ECF04" sourceRef="EvSub_GW_Intencion" targetRef="EvSub_AgenteCambio" name="Cambio"/>
+      <bpmn:sequenceFlow id="ECF05" sourceRef="EvSub_GW_Intencion" targetRef="EvSub_EscalarHITL" name="Fuera alcance"/>
+      <bpmn:sequenceFlow id="ECF06" sourceRef="EvSub_AgenteConsulta" targetRef="EvSub_Merge"/>
+      <bpmn:sequenceFlow id="ECF07" sourceRef="EvSub_AgenteCambio" targetRef="EvSub_Merge"/>
+      <bpmn:sequenceFlow id="ECF08" sourceRef="EvSub_EscalarHITL" targetRef="EvSub_Merge"/>
+      <bpmn:sequenceFlow id="ECF09" sourceRef="EvSub_Merge" targetRef="EvSub_Responder"/>
+      <bpmn:sequenceFlow id="ECF10" sourceRef="EvSub_Responder" targetRef="EvSub_End"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="SubProcess_E2_Registro" name="Registrar, validar y confirmar orden al detalle (Subproceso E2 — Determinista · MCP Tool / Webhook)">
+      <bpmn:incoming>T19</bpmn:incoming>
+      <bpmn:outgoing>T25</bpmn:outgoing>
+      <bpmn:startEvent id="E2_Start" name="Webhook / MCP&#10;orden recibida">
+        <bpmn:outgoing>E2F01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="E2_ValidarContrato" name="Validar contrato de entrada y tenant_id">
+        <bpmn:incoming>E2F01</bpmn:incoming>
+        <bpmn:outgoing>E2F02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="E2_GW_Valido" name="¿Contrato válido?">
+        <bpmn:incoming>E2F02</bpmn:incoming>
+        <bpmn:outgoing>E2F03</bpmn:outgoing>
+        <bpmn:outgoing>E2F04</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="E2_NormalizarClave" name="Normalizar datos y calcular clave SHA-256">
+        <bpmn:incoming>E2F03</bpmn:incoming>
+        <bpmn:outgoing>E2F06</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="E2_ConsultarDup" name="Consultar existencia de clave en BD tenant">
+        <bpmn:incoming>E2F06</bpmn:incoming>
+        <bpmn:outgoing>E2F07</bpmn:outgoing>
+        <bpmn:dataInputAssociation id="DIA_BD1">
+          <bpmn:sourceRef>DS_BDTenant</bpmn:sourceRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="E2_GW_Duplicado" name="¿Orden ya registrada?">
+        <bpmn:incoming>E2F07</bpmn:incoming>
+        <bpmn:outgoing>E2F08</bpmn:outgoing>
+        <bpmn:outgoing>E2F09</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:businessRuleTask id="E2_CalcularTarifa" name="Calcular tarifa, anticipo y SLA (DMN tenant)">
+        <bpmn:incoming>E2F08</bpmn:incoming>
+        <bpmn:outgoing>E2F11</bpmn:outgoing>
+      </bpmn:businessRuleTask>
+      <bpmn:serviceTask id="E2_PersistirOrden" name="Persistir orden con restricción de unicidad (201)">
+        <bpmn:incoming>E2F11</bpmn:incoming>
+        <bpmn:outgoing>E2F12</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DOA_BD2">
+          <bpmn:targetRef>DS_BDTenant</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:parallelGateway id="E2_AND_Split">
+        <bpmn:incoming>E2F12</bpmn:incoming>
+        <bpmn:outgoing>E2F13</bpmn:outgoing>
+        <bpmn:outgoing>E2F14</bpmn:outgoing>
+      </bpmn:parallelGateway>
+      <bpmn:serviceTask id="E2_GenerarQR" name="Generar etiquetas QR y encolar en planta">
+        <bpmn:incoming>E2F13</bpmn:incoming>
+        <bpmn:outgoing>E2F15</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sendTask id="E2_EnviarTicket" name="Enviar ticket digital y enlace Web Chat (WhatsApp)">
+        <bpmn:incoming>E2F14</bpmn:incoming>
+        <bpmn:outgoing>E2F16</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:parallelGateway id="E2_AND_Join">
+        <bpmn:incoming>E2F15</bpmn:incoming>
+        <bpmn:incoming>E2F16</bpmn:incoming>
+        <bpmn:outgoing>E2F17</bpmn:outgoing>
+      </bpmn:parallelGateway>
+      <bpmn:endEvent id="E2_End_Registrada" name="Orden confirmada">
+        <bpmn:incoming>E2F17</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:serviceTask id="E2_RechazarDatos" name="Registrar fallo de datos en DLQ y responder 400">
+        <bpmn:incoming>E2F04</bpmn:incoming>
+        <bpmn:outgoing>E2F05</bpmn:outgoing>
+        <bpmn:dataOutputAssociation id="DOA_DLQ1">
+          <bpmn:targetRef>DS_ColaFallidos</bpmn:targetRef>
+        </bpmn:dataOutputAssociation>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="E2_End_ErrDatos" name="Error datos 400">
+        <bpmn:incoming>E2F05</bpmn:incoming>
+        <bpmn:errorEventDefinition id="E2_End_ErrDatos_ed" errorRef="Error_DatosInvalidos"/>
+      </bpmn:endEvent>
+      <bpmn:serviceTask id="E2_Responder200" name="Devolver orden existente sin duplicar (HTTP 200)">
+        <bpmn:incoming>E2F09</bpmn:incoming>
+        <bpmn:outgoing>E2F10</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="E2_End_Duplicada" name="Idempotente (200)">
+        <bpmn:incoming>E2F10</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:boundaryEvent id="E2_BE_Persistir" name="Fallo tras reintentos / sistema" attachedToRef="E2_PersistirOrden" cancelActivity="true">
+        <bpmn:outgoing>E2F18</bpmn:outgoing>
+        <bpmn:errorEventDefinition id="E2_BE_Persistir_ed" errorRef="Error_SistemaTecnico"/>
+      </bpmn:boundaryEvent>
+      <bpmn:endEvent id="E2_End_ErrSist" name="Fallo técnico">
+        <bpmn:incoming>E2F18</bpmn:incoming>
+        <bpmn:errorEventDefinition id="E2_End_ErrSist_ed" errorRef="Error_SistemaTecnico"/>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="E2F01" sourceRef="E2_Start" targetRef="E2_ValidarContrato"/>
+      <bpmn:sequenceFlow id="E2F02" sourceRef="E2_ValidarContrato" targetRef="E2_GW_Valido"/>
+      <bpmn:sequenceFlow id="E2F03" sourceRef="E2_GW_Valido" targetRef="E2_NormalizarClave" name="Sí"/>
+      <bpmn:sequenceFlow id="E2F04" sourceRef="E2_GW_Valido" targetRef="E2_RechazarDatos" name="No (400)"/>
+      <bpmn:sequenceFlow id="E2F05" sourceRef="E2_RechazarDatos" targetRef="E2_End_ErrDatos"/>
+      <bpmn:sequenceFlow id="E2F06" sourceRef="E2_NormalizarClave" targetRef="E2_ConsultarDup"/>
+      <bpmn:sequenceFlow id="E2F07" sourceRef="E2_ConsultarDup" targetRef="E2_GW_Duplicado"/>
+      <bpmn:sequenceFlow id="E2F08" sourceRef="E2_GW_Duplicado" targetRef="E2_CalcularTarifa" name="No (nueva)"/>
+      <bpmn:sequenceFlow id="E2F09" sourceRef="E2_GW_Duplicado" targetRef="E2_Responder200" name="Sí (duplicada)"/>
+      <bpmn:sequenceFlow id="E2F10" sourceRef="E2_Responder200" targetRef="E2_End_Duplicada"/>
+      <bpmn:sequenceFlow id="E2F11" sourceRef="E2_CalcularTarifa" targetRef="E2_PersistirOrden"/>
+      <bpmn:sequenceFlow id="E2F12" sourceRef="E2_PersistirOrden" targetRef="E2_AND_Split"/>
+      <bpmn:sequenceFlow id="E2F13" sourceRef="E2_AND_Split" targetRef="E2_GenerarQR"/>
+      <bpmn:sequenceFlow id="E2F14" sourceRef="E2_AND_Split" targetRef="E2_EnviarTicket"/>
+      <bpmn:sequenceFlow id="E2F15" sourceRef="E2_GenerarQR" targetRef="E2_AND_Join"/>
+      <bpmn:sequenceFlow id="E2F16" sourceRef="E2_EnviarTicket" targetRef="E2_AND_Join"/>
+      <bpmn:sequenceFlow id="E2F17" sourceRef="E2_AND_Join" targetRef="E2_End_Registrada"/>
+      <bpmn:sequenceFlow id="E2F18" sourceRef="E2_BE_Persistir" targetRef="E2_End_ErrSist"/>
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="BE_E2_Datos" name="Error de datos (HTTP 400)" attachedToRef="SubProcess_E2_Registro" cancelActivity="true">
+      <bpmn:outgoing>T20</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="BE_E2_Datos_ed" errorRef="Error_DatosInvalidos"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BE_E2_Sistema" name="Fallo transitorio agotado / sistema" attachedToRef="SubProcess_E2_Registro" cancelActivity="true">
+      <bpmn:outgoing>T22</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="BE_E2_Sistema_ed" errorRef="Error_SistemaTecnico"/>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Task_RegistrarDLQSist" name="Persistir fallo en DLQ (6 campos) y alertar">
+      <bpmn:incoming>T22</bpmn:incoming>
+      <bpmn:outgoing>T23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_RevisarDLQ" name="Auditar fallo técnico y reprocesar carga original">
+      <bpmn:incoming>T23</bpmn:incoming>
+      <bpmn:outgoing>T24</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_DLQ" name="Fallo técnico gestionado">
+      <bpmn:incoming>T24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:manualTask id="Task_EtiquetarQR" name="Adherir etiquetas térmicas QR y remitir a planta">
+      <bpmn:incoming>T25</bpmn:incoming>
+      <bpmn:outgoing>T26</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:exclusiveGateway id="GW_MergePlantaTOBE">
+      <bpmn:incoming>T26</bpmn:incoming>
+      <bpmn:incoming>T53</bpmn:incoming>
+      <bpmn:outgoing>T27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="SubProcess_PlantaTOBE" name="Procesar prendas en planta con trazabilidad QR">
+      <bpmn:incoming>T27</bpmn:incoming>
+      <bpmn:outgoing>T30</bpmn:outgoing>
+      <bpmn:startEvent id="P2_Start" name="Ingreso QR">
+        <bpmn:outgoing>P2F01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:userTask id="P2_ClasificarQR" name="Escanear ingreso y clasificar por lote digital">
+        <bpmn:incoming>P2F01</bpmn:incoming>
+        <bpmn:outgoing>P2F02</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="P2_MergePre">
+        <bpmn:incoming>P2F02</bpmn:incoming>
+        <bpmn:incoming>P2F08</bpmn:incoming>
+        <bpmn:outgoing>P2F03</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:manualTask id="P2_ProcesarFisico" name="Desmanchar, lavar, secar y planchar prendas">
+        <bpmn:incoming>P2F03</bpmn:incoming>
+        <bpmn:outgoing>P2F04</bpmn:outgoing>
+      </bpmn:manualTask>
+      <bpmn:userTask id="P2_QCDigital" name="Registrar control de calidad digital (QC)">
+        <bpmn:incoming>P2F04</bpmn:incoming>
+        <bpmn:outgoing>P2F05</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="P2_GW_QC" name="¿QC conforme?">
+        <bpmn:incoming>P2F05</bpmn:incoming>
+        <bpmn:outgoing>P2F06</bpmn:outgoing>
+        <bpmn:outgoing>P2F07</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:userTask id="P2_EnsamblarQR" name="Ensamblar y validar 100% piezas por escaneo QR">
+        <bpmn:incoming>P2F06</bpmn:incoming>
+        <bpmn:outgoing>P2F10</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="P2_GW_Comp" name="¿Conteo QR completo?">
+        <bpmn:incoming>P2F10</bpmn:incoming>
+        <bpmn:outgoing>P2F11</bpmn:outgoing>
+        <bpmn:outgoing>P2F12</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:exclusiveGateway id="P2_MergeListo">
+        <bpmn:incoming>P2F11</bpmn:incoming>
+        <bpmn:incoming>P2F14</bpmn:incoming>
+        <bpmn:outgoing>P2F16</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="P2_End_Listo" name="Pedido listo en anaquel">
+        <bpmn:incoming>P2F16</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:exclusiveGateway id="P2_GW_Recup" name="¿Recuperable sin daño?">
+        <bpmn:incoming>P2F07</bpmn:incoming>
+        <bpmn:outgoing>P2F08</bpmn:outgoing>
+        <bpmn:outgoing>P2F09</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="P2_End_ErrDan" name="Prenda dañada">
+        <bpmn:incoming>P2F09</bpmn:incoming>
+        <bpmn:errorEventDefinition id="P2_End_ErrDan_ed" errorRef="Error_IncidenciaTOBE"/>
+      </bpmn:endEvent>
+      <bpmn:userTask id="P2_UbicarQR" name="Ubicar prenda por última lectura QR">
+        <bpmn:incoming>P2F12</bpmn:incoming>
+        <bpmn:outgoing>P2F13</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:exclusiveGateway id="P2_GW_Ubicada" name="¿Prenda ubicada?">
+        <bpmn:incoming>P2F13</bpmn:incoming>
+        <bpmn:outgoing>P2F14</bpmn:outgoing>
+        <bpmn:outgoing>P2F15</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="P2_End_ErrExt" name="Prenda extraviada">
+        <bpmn:incoming>P2F15</bpmn:incoming>
+        <bpmn:errorEventDefinition id="P2_End_ErrExt_ed" errorRef="Error_IncidenciaTOBE"/>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="P2F01" sourceRef="P2_Start" targetRef="P2_ClasificarQR"/>
+      <bpmn:sequenceFlow id="P2F02" sourceRef="P2_ClasificarQR" targetRef="P2_MergePre"/>
+      <bpmn:sequenceFlow id="P2F03" sourceRef="P2_MergePre" targetRef="P2_ProcesarFisico"/>
+      <bpmn:sequenceFlow id="P2F04" sourceRef="P2_ProcesarFisico" targetRef="P2_QCDigital"/>
+      <bpmn:sequenceFlow id="P2F05" sourceRef="P2_QCDigital" targetRef="P2_GW_QC"/>
+      <bpmn:sequenceFlow id="P2F06" sourceRef="P2_GW_QC" targetRef="P2_EnsamblarQR" name="Sí"/>
+      <bpmn:sequenceFlow id="P2F07" sourceRef="P2_GW_QC" targetRef="P2_GW_Recup" name="No"/>
+      <bpmn:sequenceFlow id="P2F08" sourceRef="P2_GW_Recup" targetRef="P2_MergePre" name="Sí (reproceso prioritario)"/>
+      <bpmn:sequenceFlow id="P2F09" sourceRef="P2_GW_Recup" targetRef="P2_End_ErrDan" name="No (daño)"/>
+      <bpmn:sequenceFlow id="P2F10" sourceRef="P2_EnsamblarQR" targetRef="P2_GW_Comp"/>
+      <bpmn:sequenceFlow id="P2F11" sourceRef="P2_GW_Comp" targetRef="P2_MergeListo" name="Sí"/>
+      <bpmn:sequenceFlow id="P2F12" sourceRef="P2_GW_Comp" targetRef="P2_UbicarQR" name="No (falta)"/>
+      <bpmn:sequenceFlow id="P2F13" sourceRef="P2_UbicarQR" targetRef="P2_GW_Ubicada"/>
+      <bpmn:sequenceFlow id="P2F14" sourceRef="P2_GW_Ubicada" targetRef="P2_MergeListo" name="Sí"/>
+      <bpmn:sequenceFlow id="P2F15" sourceRef="P2_GW_Ubicada" targetRef="P2_End_ErrExt" name="No"/>
+      <bpmn:sequenceFlow id="P2F16" sourceRef="P2_MergeListo" targetRef="P2_End_Listo"/>
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="BE_SLA80" name="80% plazo SLA (alerta preventiva)" attachedToRef="SubProcess_PlantaTOBE" cancelActivity="false">
+      <bpmn:outgoing>T28</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="BE_SLA80_ed"/>
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BE_IncPlantaTOBE" name="Prenda dañada o extraviada" attachedToRef="SubProcess_PlantaTOBE" cancelActivity="true">
+      <bpmn:outgoing>T54</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="BE_IncPlantaTOBE_ed" errorRef="Error_IncidenciaTOBE"/>
+    </bpmn:boundaryEvent>
+    <bpmn:sendTask id="Task_AlertaSLA" name="Enviar alerta SLA a supervisión y aviso proactivo">
+      <bpmn:incoming>T28</bpmn:incoming>
+      <bpmn:outgoing>T29</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="End_SLAPreventivo" name="Alerta SLA emitida">
+      <bpmn:incoming>T29</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_NotifAutoListo" name="Notificar pedido listo automáticamente + enlace de pago">
+      <bpmn:incoming>T30</bpmn:incoming>
+      <bpmn:outgoing>T31</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="GW_TOBE_Ev1" name="¿Retira antes de 24 h?">
+      <bpmn:incoming>T31</bpmn:incoming>
+      <bpmn:outgoing>T32</bpmn:outgoing>
+      <bpmn:outgoing>T33</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Ev_TOBE_Ret1" name="Cliente acude a retirar">
+      <bpmn:incoming>T32</bpmn:incoming>
+      <bpmn:outgoing>T42</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Ev_TOBE_Ret1_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Ev_TOBE_24h" name="24 h sin retiro">
+      <bpmn:incoming>T33</bpmn:incoming>
+      <bpmn:outgoing>T34</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Ev_TOBE_24h_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sendTask id="Task_RecAuto24h" name="Enviar 1.er recordatorio automático (WhatsApp/SMS)">
+      <bpmn:incoming>T34</bpmn:incoming>
+      <bpmn:outgoing>T35</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="GW_TOBE_Ev2" name="¿Retira antes de 72 h?">
+      <bpmn:incoming>T35</bpmn:incoming>
+      <bpmn:outgoing>T36</bpmn:outgoing>
+      <bpmn:outgoing>T37</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Ev_TOBE_Ret2" name="Cliente acude tras 1.er aviso">
+      <bpmn:incoming>T36</bpmn:incoming>
+      <bpmn:outgoing>T43</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Ev_TOBE_Ret2_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Ev_TOBE_72h" name="72 h sin retiro">
+      <bpmn:incoming>T37</bpmn:incoming>
+      <bpmn:outgoing>T38</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Ev_TOBE_72h_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sendTask id="Task_RecAuto72h" name="Enviar aviso final (72 h) y alerta de anaquel">
+      <bpmn:incoming>T38</bpmn:incoming>
+      <bpmn:outgoing>T39</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:eventBasedGateway id="GW_TOBE_Ev3" name="¿Retira antes de 30 días?">
+      <bpmn:incoming>T39</bpmn:incoming>
+      <bpmn:outgoing>T40</bpmn:outgoing>
+      <bpmn:outgoing>T41</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="Ev_TOBE_Ret3" name="Cliente acude tras aviso final">
+      <bpmn:incoming>T40</bpmn:incoming>
+      <bpmn:outgoing>T44</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Ev_TOBE_Ret3_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Ev_TOBE_30d" name="30 días sin reclamo">
+      <bpmn:incoming>T41</bpmn:incoming>
+      <bpmn:outgoing>T45</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Ev_TOBE_30d_ed"/>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_TOBE_MergeRet">
+      <bpmn:incoming>T42</bpmn:incoming>
+      <bpmn:incoming>T43</bpmn:incoming>
+      <bpmn:incoming>T44</bpmn:incoming>
+      <bpmn:outgoing>T47</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_CerrarAbandTOBE" name="Autorizar traslado a depósito y cerrar por abandono (HITL)">
+      <bpmn:incoming>T45</bpmn:incoming>
+      <bpmn:outgoing>T46</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_AbandonoTOBE" name="Orden cerrada por abandono">
+      <bpmn:incoming>T46</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_EntregaQR" name="Escanear QR de entrega y verificar conformidad">
+      <bpmn:incoming>T47</bpmn:incoming>
+      <bpmn:outgoing>T48</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_TOBE_Conforme" name="¿Cliente conforme?">
+      <bpmn:incoming>T48</bpmn:incoming>
+      <bpmn:outgoing>T49</bpmn:outgoing>
+      <bpmn:outgoing>T51</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_CobroConciliado" name="Cobrar saldo, emitir comprobante electrónico y conciliar caja">
+      <bpmn:incoming>T49</bpmn:incoming>
+      <bpmn:outgoing>T50</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_EntregadaTOBE" name="Orden entregada, cobrada y conciliada">
+      <bpmn:incoming>T50</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_TOBE_Reproc" name="¿Requiere reproceso?">
+      <bpmn:incoming>T51</bpmn:incoming>
+      <bpmn:outgoing>T52</bpmn:outgoing>
+      <bpmn:outgoing>T55</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_TicketReproceso" name="Emitir ticket de reproceso prioritario (costo S/ 0)">
+      <bpmn:incoming>T52</bpmn:incoming>
+      <bpmn:outgoing>T53</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_TOBE_MergeInc">
+      <bpmn:incoming>T54</bpmn:incoming>
+      <bpmn:incoming>T55</bpmn:incoming>
+      <bpmn:outgoing>T56</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="SubProcess_DeepAgent_Incid" name="Investigar incidencia y dictaminar compensación (Deep Agent · LangGraph · MAX_ITER=3)">
+      <bpmn:incoming>T56</bpmn:incoming>
+      <bpmn:outgoing>T57</bpmn:outgoing>
+      <bpmn:startEvent id="DA_Start" name="Incidencia&#10;reportada">
+        <bpmn:outgoing>DAF01</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="DA_Planificar" name="Planificar investigación y crear estado (write_todos)">
+        <bpmn:incoming>DAF01</bpmn:incoming>
+        <bpmn:outgoing>DAF02</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="DA_MergeCrit">
+        <bpmn:incoming>DAF02</bpmn:incoming>
+        <bpmn:incoming>DAF07</bpmn:incoming>
+        <bpmn:outgoing>DAF03</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:serviceTask id="DA_Evidencia" name="Cruzar fotos ingreso/salida, trazas QR y política RAG">
+        <bpmn:incoming>DAF03</bpmn:incoming>
+        <bpmn:outgoing>DAF04</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="DA_Critico" name="Auditar propuesta con sub-agente Crítico (artefactos)">
+        <bpmn:incoming>DAF04</bpmn:incoming>
+        <bpmn:outgoing>DAF05</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:exclusiveGateway id="DA_GW_Dictamen" name="¿Dictamen válido o MAX_ITER?">
+        <bpmn:incoming>DAF05</bpmn:incoming>
+        <bpmn:outgoing>DAF06</bpmn:outgoing>
+        <bpmn:outgoing>DAF07</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:endEvent id="DA_End" name="Dictamen listo&#10;(interrupt_before)">
+        <bpmn:incoming>DAF06</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="DAF01" sourceRef="DA_Start" targetRef="DA_Planificar"/>
+      <bpmn:sequenceFlow id="DAF02" sourceRef="DA_Planificar" targetRef="DA_MergeCrit"/>
+      <bpmn:sequenceFlow id="DAF03" sourceRef="DA_MergeCrit" targetRef="DA_Evidencia"/>
+      <bpmn:sequenceFlow id="DAF04" sourceRef="DA_Evidencia" targetRef="DA_Critico"/>
+      <bpmn:sequenceFlow id="DAF05" sourceRef="DA_Critico" targetRef="DA_GW_Dictamen"/>
+      <bpmn:sequenceFlow id="DAF06" sourceRef="DA_GW_Dictamen" targetRef="DA_End" name="Sí"/>
+      <bpmn:sequenceFlow id="DAF07" sourceRef="DA_GW_Dictamen" targetRef="DA_MergeCrit" name="No (refinar · &lt; 3)"/>
+    </bpmn:subProcess>
+    <bpmn:userTask id="Task_AprobarCompHITL" name="Pausa HITL (interrupt_before): aprobar compensación con testigo 1-uso">
+      <bpmn:incoming>T57</bpmn:incoming>
+      <bpmn:outgoing>T58</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_RegistrarAjusteTOBE" name="Ejecutar ajuste contable, calibrar Brier/ECE y cerrar orden">
+      <bpmn:incoming>T58</bpmn:incoming>
+      <bpmn:outgoing>T59</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_IncidenciaTOBE" name="Orden cerrada con incidencia">
+      <bpmn:incoming>T59</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DS_PGVector" name="Base Vectorial RAG (pgvector)&#10;Políticas · Guías Textiles · tenant_id"/>
+    <bpmn:dataStoreReference id="DS_ColaFallidos" name="Cola de Fallidos (DLQ)&#10;6 campos persistentes · tenant_id"/>
+    <bpmn:dataStoreReference id="DS_BDTenant" name="BD Operativa + Checkpointer&#10;PostgreSQL RLS por tenant_id"/>
+    <bpmn:dataStoreReference id="DS_Observabilidad" name="Observabilidad y Calibración&#10;Trazas · Brier/ECE · Costos FinOps"/>
+    <bpmn:sequenceFlow id="T01" sourceRef="Start_PedidoTOBE" targetRef="Task_CapturarMultimodal"/>
+    <bpmn:sequenceFlow id="T02" sourceRef="Task_CapturarMultimodal" targetRef="Task_OrqLangGraph"/>
+    <bpmn:sequenceFlow id="T03" sourceRef="Task_OrqLangGraph" targetRef="Task_AgenteTriajeTextil"/>
+    <bpmn:sequenceFlow id="T04" sourceRef="Task_AgenteTriajeTextil" targetRef="Task_CapaDecide"/>
+    <bpmn:sequenceFlow id="T05" sourceRef="Task_CapaDecide" targetRef="GW_DecideHITL"/>
+    <bpmn:sequenceFlow id="T06" sourceRef="GW_DecideHITL" targetRef="GW_MergeTriaje" name="p ≥ τ_auto"/>
+    <bpmn:sequenceFlow id="T07" sourceRef="GW_DecideHITL" targetRef="Task_RevTriajeHITL" name="τ_rev ≤ p &lt; τ_auto"/>
+    <bpmn:sequenceFlow id="T08" sourceRef="GW_DecideHITL" targetRef="Task_EscalarRiesgoAdmin" name="p &lt; τ_rev (escalar)"/>
+    <bpmn:sequenceFlow id="T09" sourceRef="Task_RevTriajeHITL" targetRef="GW_MergeTriaje"/>
+    <bpmn:sequenceFlow id="T10" sourceRef="Task_EscalarRiesgoAdmin" targetRef="GW_MergeTriaje"/>
+    <bpmn:sequenceFlow id="T11" sourceRef="GW_MergeTriaje" targetRef="GW_RiesgoTOBE"/>
+    <bpmn:sequenceFlow id="T12" sourceRef="GW_RiesgoTOBE" targetRef="GW_MergeRiesgo" name="Sí"/>
+    <bpmn:sequenceFlow id="T13" sourceRef="GW_RiesgoTOBE" targetRef="Task_EnviarDescargo" name="No (riesgo)"/>
+    <bpmn:sequenceFlow id="T14" sourceRef="Task_EnviarDescargo" targetRef="GW_AutorizaTOBE"/>
+    <bpmn:sequenceFlow id="T15" sourceRef="GW_AutorizaTOBE" targetRef="GW_MergeRiesgo" name="Sí"/>
+    <bpmn:sequenceFlow id="T16" sourceRef="GW_AutorizaTOBE" targetRef="Task_DevolverTOBE" name="No"/>
+    <bpmn:sequenceFlow id="T17" sourceRef="Task_DevolverTOBE" targetRef="End_RechazadoTOBE"/>
+    <bpmn:sequenceFlow id="T18" sourceRef="GW_MergeRiesgo" targetRef="GW_MergeRegistro"/>
+    <bpmn:sequenceFlow id="T19" sourceRef="GW_MergeRegistro" targetRef="SubProcess_E2_Registro"/>
+    <bpmn:sequenceFlow id="T20" sourceRef="BE_E2_Datos" targetRef="Task_CorregirDatos"/>
+    <bpmn:sequenceFlow id="T21" sourceRef="Task_CorregirDatos" targetRef="GW_MergeRegistro"/>
+    <bpmn:sequenceFlow id="T22" sourceRef="BE_E2_Sistema" targetRef="Task_RegistrarDLQSist"/>
+    <bpmn:sequenceFlow id="T23" sourceRef="Task_RegistrarDLQSist" targetRef="Task_RevisarDLQ"/>
+    <bpmn:sequenceFlow id="T24" sourceRef="Task_RevisarDLQ" targetRef="End_DLQ"/>
+    <bpmn:sequenceFlow id="T25" sourceRef="SubProcess_E2_Registro" targetRef="Task_EtiquetarQR"/>
+    <bpmn:sequenceFlow id="T26" sourceRef="Task_EtiquetarQR" targetRef="GW_MergePlantaTOBE"/>
+    <bpmn:sequenceFlow id="T27" sourceRef="GW_MergePlantaTOBE" targetRef="SubProcess_PlantaTOBE"/>
+    <bpmn:sequenceFlow id="T28" sourceRef="BE_SLA80" targetRef="Task_AlertaSLA"/>
+    <bpmn:sequenceFlow id="T29" sourceRef="Task_AlertaSLA" targetRef="End_SLAPreventivo"/>
+    <bpmn:sequenceFlow id="T30" sourceRef="SubProcess_PlantaTOBE" targetRef="Task_NotifAutoListo"/>
+    <bpmn:sequenceFlow id="T31" sourceRef="Task_NotifAutoListo" targetRef="GW_TOBE_Ev1"/>
+    <bpmn:sequenceFlow id="T32" sourceRef="GW_TOBE_Ev1" targetRef="Ev_TOBE_Ret1"/>
+    <bpmn:sequenceFlow id="T33" sourceRef="GW_TOBE_Ev1" targetRef="Ev_TOBE_24h"/>
+    <bpmn:sequenceFlow id="T34" sourceRef="Ev_TOBE_24h" targetRef="Task_RecAuto24h"/>
+    <bpmn:sequenceFlow id="T35" sourceRef="Task_RecAuto24h" targetRef="GW_TOBE_Ev2"/>
+    <bpmn:sequenceFlow id="T36" sourceRef="GW_TOBE_Ev2" targetRef="Ev_TOBE_Ret2"/>
+    <bpmn:sequenceFlow id="T37" sourceRef="GW_TOBE_Ev2" targetRef="Ev_TOBE_72h"/>
+    <bpmn:sequenceFlow id="T38" sourceRef="Ev_TOBE_72h" targetRef="Task_RecAuto72h"/>
+    <bpmn:sequenceFlow id="T39" sourceRef="Task_RecAuto72h" targetRef="GW_TOBE_Ev3"/>
+    <bpmn:sequenceFlow id="T40" sourceRef="GW_TOBE_Ev3" targetRef="Ev_TOBE_Ret3"/>
+    <bpmn:sequenceFlow id="T41" sourceRef="GW_TOBE_Ev3" targetRef="Ev_TOBE_30d"/>
+    <bpmn:sequenceFlow id="T42" sourceRef="Ev_TOBE_Ret1" targetRef="GW_TOBE_MergeRet"/>
+    <bpmn:sequenceFlow id="T43" sourceRef="Ev_TOBE_Ret2" targetRef="GW_TOBE_MergeRet"/>
+    <bpmn:sequenceFlow id="T44" sourceRef="Ev_TOBE_Ret3" targetRef="GW_TOBE_MergeRet"/>
+    <bpmn:sequenceFlow id="T45" sourceRef="Ev_TOBE_30d" targetRef="Task_CerrarAbandTOBE"/>
+    <bpmn:sequenceFlow id="T46" sourceRef="Task_CerrarAbandTOBE" targetRef="End_AbandonoTOBE"/>
+    <bpmn:sequenceFlow id="T47" sourceRef="GW_TOBE_MergeRet" targetRef="Task_EntregaQR"/>
+    <bpmn:sequenceFlow id="T48" sourceRef="Task_EntregaQR" targetRef="GW_TOBE_Conforme"/>
+    <bpmn:sequenceFlow id="T49" sourceRef="GW_TOBE_Conforme" targetRef="Task_CobroConciliado" name="Sí"/>
+    <bpmn:sequenceFlow id="T50" sourceRef="Task_CobroConciliado" targetRef="End_EntregadaTOBE"/>
+    <bpmn:sequenceFlow id="T51" sourceRef="GW_TOBE_Conforme" targetRef="GW_TOBE_Reproc" name="No"/>
+    <bpmn:sequenceFlow id="T52" sourceRef="GW_TOBE_Reproc" targetRef="Task_TicketReproceso" name="Sí"/>
+    <bpmn:sequenceFlow id="T53" sourceRef="Task_TicketReproceso" targetRef="GW_MergePlantaTOBE"/>
+    <bpmn:sequenceFlow id="T54" sourceRef="BE_IncPlantaTOBE" targetRef="GW_TOBE_MergeInc"/>
+    <bpmn:sequenceFlow id="T55" sourceRef="GW_TOBE_Reproc" targetRef="GW_TOBE_MergeInc" name="No (daño irreversible)"/>
+    <bpmn:sequenceFlow id="T56" sourceRef="GW_TOBE_MergeInc" targetRef="SubProcess_DeepAgent_Incid"/>
+    <bpmn:sequenceFlow id="T57" sourceRef="SubProcess_DeepAgent_Incid" targetRef="Task_AprobarCompHITL"/>
+    <bpmn:sequenceFlow id="T58" sourceRef="Task_AprobarCompHITL" targetRef="Task_RegistrarAjusteTOBE"/>
+    <bpmn:sequenceFlow id="T59" sourceRef="Task_RegistrarAjusteTOBE" targetRef="End_IncidenciaTOBE"/>
+    <bpmn:textAnnotation id="Ann_Arq">
+      <bpmn:text>Arquitectura Plataforma Multiagente Multitenant (S01–S13):
+• Nivel 3/4 (LangGraph + Deep Agents + RAG pgvector + MCP): Triaje multimodal,
+  Chatbot Web continuo (Event Sub-Process) e Investigación de incidencias.
+• Nivel 2 (Determinista): Subproceso E2 (contrato, SHA-256, DMN, DLQ), avisos y caja.
+• Seguridad: RLS por tenant_id, IAM por sesión, HITL en acciones irreversibles.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Ann_Calib">
+      <bpmn:text>Bucle de calibración y observabilidad (S06 / S12):
+Cada decisión HITL alimenta métricas Brier/ECE por tenant;
+todas las trazas, tokens y costos FinOps se registran con
+etiqueta tenant_id (OpenTelemetry / LangSmith / CloudWatch).</bpmn:text>
+    </bpmn:textAnnotation>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Defs_Lavanderia_TOBE">
+    <bpmndi:BPMNPlane id="BPMNPlane_Defs_Lavanderia_TOBE" bpmnElement="Collaboration_Defs_Lavanderia_TOBE">
+      <bpmndi:BPMNShape id="Pool_Cliente_di" bpmnElement="Pool_Cliente" isHorizontal="true">
+        <dc:Bounds x="160" y="50" width="5220" height="90"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_Lavanderia_TOBE_di" bpmnElement="Pool_Lavanderia_TOBE" isHorizontal="true">
+        <dc:Bounds x="160" y="200" width="5220" height="1830"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Mostrador_di" bpmnElement="Lane_Mostrador" isHorizontal="true">
+        <dc:Bounds x="190" y="200" width="5190" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Multiagente_di" bpmnElement="Lane_Multiagente" isHorizontal="true">
+        <dc:Bounds x="190" y="500" width="5190" height="380"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_MotorDet_di" bpmnElement="Lane_MotorDet" isHorizontal="true">
+        <dc:Bounds x="190" y="880" width="5190" height="470"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Planta_di" bpmnElement="Lane_Planta" isHorizontal="true">
+        <dc:Bounds x="190" y="1350" width="5190" height="380"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Admin_di" bpmnElement="Lane_Admin" isHorizontal="true">
+        <dc:Bounds x="190" y="1730" width="5190" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_PGVector_di" bpmnElement="DS_PGVector">
+        <dc:Bounds x="1185" y="520" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1125" y="574" width="170" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_ColaFallidos_di" bpmnElement="DS_ColaFallidos">
+        <dc:Bounds x="1615" y="895" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1555" y="948" width="170" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_BDTenant_di" bpmnElement="DS_BDTenant">
+        <dc:Bounds x="2115" y="895" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2055" y="948" width="170" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_Observabilidad_di" bpmnElement="DS_Observabilidad">
+        <dc:Bounds x="340" y="1810" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="275" y="1865" width="180" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_PedidoTOBE_di" bpmnElement="Start_PedidoTOBE">
+        <dc:Bounds x="235" y="312" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="205" y="354" width="98" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CapturarMultimodal_di" bpmnElement="Task_CapturarMultimodal">
+        <dc:Bounds x="315" y="290" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OrqLangGraph_di" bpmnElement="Task_OrqLangGraph">
+        <dc:Bounds x="315" y="645" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AgenteTriajeTextil_di" bpmnElement="Task_AgenteTriajeTextil">
+        <dc:Bounds x="495" y="645" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CapaDecide_di" bpmnElement="Task_CapaDecide">
+        <dc:Bounds x="680" y="645" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_DecideHITL_di" bpmnElement="GW_DecideHITL" isMarkerVisible="true">
+        <dc:Bounds x="865" y="660" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="895" y="608" width="110" height="34"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RevTriajeHITL_di" bpmnElement="Task_RevTriajeHITL">
+        <dc:Bounds x="825" y="290" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EscalarRiesgoAdmin_di" bpmnElement="Task_EscalarRiesgoAdmin">
+        <dc:Bounds x="820" y="1810" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeTriaje_di" bpmnElement="GW_MergeTriaje" isMarkerVisible="true">
+        <dc:Bounds x="1015" y="660" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_RiesgoTOBE_di" bpmnElement="GW_RiesgoTOBE" isMarkerVisible="true">
+        <dc:Bounds x="1015" y="305" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="990" y="260" width="102" height="38"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnviarDescargo_di" bpmnElement="Task_EnviarDescargo">
+        <dc:Bounds x="955" y="1010" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_AutorizaTOBE_di" bpmnElement="GW_AutorizaTOBE" isMarkerVisible="true">
+        <dc:Bounds x="1140" y="395" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1115" y="450" width="102" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DevolverTOBE_di" bpmnElement="Task_DevolverTOBE">
+        <dc:Bounds x="1235" y="380" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_RechazadoTOBE_di" bpmnElement="End_RechazadoTOBE">
+        <dc:Bounds x="1405" y="402" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1375" y="444" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeRiesgo_di" bpmnElement="GW_MergeRiesgo" isMarkerVisible="true">
+        <dc:Bounds x="1140" y="305" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergeRegistro_di" bpmnElement="GW_MergeRegistro" isMarkerVisible="true">
+        <dc:Bounds x="1245" y="305" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CorregirDatos_di" bpmnElement="Task_CorregirDatos">
+        <dc:Bounds x="1475" y="290" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EventSub_ChatMultimodal_di" bpmnElement="EventSub_ChatMultimodal" isExpanded="true">
+        <dc:Bounds x="1380" y="535" width="1340" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_Start_di" bpmnElement="EvSub_Start">
+        <dc:Bounds x="1405" y="672" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1386" y="714" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_OrqChat_di" bpmnElement="EvSub_OrqChat">
+        <dc:Bounds x="1490" y="650" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_GW_Intencion_di" bpmnElement="EvSub_GW_Intencion" isMarkerVisible="true">
+        <dc:Bounds x="1680" y="665" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1660" y="628" width="92" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_AgenteConsulta_di" bpmnElement="EvSub_AgenteConsulta">
+        <dc:Bounds x="1785" y="565" width="155" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_AgenteCambio_di" bpmnElement="EvSub_AgenteCambio">
+        <dc:Bounds x="1785" y="655" width="155" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_EscalarHITL_di" bpmnElement="EvSub_EscalarHITL">
+        <dc:Bounds x="1785" y="750" width="155" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_Merge_di" bpmnElement="EvSub_Merge" isMarkerVisible="true">
+        <dc:Bounds x="1995" y="665" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_Responder_di" bpmnElement="EvSub_Responder">
+        <dc:Bounds x="2095" y="650" width="150" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EvSub_End_di" bpmnElement="EvSub_End">
+        <dc:Bounds x="2295" y="672" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2268" y="714" width="92" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_E2_Registro_di" bpmnElement="SubProcess_E2_Registro" isExpanded="true">
+        <dc:Bounds x="1135" y="985" width="1645" height="345"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_Start_di" bpmnElement="E2_Start">
+        <dc:Bounds x="1158" y="1072" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1138" y="1114" width="80" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_ValidarContrato_di" bpmnElement="E2_ValidarContrato">
+        <dc:Bounds x="1230" y="1050" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_GW_Valido_di" bpmnElement="E2_GW_Valido" isMarkerVisible="true">
+        <dc:Bounds x="1385" y="1065" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1367" y="1028" width="88" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_NormalizarClave_di" bpmnElement="E2_NormalizarClave">
+        <dc:Bounds x="1475" y="1050" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_ConsultarDup_di" bpmnElement="E2_ConsultarDup">
+        <dc:Bounds x="1640" y="1050" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_GW_Duplicado_di" bpmnElement="E2_GW_Duplicado" isMarkerVisible="true">
+        <dc:Bounds x="1800" y="1065" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1780" y="1028" width="92" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_CalcularTarifa_di" bpmnElement="E2_CalcularTarifa">
+        <dc:Bounds x="1890" y="1050" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_PersistirOrden_di" bpmnElement="E2_PersistirOrden">
+        <dc:Bounds x="2060" y="1050" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_AND_Split_di" bpmnElement="E2_AND_Split">
+        <dc:Bounds x="2230" y="1065" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_GenerarQR_di" bpmnElement="E2_GenerarQR">
+        <dc:Bounds x="2320" y="1015" width="135" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_EnviarTicket_di" bpmnElement="E2_EnviarTicket">
+        <dc:Bounds x="2320" y="1120" width="135" height="75"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_AND_Join_di" bpmnElement="E2_AND_Join">
+        <dc:Bounds x="2500" y="1065" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_End_Registrada_di" bpmnElement="E2_End_Registrada">
+        <dc:Bounds x="2595" y="1072" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2570" y="1114" width="88" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_RechazarDatos_di" bpmnElement="E2_RechazarDatos">
+        <dc:Bounds x="1350" y="1215" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_End_ErrDatos_di" bpmnElement="E2_End_ErrDatos">
+        <dc:Bounds x="1520" y="1237" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1495" y="1278" width="86" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_Responder200_di" bpmnElement="E2_Responder200">
+        <dc:Bounds x="1763" y="1215" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_End_Duplicada_di" bpmnElement="E2_End_Duplicada">
+        <dc:Bounds x="1933" y="1237" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1903" y="1278" width="96" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_BE_Persistir_di" bpmnElement="E2_BE_Persistir">
+        <dc:Bounds x="2107" y="1112" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2145" y="1135" width="110" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_End_ErrSist_di" bpmnElement="E2_End_ErrSist">
+        <dc:Bounds x="2107" y="1237" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2083" y="1278" width="84" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_E2_Datos_di" bpmnElement="BE_E2_Datos">
+        <dc:Bounds x="1320" y="967" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1362" y="956" width="108" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_E2_Sistema_di" bpmnElement="BE_E2_Sistema">
+        <dc:Bounds x="1295" y="1312" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1338" y="1316" width="130" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarDLQSist_di" bpmnElement="Task_RegistrarDLQSist">
+        <dc:Bounds x="1245" y="1810" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RevisarDLQ_di" bpmnElement="Task_RevisarDLQ">
+        <dc:Bounds x="1430" y="1810" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_DLQ_di" bpmnElement="End_DLQ">
+        <dc:Bounds x="1620" y="1832" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590" y="1874" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EtiquetarQR_di" bpmnElement="Task_EtiquetarQR">
+        <dc:Bounds x="2835" y="290" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_MergePlantaTOBE_di" bpmnElement="GW_MergePlantaTOBE" isMarkerVisible="true">
+        <dc:Bounds x="1660" y="1495" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_PlantaTOBE_di" bpmnElement="SubProcess_PlantaTOBE" isExpanded="true">
+        <dc:Bounds x="1750" y="1380" width="1280" height="335"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_Start_di" bpmnElement="P2_Start">
+        <dc:Bounds x="1773" y="1452" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1755" y="1494" width="72" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_ClasificarQR_di" bpmnElement="P2_ClasificarQR">
+        <dc:Bounds x="1845" y="1430" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_MergePre_di" bpmnElement="P2_MergePre" isMarkerVisible="true">
+        <dc:Bounds x="2005" y="1445" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_ProcesarFisico_di" bpmnElement="P2_ProcesarFisico">
+        <dc:Bounds x="2090" y="1430" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_QCDigital_di" bpmnElement="P2_QCDigital">
+        <dc:Bounds x="2255" y="1430" width="125" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_GW_QC_di" bpmnElement="P2_GW_QC" isMarkerVisible="true">
+        <dc:Bounds x="2415" y="1445" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2400" y="1409" width="80" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_EnsamblarQR_di" bpmnElement="P2_EnsamblarQR">
+        <dc:Bounds x="2505" y="1430" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_GW_Comp_di" bpmnElement="P2_GW_Comp" isMarkerVisible="true">
+        <dc:Bounds x="2680" y="1445" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2660" y="1409" width="92" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_MergeListo_di" bpmnElement="P2_MergeListo" isMarkerVisible="true">
+        <dc:Bounds x="2835" y="1445" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_End_Listo_di" bpmnElement="P2_End_Listo">
+        <dc:Bounds x="2940" y="1452" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2910" y="1494" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_GW_Recup_di" bpmnElement="P2_GW_Recup" isMarkerVisible="true">
+        <dc:Bounds x="2415" y="1590" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2470" y="1596" width="86" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_End_ErrDan_di" bpmnElement="P2_End_ErrDan">
+        <dc:Bounds x="2280" y="1597" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2255" y="1638" width="86" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_UbicarQR_di" bpmnElement="P2_UbicarQR">
+        <dc:Bounds x="2640" y="1575" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_GW_Ubicada_di" bpmnElement="P2_GW_Ubicada" isMarkerVisible="true">
+        <dc:Bounds x="2835" y="1590" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2890" y="1596" width="82" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_End_ErrExt_di" bpmnElement="P2_End_ErrExt">
+        <dc:Bounds x="2940" y="1597" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2910" y="1638" width="96" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_SLA80_di" bpmnElement="BE_SLA80">
+        <dc:Bounds x="2877" y="1362" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2745" y="1352" width="128" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BE_IncPlantaTOBE_di" bpmnElement="BE_IncPlantaTOBE">
+        <dc:Bounds x="2422" y="1697" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2465" y="1704" width="120" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AlertaSLA_di" bpmnElement="Task_AlertaSLA">
+        <dc:Bounds x="2830" y="1200" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SLAPreventivo_di" bpmnElement="End_SLAPreventivo">
+        <dc:Bounds x="3010" y="1222" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2982" y="1264" width="92" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifAutoListo_di" bpmnElement="Task_NotifAutoListo">
+        <dc:Bounds x="3100" y="1020" width="145" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_Ev1_di" bpmnElement="GW_TOBE_Ev1">
+        <dc:Bounds x="3290" y="1035" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3265" y="995" width="102" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_TOBE_Ret1_di" bpmnElement="Ev_TOBE_Ret1">
+        <dc:Bounds x="3395" y="1042" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3365" y="1084" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_TOBE_24h_di" bpmnElement="Ev_TOBE_24h">
+        <dc:Bounds x="3297" y="1162" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3225" y="1170" width="66" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecAuto24h_di" bpmnElement="Task_RecAuto24h">
+        <dc:Bounds x="3380" y="1140" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_Ev2_di" bpmnElement="GW_TOBE_Ev2">
+        <dc:Bounds x="3565" y="1155" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3540" y="1115" width="102" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_TOBE_Ret2_di" bpmnElement="Ev_TOBE_Ret2">
+        <dc:Bounds x="3660" y="1162" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3628" y="1204" width="102" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_TOBE_72h_di" bpmnElement="Ev_TOBE_72h">
+        <dc:Bounds x="3572" y="1265" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3500" y="1272" width="66" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecAuto72h_di" bpmnElement="Task_RecAuto72h">
+        <dc:Bounds x="3665" y="1245" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_Ev3_di" bpmnElement="GW_TOBE_Ev3">
+        <dc:Bounds x="3850" y="1260" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3825" y="1220" width="102" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_TOBE_Ret3_di" bpmnElement="Ev_TOBE_Ret3">
+        <dc:Bounds x="3945" y="1267" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3912" y="1309" width="104" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ev_TOBE_30d_di" bpmnElement="Ev_TOBE_30d">
+        <dc:Bounds x="3945" y="1185" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3988" y="1188" width="82" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_MergeRet_di" bpmnElement="GW_TOBE_MergeRet" isMarkerVisible="true">
+        <dc:Bounds x="3785" y="305" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CerrarAbandTOBE_di" bpmnElement="Task_CerrarAbandTOBE">
+        <dc:Bounds x="3810" y="1810" width="155" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_AbandonoTOBE_di" bpmnElement="End_AbandonoTOBE">
+        <dc:Bounds x="4020" y="1832" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3990" y="1874" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EntregaQR_di" bpmnElement="Task_EntregaQR">
+        <dc:Bounds x="3880" y="290" width="135" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_Conforme_di" bpmnElement="GW_TOBE_Conforme" isMarkerVisible="true">
+        <dc:Bounds x="4060" y="305" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4040" y="265" width="92" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CobroConciliado_di" bpmnElement="Task_CobroConciliado">
+        <dc:Bounds x="4165" y="1020" width="155" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_EntregadaTOBE_di" bpmnElement="End_EntregadaTOBE">
+        <dc:Bounds x="4370" y="1042" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4335" y="1084" width="108" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_Reproc_di" bpmnElement="GW_TOBE_Reproc" isMarkerVisible="true">
+        <dc:Bounds x="4060" y="415" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3965" y="422" width="90" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TicketReproceso_di" bpmnElement="Task_TicketReproceso">
+        <dc:Bounds x="4020" y="1020" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_TOBE_MergeInc_di" bpmnElement="GW_TOBE_MergeInc" isMarkerVisible="true">
+        <dc:Bounds x="4460" y="665" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_DeepAgent_Incid_di" bpmnElement="SubProcess_DeepAgent_Incid" isExpanded="true">
+        <dc:Bounds x="4550" y="540" width="775" height="305"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_Start_di" bpmnElement="DA_Start">
+        <dc:Bounds x="4572" y="672" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4556" y="714" width="70" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_Planificar_di" bpmnElement="DA_Planificar">
+        <dc:Bounds x="4640" y="650" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_MergeCrit_di" bpmnElement="DA_MergeCrit" isMarkerVisible="true">
+        <dc:Bounds x="4790" y="665" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_Evidencia_di" bpmnElement="DA_Evidencia">
+        <dc:Bounds x="4870" y="650" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_Critico_di" bpmnElement="DA_Critico">
+        <dc:Bounds x="5030" y="650" width="130" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_GW_Dictamen_di" bpmnElement="DA_GW_Dictamen" isMarkerVisible="true">
+        <dc:Bounds x="5190" y="665" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5162" y="622" width="108" height="36"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DA_End_di" bpmnElement="DA_End">
+        <dc:Bounds x="5270" y="672" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5238" y="714" width="84" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AprobarCompHITL_di" bpmnElement="Task_AprobarCompHITL">
+        <dc:Bounds x="4610" y="1810" width="175" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RegistrarAjusteTOBE_di" bpmnElement="Task_RegistrarAjusteTOBE">
+        <dc:Bounds x="4835" y="1810" width="175" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_IncidenciaTOBE_di" bpmnElement="End_IncidenciaTOBE">
+        <dc:Bounds x="5065" y="1832" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5035" y="1874" width="96" height="28"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Arq_di" bpmnElement="Ann_Arq">
+        <dc:Bounds x="220" y="1410" width="440" height="110"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Ann_Calib_di" bpmnElement="Ann_Calib">
+        <dc:Bounds x="220" y="1555" width="370" height="95"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="T01_di" bpmnElement="T01">
+        <di:waypoint x="271" y="330"/>
+        <di:waypoint x="315" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T02_di" bpmnElement="T02">
+        <di:waypoint x="385" y="370"/>
+        <di:waypoint x="385" y="645"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T03_di" bpmnElement="T03">
+        <di:waypoint x="455" y="685"/>
+        <di:waypoint x="495" y="685"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T04_di" bpmnElement="T04">
+        <di:waypoint x="640" y="685"/>
+        <di:waypoint x="680" y="685"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T05_di" bpmnElement="T05">
+        <di:waypoint x="820" y="685"/>
+        <di:waypoint x="865" y="685"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T06_di" bpmnElement="T06">
+        <di:waypoint x="915" y="685"/>
+        <di:waypoint x="1015" y="685"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="935" y="667" width="62" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T07_di" bpmnElement="T07">
+        <di:waypoint x="890" y="660"/>
+        <di:waypoint x="890" y="370"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="896" y="515" width="102" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T08_di" bpmnElement="T08">
+        <di:waypoint x="890" y="710"/>
+        <di:waypoint x="890" y="1810"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="896" y="800" width="105" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T09_di" bpmnElement="T09">
+        <di:waypoint x="955" y="330"/>
+        <di:waypoint x="985" y="330"/>
+        <di:waypoint x="985" y="625"/>
+        <di:waypoint x="1030" y="625"/>
+        <di:waypoint x="1030" y="668"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T10_di" bpmnElement="T10">
+        <di:waypoint x="960" y="1850"/>
+        <di:waypoint x="1105" y="1850"/>
+        <di:waypoint x="1105" y="760"/>
+        <di:waypoint x="1040" y="760"/>
+        <di:waypoint x="1040" y="710"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T11_di" bpmnElement="T11">
+        <di:waypoint x="1040" y="660"/>
+        <di:waypoint x="1040" y="355"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T12_di" bpmnElement="T12">
+        <di:waypoint x="1065" y="330"/>
+        <di:waypoint x="1140" y="330"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1094" y="312" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T13_di" bpmnElement="T13">
+        <di:waypoint x="1040" y="355"/>
+        <di:waypoint x="1040" y="440"/>
+        <di:waypoint x="1000" y="440"/>
+        <di:waypoint x="1000" y="1010"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1006" y="445" width="66" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T14_di" bpmnElement="T14">
+        <di:waypoint x="1090" y="1050"/>
+        <di:waypoint x="1118" y="1050"/>
+        <di:waypoint x="1118" y="420"/>
+        <di:waypoint x="1140" y="420"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T15_di" bpmnElement="T15">
+        <di:waypoint x="1165" y="395"/>
+        <di:waypoint x="1165" y="355"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1171" y="368" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T16_di" bpmnElement="T16">
+        <di:waypoint x="1190" y="420"/>
+        <di:waypoint x="1235" y="420"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1204" y="402" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T17_di" bpmnElement="T17">
+        <di:waypoint x="1360" y="420"/>
+        <di:waypoint x="1405" y="420"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T18_di" bpmnElement="T18">
+        <di:waypoint x="1190" y="330"/>
+        <di:waypoint x="1245" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_RAG1_di" bpmnElement="DIA_RAG1">
+        <di:waypoint x="1185" y="545"/>
+        <di:waypoint x="567" y="545"/>
+        <di:waypoint x="567" y="645"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF01_di" bpmnElement="ECF01">
+        <di:waypoint x="1441" y="690"/>
+        <di:waypoint x="1490" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF02_di" bpmnElement="ECF02">
+        <di:waypoint x="1635" y="690"/>
+        <di:waypoint x="1680" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF03_di" bpmnElement="ECF03">
+        <di:waypoint x="1705" y="665"/>
+        <di:waypoint x="1705" y="602"/>
+        <di:waypoint x="1785" y="602"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1708" y="584" width="76" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF04_di" bpmnElement="ECF04">
+        <di:waypoint x="1730" y="690"/>
+        <di:waypoint x="1785" y="690"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1736" y="672" width="42" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF05_di" bpmnElement="ECF05">
+        <di:waypoint x="1705" y="715"/>
+        <di:waypoint x="1705" y="787"/>
+        <di:waypoint x="1785" y="787"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1708" y="768" width="74" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF06_di" bpmnElement="ECF06">
+        <di:waypoint x="1940" y="602"/>
+        <di:waypoint x="2020" y="602"/>
+        <di:waypoint x="2020" y="665"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF07_di" bpmnElement="ECF07">
+        <di:waypoint x="1940" y="690"/>
+        <di:waypoint x="1995" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF08_di" bpmnElement="ECF08">
+        <di:waypoint x="1940" y="787"/>
+        <di:waypoint x="2020" y="787"/>
+        <di:waypoint x="2020" y="715"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF09_di" bpmnElement="ECF09">
+        <di:waypoint x="2045" y="690"/>
+        <di:waypoint x="2095" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ECF10_di" bpmnElement="ECF10">
+        <di:waypoint x="2245" y="690"/>
+        <di:waypoint x="2295" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F01_di" bpmnElement="E2F01">
+        <di:waypoint x="1194" y="1090"/>
+        <di:waypoint x="1230" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F02_di" bpmnElement="E2F02">
+        <di:waypoint x="1350" y="1090"/>
+        <di:waypoint x="1385" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F03_di" bpmnElement="E2F03">
+        <di:waypoint x="1435" y="1090"/>
+        <di:waypoint x="1475" y="1090"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1447" y="1072" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F04_di" bpmnElement="E2F04">
+        <di:waypoint x="1410" y="1115"/>
+        <di:waypoint x="1410" y="1215"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1415" y="1158" width="52" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F05_di" bpmnElement="E2F05">
+        <di:waypoint x="1480" y="1255"/>
+        <di:waypoint x="1520" y="1255"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F06_di" bpmnElement="E2F06">
+        <di:waypoint x="1600" y="1090"/>
+        <di:waypoint x="1640" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F07_di" bpmnElement="E2F07">
+        <di:waypoint x="1765" y="1090"/>
+        <di:waypoint x="1800" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F08_di" bpmnElement="E2F08">
+        <di:waypoint x="1850" y="1090"/>
+        <di:waypoint x="1890" y="1090"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1853" y="1072" width="58" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F09_di" bpmnElement="E2F09">
+        <di:waypoint x="1825" y="1115"/>
+        <di:waypoint x="1825" y="1215"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1831" y="1158" width="78" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F10_di" bpmnElement="E2F10">
+        <di:waypoint x="1893" y="1255"/>
+        <di:waypoint x="1933" y="1255"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F11_di" bpmnElement="E2F11">
+        <di:waypoint x="2020" y="1090"/>
+        <di:waypoint x="2060" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F12_di" bpmnElement="E2F12">
+        <di:waypoint x="2190" y="1090"/>
+        <di:waypoint x="2230" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F13_di" bpmnElement="E2F13">
+        <di:waypoint x="2255" y="1065"/>
+        <di:waypoint x="2255" y="1052"/>
+        <di:waypoint x="2320" y="1052"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F14_di" bpmnElement="E2F14">
+        <di:waypoint x="2255" y="1115"/>
+        <di:waypoint x="2255" y="1157"/>
+        <di:waypoint x="2320" y="1157"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F15_di" bpmnElement="E2F15">
+        <di:waypoint x="2455" y="1052"/>
+        <di:waypoint x="2525" y="1052"/>
+        <di:waypoint x="2525" y="1065"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F16_di" bpmnElement="E2F16">
+        <di:waypoint x="2455" y="1157"/>
+        <di:waypoint x="2525" y="1157"/>
+        <di:waypoint x="2525" y="1115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F17_di" bpmnElement="E2F17">
+        <di:waypoint x="2550" y="1090"/>
+        <di:waypoint x="2595" y="1090"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E2F18_di" bpmnElement="E2F18">
+        <di:waypoint x="2125" y="1148"/>
+        <di:waypoint x="2125" y="1237"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T19_di" bpmnElement="T19">
+        <di:waypoint x="1270" y="355"/>
+        <di:waypoint x="1270" y="985"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T20_di" bpmnElement="T20">
+        <di:waypoint x="1338" y="967"/>
+        <di:waypoint x="1338" y="330"/>
+        <di:waypoint x="1475" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T21_di" bpmnElement="T21">
+        <di:waypoint x="1542" y="290"/>
+        <di:waypoint x="1542" y="235"/>
+        <di:waypoint x="1270" y="235"/>
+        <di:waypoint x="1270" y="305"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T22_di" bpmnElement="T22">
+        <di:waypoint x="1313" y="1348"/>
+        <di:waypoint x="1313" y="1810"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T23_di" bpmnElement="T23">
+        <di:waypoint x="1385" y="1850"/>
+        <di:waypoint x="1430" y="1850"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T24_di" bpmnElement="T24">
+        <di:waypoint x="1575" y="1850"/>
+        <di:waypoint x="1620" y="1850"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_BD1_di" bpmnElement="DIA_BD1">
+        <di:waypoint x="2140" y="945"/>
+        <di:waypoint x="2140" y="972"/>
+        <di:waypoint x="1702" y="972"/>
+        <di:waypoint x="1702" y="1050"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_BD2_di" bpmnElement="DOA_BD2">
+        <di:waypoint x="2125" y="1050"/>
+        <di:waypoint x="2125" y="978"/>
+        <di:waypoint x="2140" y="978"/>
+        <di:waypoint x="2140" y="945"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_DLQ1_di" bpmnElement="DOA_DLQ1">
+        <di:waypoint x="1415" y="1215"/>
+        <di:waypoint x="1415" y="1200"/>
+        <di:waypoint x="1640" y="1200"/>
+        <di:waypoint x="1640" y="945"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F01_di" bpmnElement="P2F01">
+        <di:waypoint x="1809" y="1470"/>
+        <di:waypoint x="1845" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F02_di" bpmnElement="P2F02">
+        <di:waypoint x="1970" y="1470"/>
+        <di:waypoint x="2005" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F03_di" bpmnElement="P2F03">
+        <di:waypoint x="2055" y="1470"/>
+        <di:waypoint x="2090" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F04_di" bpmnElement="P2F04">
+        <di:waypoint x="2220" y="1470"/>
+        <di:waypoint x="2255" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F05_di" bpmnElement="P2F05">
+        <di:waypoint x="2380" y="1470"/>
+        <di:waypoint x="2415" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F06_di" bpmnElement="P2F06">
+        <di:waypoint x="2465" y="1470"/>
+        <di:waypoint x="2505" y="1470"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2477" y="1452" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F07_di" bpmnElement="P2F07">
+        <di:waypoint x="2440" y="1495"/>
+        <di:waypoint x="2440" y="1590"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2446" y="1540" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F08_di" bpmnElement="P2F08">
+        <di:waypoint x="2440" y="1640"/>
+        <di:waypoint x="2440" y="1690"/>
+        <di:waypoint x="2030" y="1690"/>
+        <di:waypoint x="2030" y="1495"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2155" y="1672" width="135" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F09_di" bpmnElement="P2F09">
+        <di:waypoint x="2415" y="1615"/>
+        <di:waypoint x="2316" y="1615"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2340" y="1597" width="60" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F10_di" bpmnElement="P2F10">
+        <di:waypoint x="2640" y="1470"/>
+        <di:waypoint x="2680" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F11_di" bpmnElement="P2F11">
+        <di:waypoint x="2730" y="1470"/>
+        <di:waypoint x="2835" y="1470"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2770" y="1452" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F12_di" bpmnElement="P2F12">
+        <di:waypoint x="2705" y="1495"/>
+        <di:waypoint x="2705" y="1575"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2711" y="1530" width="58" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F13_di" bpmnElement="P2F13">
+        <di:waypoint x="2770" y="1615"/>
+        <di:waypoint x="2835" y="1615"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F14_di" bpmnElement="P2F14">
+        <di:waypoint x="2860" y="1590"/>
+        <di:waypoint x="2860" y="1495"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2866" y="1540" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F15_di" bpmnElement="P2F15">
+        <di:waypoint x="2885" y="1615"/>
+        <di:waypoint x="2940" y="1615"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2903" y="1597" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P2F16_di" bpmnElement="P2F16">
+        <di:waypoint x="2885" y="1470"/>
+        <di:waypoint x="2940" y="1470"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T25_di" bpmnElement="T25">
+        <di:waypoint x="2780" y="1090"/>
+        <di:waypoint x="2808" y="1090"/>
+        <di:waypoint x="2808" y="330"/>
+        <di:waypoint x="2835" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T26_di" bpmnElement="T26">
+        <di:waypoint x="2902" y="370"/>
+        <di:waypoint x="2902" y="488"/>
+        <di:waypoint x="2760" y="488"/>
+        <di:waypoint x="2760" y="872"/>
+        <di:waypoint x="1685" y="872"/>
+        <di:waypoint x="1685" y="1495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T27_di" bpmnElement="T27">
+        <di:waypoint x="1710" y="1520"/>
+        <di:waypoint x="1750" y="1520"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T28_di" bpmnElement="T28">
+        <di:waypoint x="2895" y="1362"/>
+        <di:waypoint x="2895" y="1280"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T29_di" bpmnElement="T29">
+        <di:waypoint x="2965" y="1240"/>
+        <di:waypoint x="3010" y="1240"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T30_di" bpmnElement="T30">
+        <di:waypoint x="3030" y="1520"/>
+        <di:waypoint x="3068" y="1520"/>
+        <di:waypoint x="3068" y="1060"/>
+        <di:waypoint x="3100" y="1060"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T31_di" bpmnElement="T31">
+        <di:waypoint x="3245" y="1060"/>
+        <di:waypoint x="3290" y="1060"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T32_di" bpmnElement="T32">
+        <di:waypoint x="3340" y="1060"/>
+        <di:waypoint x="3395" y="1060"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T33_di" bpmnElement="T33">
+        <di:waypoint x="3315" y="1085"/>
+        <di:waypoint x="3315" y="1162"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T34_di" bpmnElement="T34">
+        <di:waypoint x="3333" y="1180"/>
+        <di:waypoint x="3380" y="1180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T35_di" bpmnElement="T35">
+        <di:waypoint x="3520" y="1180"/>
+        <di:waypoint x="3565" y="1180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T36_di" bpmnElement="T36">
+        <di:waypoint x="3615" y="1180"/>
+        <di:waypoint x="3660" y="1180"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T37_di" bpmnElement="T37">
+        <di:waypoint x="3590" y="1205"/>
+        <di:waypoint x="3590" y="1265"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T38_di" bpmnElement="T38">
+        <di:waypoint x="3608" y="1283"/>
+        <di:waypoint x="3665" y="1283"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T39_di" bpmnElement="T39">
+        <di:waypoint x="3805" y="1285"/>
+        <di:waypoint x="3850" y="1285"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T40_di" bpmnElement="T40">
+        <di:waypoint x="3900" y="1285"/>
+        <di:waypoint x="3945" y="1285"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T41_di" bpmnElement="T41">
+        <di:waypoint x="3875" y="1260"/>
+        <di:waypoint x="3875" y="1203"/>
+        <di:waypoint x="3945" y="1203"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T42_di" bpmnElement="T42">
+        <di:waypoint x="3431" y="1060"/>
+        <di:waypoint x="3765" y="1060"/>
+        <di:waypoint x="3765" y="330"/>
+        <di:waypoint x="3785" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T43_di" bpmnElement="T43">
+        <di:waypoint x="3696" y="1180"/>
+        <di:waypoint x="3810" y="1180"/>
+        <di:waypoint x="3810" y="355"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T44_di" bpmnElement="T44">
+        <di:waypoint x="3963" y="1267"/>
+        <di:waypoint x="3963" y="945"/>
+        <di:waypoint x="3825" y="945"/>
+        <di:waypoint x="3825" y="340"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T45_di" bpmnElement="T45">
+        <di:waypoint x="3963" y="1221"/>
+        <di:waypoint x="3963" y="1340"/>
+        <di:waypoint x="3887" y="1340"/>
+        <di:waypoint x="3887" y="1810"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T46_di" bpmnElement="T46">
+        <di:waypoint x="3965" y="1850"/>
+        <di:waypoint x="4020" y="1850"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T47_di" bpmnElement="T47">
+        <di:waypoint x="3835" y="330"/>
+        <di:waypoint x="3880" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T48_di" bpmnElement="T48">
+        <di:waypoint x="4015" y="330"/>
+        <di:waypoint x="4060" y="330"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T49_di" bpmnElement="T49">
+        <di:waypoint x="4110" y="330"/>
+        <di:waypoint x="4242" y="330"/>
+        <di:waypoint x="4242" y="1020"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4160" y="312" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T50_di" bpmnElement="T50">
+        <di:waypoint x="4320" y="1060"/>
+        <di:waypoint x="4370" y="1060"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T51_di" bpmnElement="T51">
+        <di:waypoint x="4085" y="355"/>
+        <di:waypoint x="4085" y="415"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4091" y="380" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T52_di" bpmnElement="T52">
+        <di:waypoint x="4085" y="465"/>
+        <di:waypoint x="4085" y="1020"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4091" y="550" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T53_di" bpmnElement="T53">
+        <di:waypoint x="4085" y="1100"/>
+        <di:waypoint x="4085" y="1365"/>
+        <di:waypoint x="1685" y="1365"/>
+        <di:waypoint x="1685" y="1495"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF01_di" bpmnElement="DAF01">
+        <di:waypoint x="4608" y="690"/>
+        <di:waypoint x="4640" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF02_di" bpmnElement="DAF02">
+        <di:waypoint x="4760" y="690"/>
+        <di:waypoint x="4790" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF03_di" bpmnElement="DAF03">
+        <di:waypoint x="4840" y="690"/>
+        <di:waypoint x="4870" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF04_di" bpmnElement="DAF04">
+        <di:waypoint x="5000" y="690"/>
+        <di:waypoint x="5030" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF05_di" bpmnElement="DAF05">
+        <di:waypoint x="5160" y="690"/>
+        <di:waypoint x="5190" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF06_di" bpmnElement="DAF06">
+        <di:waypoint x="5240" y="690"/>
+        <di:waypoint x="5270" y="690"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5248" y="672" width="20" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DAF07_di" bpmnElement="DAF07">
+        <di:waypoint x="5215" y="715"/>
+        <di:waypoint x="5215" y="815"/>
+        <di:waypoint x="4815" y="815"/>
+        <di:waypoint x="4815" y="715"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4960" y="797" width="98" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T54_di" bpmnElement="T54">
+        <di:waypoint x="2440" y="1733"/>
+        <di:waypoint x="2440" y="1765"/>
+        <di:waypoint x="4485" y="1765"/>
+        <di:waypoint x="4485" y="715"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T55_di" bpmnElement="T55">
+        <di:waypoint x="4110" y="440"/>
+        <di:waypoint x="4485" y="440"/>
+        <di:waypoint x="4485" y="665"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4155" y="422" width="125" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T56_di" bpmnElement="T56">
+        <di:waypoint x="4510" y="690"/>
+        <di:waypoint x="4550" y="690"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T57_di" bpmnElement="T57">
+        <di:waypoint x="4937" y="845"/>
+        <di:waypoint x="4937" y="1775"/>
+        <di:waypoint x="4697" y="1775"/>
+        <di:waypoint x="4697" y="1810"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T58_di" bpmnElement="T58">
+        <di:waypoint x="4785" y="1850"/>
+        <di:waypoint x="4835" y="1850"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="T59_di" bpmnElement="T59">
+        <di:waypoint x="5010" y="1850"/>
+        <di:waypoint x="5065" y="1850"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF01_di" bpmnElement="TMF01">
+        <di:waypoint x="253" y="140"/>
+        <di:waypoint x="253" y="312"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="258" y="165" width="220" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF02_di" bpmnElement="TMF02">
+        <di:waypoint x="975" y="1010"/>
+        <di:waypoint x="975" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="980" y="165" width="86" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF03_di" bpmnElement="TMF03">
+        <di:waypoint x="1423" y="140"/>
+        <di:waypoint x="1423" y="672"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1428" y="165" width="140" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF04_di" bpmnElement="TMF04">
+        <di:waypoint x="2170" y="650"/>
+        <di:waypoint x="2170" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2175" y="165" width="126" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF05_di" bpmnElement="TMF05">
+        <di:waypoint x="2387" y="1120"/>
+        <di:waypoint x="2387" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2392" y="165" width="142" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF06_di" bpmnElement="TMF06">
+        <di:waypoint x="2925" y="1200"/>
+        <di:waypoint x="2925" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2930" y="165" width="98" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF07_di" bpmnElement="TMF07">
+        <di:waypoint x="3172" y="1020"/>
+        <di:waypoint x="3172" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3178" y="165" width="138" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF08_di" bpmnElement="TMF08">
+        <di:waypoint x="3413" y="140"/>
+        <di:waypoint x="3413" y="1042"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3418" y="165" width="108" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF09_di" bpmnElement="TMF09">
+        <di:waypoint x="3470" y="1140"/>
+        <di:waypoint x="3470" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3475" y="165" width="90" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF10_di" bpmnElement="TMF10">
+        <di:waypoint x="3678" y="140"/>
+        <di:waypoint x="3678" y="1162"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3683" y="165" width="118" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF11_di" bpmnElement="TMF11">
+        <di:waypoint x="3735" y="1245"/>
+        <di:waypoint x="3735" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3740" y="165" width="82" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF12_di" bpmnElement="TMF12">
+        <di:waypoint x="3995" y="140"/>
+        <di:waypoint x="3995" y="1285"/>
+        <di:waypoint x="3981" y="1285"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4000" y="165" width="124" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="TMF13_di" bpmnElement="TMF13">
+        <di:waypoint x="4295" y="1020"/>
+        <di:waypoint x="4295" y="140"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4300" y="165" width="118" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
