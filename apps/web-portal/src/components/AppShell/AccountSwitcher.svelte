@@ -1,13 +1,15 @@
 <script lang="ts">
+  import { navigate } from 'astro:transitions/client'
   import { DropdownMenu } from 'bits-ui'
   import CaretUpDown from 'phosphor-svelte/lib/CaretUpDown'
   import Check from 'phosphor-svelte/lib/Check'
   import House from 'phosphor-svelte/lib/House'
-  import Moon from 'phosphor-svelte/lib/Moon'
-  import Sun from 'phosphor-svelte/lib/Sun'
+  import SignOut from 'phosphor-svelte/lib/SignOut'
   import { toast } from 'svelte-sonner'
 
   import { Badge } from '@/components/ui/badge'
+
+  import { logoutSession } from '@/helpers/api-client'
 
   import {
     type DemoAccount,
@@ -15,27 +17,27 @@
     getAccountForTenantRole,
     getAccountsForTenant
   } from '@/constants/navigation'
+  import { DEFAULT_TENANT, TENANTS } from '@/constants/tenants'
 
   interface Props {
     tenantId: string
     activeRole: UserRole
     collapsed?: boolean
-    theme: 'dark' | 'light'
     onSelectRole: (role: UserRole) => void
-    onToggleTheme: () => void
   }
 
   let {
     tenantId,
     activeRole,
     collapsed = false,
-    theme,
-    onSelectRole,
-    onToggleTheme
+    onSelectRole
   }: Props = $props()
 
   const tenantAccounts = $derived(getAccountsForTenant(tenantId))
   const currentAccount = $derived(getAccountForTenantRole(tenantId, activeRole))
+  const tenantColor = $derived(
+    (TENANTS.find(t => t.id === tenantId) ?? DEFAULT_TENANT).accentHex
+  )
 
   function switchAccount(account: DemoAccount) {
     if (account.role === activeRole) {
@@ -46,6 +48,12 @@
     toast.success(`Sesión cambiada a ${account.name}`, {
       description: `Perfil activo: ${account.roleLabel}`
     })
+  }
+
+  function handleLogout() {
+    logoutSession()
+    toast('Sesión cerrada')
+    void navigate('/login')
   }
 </script>
 
@@ -61,7 +69,7 @@
       <div class="relative shrink-0">
         <span
           class="caption-3 flex size-8 items-center justify-center rounded-full font-semibold text-white ring-1 ring-white/15"
-          style="background: {currentAccount.avatarGradient};"
+          style="background-color: {tenantColor};"
         >
           {currentAccount.initials}
         </span>
@@ -115,7 +123,7 @@
             <div class="flex min-w-0 items-center gap-2.5">
               <span
                 class="caption-3 flex size-7 shrink-0 items-center justify-center rounded-full font-semibold text-white"
-                style="background: {account.avatarGradient};"
+                style="background-color: {tenantColor};"
               >
                 {account.initials}
               </span>
@@ -138,26 +146,21 @@
       <DropdownMenu.Separator class="my-1 h-px bg-border-subtle" />
 
       <DropdownMenu.Item
-        onSelect={onToggleTheme}
-        class="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-fg-secondary outline-none transition-colors duration-150 data-highlighted:bg-hover data-highlighted:text-fg-primary"
-      >
-        {#if theme === 'dark'}
-          <Sun size={15} />
-          <span class="body-6">Cambiar a modo claro lino</span>
-        {:else}
-          <Moon size={15} />
-          <span class="body-6">Cambiar a modo oscuro</span>
-        {/if}
-      </DropdownMenu.Item>
-
-      <DropdownMenu.Item
         onSelect={() => {
-          window.location.href = '/'
+          void navigate('/')
         }}
         class="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-fg-secondary outline-none transition-colors duration-150 data-highlighted:bg-hover data-highlighted:text-fg-primary"
       >
         <House size={15} />
         <span class="body-6">Ir a la portada comercial</span>
+      </DropdownMenu.Item>
+
+      <DropdownMenu.Item
+        onSelect={handleLogout}
+        class="flex cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2 text-status-danger outline-none transition-colors duration-150 data-highlighted:bg-hover"
+      >
+        <SignOut size={15} />
+        <span class="body-6">Cerrar sesión</span>
       </DropdownMenu.Item>
     </DropdownMenu.Content>
   </DropdownMenu.Portal>

@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { navigate } from 'astro:transitions/client'
+  import { Dialog as DialogPrimitive } from 'bits-ui'
   import ChatCircleDots from 'phosphor-svelte/lib/ChatCircleDots'
   import House from 'phosphor-svelte/lib/House'
   import List from 'phosphor-svelte/lib/List'
@@ -19,6 +21,7 @@
   import { Separator } from '@/components/ui/separator'
 
   import { ensureAuthSession } from '@/helpers/api-client'
+  import { countPendingIncidents } from '@/helpers/workspace-store'
 
   import {
     ROLE_LABELS,
@@ -55,6 +58,8 @@
   let selectedTenantId = $state(DEFAULT_TENANT.id)
   let activeRole = $state<UserRole>('TENANT_ADMIN')
   let authSynced = $state(false)
+  let preferencesLoaded = $state(false)
+  let pendingApprovals = $state(0)
 
   const currentTenant = $derived(
     TENANTS.find(t => t.id === selectedTenantId) ?? DEFAULT_TENANT
@@ -72,6 +77,7 @@
 
   function applyTenant(next: TenantProfile) {
     selectedTenantId = next.id
+    pendingApprovals = countPendingIncidents(next.id)
     document.documentElement.style.setProperty(
       '--tenant-accent',
       next.accentOklch
@@ -102,7 +108,7 @@
       toast.info(`Redirigiendo por permisos de ${ROLE_LABELS[nextRole]}`, {
         description: `Este perfil no tiene acceso a ${pageTitle}.`
       })
-      window.location.href = nextTarget
+      void navigate(nextTarget)
     }
   }
 
@@ -120,6 +126,18 @@
     theme = next
     document.documentElement.setAttribute('data-theme', next)
     window.localStorage.setItem('aquaclean_theme', next)
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+
+    if (metaTheme) {
+      metaTheme.setAttribute(
+        'content',
+        next === 'light' ? '#faf9f6' : '#000000'
+      )
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('aquaclean:theme-change', { detail: next })
+    )
   }
 
   $effect(() => {
@@ -131,6 +149,7 @@
 
       const savedTenant = window.localStorage.getItem('aquaclean_tenant_id')
       const foundTenant = TENANTS.find(t => t.id === savedTenant)
+      const resolvedTenantId = foundTenant?.id ?? DEFAULT_TENANT.id
 
       if (foundTenant) {
         selectedTenantId = foundTenant.id
@@ -143,29 +162,43 @@
       const savedRole = window.localStorage.getItem('aquaclean_role') as
         | UserRole
         | null
-
-      if (savedRole && VALID_ROLES.includes(savedRole)) {
-        activeRole = savedRole
-      }
-
-      collapsed =
-        window.localStorage.getItem('aquaclean_sidebar_collapsed') === '1'
-
-      void ensureAuthSession(
-        foundTenant?.id ?? DEFAULT_TENANT.id,
+      const resolvedRole =
         savedRole && VALID_ROLES.includes(savedRole)
           ? savedRole
           : 'TENANT_ADMIN'
-      ).then(tok => {
+
+      activeRole = resolvedRole
+      collapsed =
+        window.localStorage.getItem('aquaclean_sidebar_collapsed') === '1'
+      pendingApprovals = countPendingIncidents(resolvedTenantId)
+      preferencesLoaded = true
+
+      void ensureAuthSession(resolvedTenantId, resolvedRole).then(tok => {
         authSynced = Boolean(tok)
       })
     }
 
+    const onThemeChange = (ev: Event) => {
+      const next = (ev as CustomEvent<'dark' | 'light'>).detail
+
+      if (next === 'dark' || next === 'light') {
+        theme = next
+      }
+    }
+
+    const onStoreUpdate = () => {
+      pendingApprovals = countPendingIncidents(selectedTenantId)
+    }
+
     syncStoredPreferences()
     document.addEventListener('astro:after-swap', syncStoredPreferences)
+    window.addEventListener('aquaclean:theme-change', onThemeChange)
+    window.addEventListener('aquaclean:store-update', onStoreUpdate)
 
     return () => {
       document.removeEventListener('astro:after-swap', syncStoredPreferences)
+      window.removeEventListener('aquaclean:theme-change', onThemeChange)
+      window.removeEventListener('aquaclean:store-update', onStoreUpdate)
     }
   })
 
@@ -269,9 +302,10 @@
           <a
             href={item.href}
             aria-current={active ? 'page' : undefined}
+            aria-label={collapsed ? item.label : undefined}
             title={collapsed ? item.label : undefined}
             class={[
-              'pressable flex items-center rounded-xl px-2.5 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+              'flex items-center rounded-xl px-2.5 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
               collapsed ? 'justify-center' : 'justify-between gap-2.5',
               active
                 ? 'border border-border-subtle bg-elevated text-fg-primary'
@@ -280,11 +314,23 @@
           >
             <span class="flex items-center gap-2.5">
               {#if item.id === 'chat'}
-                <ChatCircleDots size={18} weight={active ? 'fill' : 'regular'} />
+                <ChatCircleDots
+                  size={18}
+                  weight={active ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
               {:else if item.id === 'pos'}
-                <Storefront size={18} weight={active ? 'fill' : 'regular'} />
+                <Storefront
+                  size={18}
+                  weight={active ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
               {:else}
-                <QrCode size={18} weight={active ? 'fill' : 'regular'} />
+                <QrCode
+                  size={18}
+                  weight={active ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
               {/if}
               {#if !collapsed}
                 <span class="title-4">{item.label}</span>
@@ -304,9 +350,10 @@
             <a
               href={item.href}
               aria-current={active ? 'page' : undefined}
+              aria-label={collapsed ? item.label : undefined}
               title={collapsed ? item.label : undefined}
               class={[
-                'pressable flex items-center rounded-xl px-2.5 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                'flex items-center rounded-xl px-2.5 py-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                 collapsed ? 'justify-center' : 'justify-between gap-2.5',
                 active
                   ? 'border border-border-subtle bg-elevated text-fg-primary'
@@ -314,13 +361,19 @@
               ]}
             >
               <span class="flex items-center gap-2.5">
-                <ShieldCheck size={18} weight={active ? 'fill' : 'regular'} />
+                <ShieldCheck
+                  size={18}
+                  weight={active ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
                 {#if !collapsed}
                   <span class="title-4">{item.label}</span>
                 {/if}
               </span>
-              {#if !collapsed && item.badgeCount}
-                <Badge variant="warn" class="px-1.5 py-0">{item.badgeCount}</Badge>
+              {#if !collapsed && pendingApprovals > 0}
+                <Badge variant="warn" class="px-1.5 py-0">
+                  {pendingApprovals}
+                </Badge>
               {/if}
             </a>
           {/each}
@@ -346,24 +399,23 @@
         tenantId={currentTenant.id}
         {activeRole}
         {collapsed}
-        {theme}
         onSelectRole={applyRole}
-        onToggleTheme={toggleTheme}
       />
     </div>
   </aside>
 
   <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
     <header
-      class="apple-glass z-30 flex shrink-0 items-center justify-between border-b border-border-subtle px-4 py-3 lg:hidden"
+      class="apple-glass z-30 flex shrink-0 items-center justify-between gap-2 border-b border-border-subtle px-4 py-3 lg:hidden"
     >
-      <div class="flex items-center gap-2.5">
+      <div class="flex min-w-0 items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
           onclick={() => (mobileOpen = !mobileOpen)}
           aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={mobileOpen}
+          aria-controls="workspace-mobile-menu"
         >
           {#if mobileOpen}
             <X size={20} weight="regular" />
@@ -372,10 +424,15 @@
           {/if}
         </Button>
         <BrandMark size={22} />
-        <span class="title-4 truncate text-fg-primary">{pageTitle}</span>
+        <div class="flex min-w-0 flex-col">
+          <span class="title-4 truncate text-fg-primary">{pageTitle}</span>
+          <span class="caption-5 truncate text-fg-muted">
+            {currentTenant.sigla} · {ROLE_LABELS[activeRole]}
+          </span>
+        </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex shrink-0 items-center gap-1.5">
         <Button
           variant="ghost"
           size="icon"
@@ -401,7 +458,7 @@
         <button
           type="button"
           onclick={() => (commandOpen = true)}
-          class="pressable caption-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border-subtle bg-elevated/80 px-3 py-1 text-fg-secondary hover:bg-hover hover:text-fg-primary"
+          class="pressable caption-5 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border-subtle bg-elevated/80 px-3 py-1 text-fg-secondary hover:bg-hover hover:text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <MagnifyingGlass size={13} />
           <span>Buscar</span>
@@ -415,73 +472,79 @@
       </div>
     </header>
 
-    {#if mobileOpen}
-      <div
-        class="surface-enter fixed inset-0 z-40 flex flex-col justify-between bg-canvas/96 p-5 backdrop-blur-xl lg:hidden"
-      >
-        <div class="flex flex-col gap-5">
-          <div class="flex items-center justify-between">
-            <BrandMark size={26} showWordmark />
-            <Button
-              variant="ghost"
-              size="icon"
-              onclick={() => (mobileOpen = false)}
-              aria-label="Cerrar menú móvil"
-            >
-              <X size={22} weight="regular" />
-            </Button>
+    <DialogPrimitive.Root bind:open={mobileOpen}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden"
+        />
+        <DialogPrimitive.Content
+          id="workspace-mobile-menu"
+          class="fixed inset-0 z-50 flex flex-col justify-between gap-5 overflow-y-auto bg-canvas/98 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl focus:outline-none lg:hidden"
+        >
+          <div class="flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <DialogPrimitive.Title class="sr-only">
+                Menú del espacio de trabajo
+              </DialogPrimitive.Title>
+              <BrandMark size={26} showWordmark />
+              <DialogPrimitive.Close
+                class="flex size-9 cursor-pointer items-center justify-center rounded-full text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label="Cerrar menú móvil"
+              >
+                <X size={22} weight="regular" />
+              </DialogPrimitive.Close>
+            </div>
+
+            <WorkspaceSwitcher
+              {currentTenant}
+              {theme}
+              onSelectTenant={applyTenant}
+              onToggleTheme={toggleTheme}
+            />
+
+            <nav class="flex flex-col gap-2" aria-label="Navegación móvil">
+              {#each visibleNav as item (item.id)}
+                {@const active = isActive(item.href)}
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  onclick={() => (mobileOpen = false)}
+                  class={[
+                    'flex flex-col gap-0.5 rounded-xl border px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+                    active
+                      ? 'border-accent bg-elevated text-fg-primary'
+                      : 'border-border-subtle bg-surface text-fg-secondary'
+                  ]}
+                >
+                  <span class="title-3 text-fg-primary">{item.label}</span>
+                  <span class="caption-5 text-fg-muted">{item.description}</span>
+                </a>
+              {/each}
+            </nav>
           </div>
 
-          <WorkspaceSwitcher
-            {currentTenant}
-            {theme}
-            onSelectTenant={applyTenant}
-            onToggleTheme={toggleTheme}
-          />
-
-          <nav class="flex flex-col gap-2" aria-label="Navegación móvil">
-            {#each visibleNav as item (item.id)}
-              {@const active = isActive(item.href)}
-              <a
-                href={item.href}
-                onclick={() => (mobileOpen = false)}
-                class={[
-                  'flex flex-col gap-0.5 rounded-xl border px-4 py-3',
-                  active
-                    ? 'border-accent bg-elevated text-fg-primary'
-                    : 'border-border-subtle bg-surface text-fg-secondary'
-                ]}
-              >
-                <span class="title-3 text-fg-primary">{item.label}</span>
-                <span class="caption-5 text-fg-muted">{item.description}</span>
-              </a>
-            {/each}
-          </nav>
-        </div>
-
-        <div class="flex flex-col gap-3">
-          <AccountSwitcher
-            tenantId={currentTenant.id}
-            {activeRole}
-            {theme}
-            onSelectRole={applyRole}
-            onToggleTheme={toggleTheme}
-          />
-          <a
-            href="/"
-            onclick={() => (mobileOpen = false)}
-            class="button-sm flex items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface py-2.5 text-fg-primary"
-          >
-            <House size={16} />
-            Volver a la portada
-          </a>
-        </div>
-      </div>
-    {/if}
+          <div class="flex flex-col gap-3">
+            <AccountSwitcher
+              tenantId={currentTenant.id}
+              {activeRole}
+              onSelectRole={applyRole}
+            />
+            <a
+              href="/"
+              onclick={() => (mobileOpen = false)}
+              class="button-sm flex items-center justify-center gap-2 rounded-xl border border-border-subtle bg-surface py-2.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <House size={16} />
+              Volver a la portada
+            </a>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
 
     <main id="main-content" class="min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-        {#if routeAllowed}
+        {#if !preferencesLoaded || routeAllowed}
           {@render children?.()}
         {:else}
           <div
