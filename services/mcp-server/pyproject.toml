@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aquaclean-mcp-server"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "mcp>=1.6.0,<2.0.0",
+  "httpx>=0.28.1",
+  "psycopg[binary]>=3.2.4",
+  "pydantic>=2.10.6",
+  "pydantic-settings>=2.7.1"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.4", "pytest-asyncio>=0.25.3", "ruff>=0.9.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
