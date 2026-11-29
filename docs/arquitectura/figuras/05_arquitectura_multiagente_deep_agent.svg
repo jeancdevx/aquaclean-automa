@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1100" width="2000" height="1100">
+  <defs>
+    <filter id="sh" x="-5%" y="-5%" width="115%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.10"/></filter>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker>
+  </defs>
+  <rect x="0" y="0" width="2000" height="1100" fill="#FFFFFF"/><text x="36" y="42" fill="#0F172A" font-size="24" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Arquitectura Multiagente LangGraph, Deep Agent de Incidencias y FastMCP</text><text x="36" y="66" fill="#475569" font-size="13.5" font-family="Inter,DejaVu Sans,sans-serif">Topología Supervisor/Router + Especialistas + Subgrafo Deep Agent con Memoria Virtual, Freno MAX_ITER=3, PostgresSaver e interrupt_before</text><rect x="36" y="98" width="430" height="126" rx="8" fill="#FFF5F5" stroke="#DC2626" stroke-width="2" filter="url(#sh)"/>
+<rect x="36" y="98" width="430" height="6" rx="3" fill="#DC2626"/>
+<rect x="358" y="110" width="98" height="20" rx="10" fill="#DC2626"/>
+<text x="407" y="124" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">OWASP LLM01</text>
+<text x="50" y="127" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">1. Entrada Segura y Validación de Contexto</text>
+<text x="50" y="150" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• JWT firmado inyecta tenant_id, sucursal_id y user_role</text>
+<text x="50" y="168" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Delimitación &lt;entrada_usuario&gt; (anti Prompt Injection)</text>
+<text x="50" y="186" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• thread_id prefijado: {tenant_id}:{user_sub}:{session}</text><rect x="526" y="98" width="480" height="126" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" filter="url(#sh)"/>
+<rect x="526" y="98" width="480" height="6" rx="3" fill="#2563EB"/>
+<rect x="898" y="110" width="98" height="20" rx="10" fill="#2563EB"/>
+<text x="947" y="124" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">90% Tráfico</text>
+<text x="540" y="127" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">2. Orquestador / Router (StateGraph)</text>
+<text x="540" y="150" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Modelo FinOps: gemini-2.5-flash / Nova Lite (temp = 0.0)</text>
+<text x="540" y="168" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Salida estructurada Pydantic cerrada (5 intenciones)</text>
+<text x="540" y="186" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Límite duro de grafo: recursion_limit = 15</text><rect x="1066" y="98" width="430" height="126" rx="8" fill="#EEF2FF" stroke="#3B48CC" stroke-width="2" filter="url(#sh)"/>
+<rect x="1066" y="98" width="430" height="6" rx="3" fill="#3B48CC"/>
+<rect x="1388" y="110" width="98" height="20" rx="10" fill="#3B48CC"/>
+<text x="1437" y="124" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Checkpoint</text>
+<text x="1080" y="127" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Persistencia de Estado (PostgresSaver)</text>
+<text x="1080" y="150" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Checkpoints en Aurora/PostgreSQL 16 (psycopg_pool)</text>
+<text x="1080" y="168" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Permite reanudación HITL y auditoría time-travel</text>
+<text x="1080" y="186" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Aislado por tenant_id y rol aquaclean_app</text><rect x="1546" y="98" width="418" height="126" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2" filter="url(#sh)"/>
+<rect x="1546" y="98" width="418" height="6" rx="3" fill="#7C3AED"/>
+<rect x="1856" y="110" width="98" height="20" rx="10" fill="#7C3AED"/>
+<text x="1905" y="124" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Versionado</text>
+<text x="1560" y="127" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Prompts YAML v1.1 (7 Agentes)</text>
+<text x="1560" y="150" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• 6 bloques S11 + ≥ 3 prohibiciones explícitas</text>
+<text x="1560" y="168" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Umbral RAG similitud ≥ 0.72 (0 alucinación)</text>
+<text x="1560" y="186" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Suite de evaluación 60% / 25% / 15%</text><rect x="36" y="290" width="440" height="210" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="2" filter="url(#sh)"/>
+<rect x="36" y="290" width="440" height="6" rx="3" fill="#0D9488"/>
+<rect x="368" y="302" width="98" height="20" rx="10" fill="#0D9488"/>
+<text x="417" y="316" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Visión Flash</text>
+<text x="50" y="319" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">A. Agente Triaje Textil Multimodal</text>
+<text x="50" y="342" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Analiza 1..N fotos de prendas vía R2/S3 prefirmada</text>
+<text x="50" y="360" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Detecta tipo de prenda, fibra, mancha y riesgo</text>
+<text x="50" y="378" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Consulta RAG pgvector (guías textiles del tenant)</text>
+<text x="50" y="396" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Capa Sistema 1 decide() — 3 Zonas HITL:</text>
+<text x="50" y="414" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">   - p ≥ τ_auto (0.90): Aprobado automático</text>
+<text x="50" y="432" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">   - τ_rev ≤ p &lt; τ_auto: Revisión mostrador</text>
+<text x="50" y="450" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">   - p &lt; τ_rev (0.65): Escalado obligatorio Admin</text><rect x="510" y="290" width="440" height="210" rx="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="2" filter="url(#sh)"/>
+<rect x="510" y="290" width="440" height="6" rx="3" fill="#0284C7"/>
+<rect x="842" y="302" width="98" height="20" rx="10" fill="#0284C7"/>
+<text x="891" y="316" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Solo Lectura</text>
+<text x="524" y="319" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">B. Agente Atención Chat (SSE)</text>
+<text x="524" y="342" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Consultas de estado, tarifas DMN y políticas RAG</text>
+<text x="524" y="360" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Solo invoca Resources y Tools MCP de lectura</text>
+<text x="524" y="378" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Filtro estricto Anti-BOLA: CLIENT solo ve sus órdenes</text>
+<text x="524" y="396" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Nunca inventa estados ni precios sin consultar MCP</text>
+<text x="524" y="414" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Streaming SSE cancelable por AbortController</text><rect x="984" y="290" width="440" height="210" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="2" filter="url(#sh)"/>
+<rect x="984" y="290" width="440" height="6" rx="3" fill="#D97706"/>
+<rect x="1316" y="302" width="98" height="20" rx="10" fill="#D97706"/>
+<text x="1365" y="316" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Testigo 1-Uso</text>
+<text x="998" y="319" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">C. Agente Cambios en 2 Pasos</text>
+<text x="998" y="342" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Reprogramaciones de retiro o anulaciones solicitadas</text>
+<text x="998" y="360" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Paso 1: MCP preparar_accion_irreversible()</text>
+<text x="998" y="378" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">   → Emite testigo 1-uso (confirmacion_tokens, TTL 10m)</text>
+<text x="998" y="396" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Pausa UI con ConfirmationCard interactiva</text>
+<text x="998" y="414" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Paso 2: MCP ejecutar_accion_con_testigo() atómica</text><rect x="1458" y="290" width="506" height="210" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="2" filter="url(#sh)"/>
+<rect x="1458" y="290" width="506" height="6" rx="3" fill="#64748B"/>
+<rect x="1856" y="302" width="98" height="20" rx="10" fill="#64748B"/>
+<text x="1905" y="316" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Failsafe</text>
+<text x="1472" y="319" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">D. Escalamiento Humano con Contexto</text>
+<text x="1472" y="342" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Activa ante: fuera de alcance, prompt injection,</text>
+<text x="1472" y="360" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  similitud RAG &lt; 0.72 o solicitud sin permisos RBAC</text>
+<text x="1472" y="378" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Deriva paquete completo a Recepción / Admin:</text>
+<text x="1472" y="396" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">   { consulta_original, pasos_dados, datos, motivo }</text>
+<text x="1472" y="414" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Registro automático en trazas OpenTelemetry</text>
+      <rect x="36" y="556" width="1390" height="496" rx="10" fill="#FAF5FF" stroke="#7C3AED" stroke-width="2.4" stroke-dasharray="8 4"/>
+      <rect x="36" y="556" width="540" height="34" rx="6" fill="#6D28D9"/>
+      <text x="54" y="578" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">E. Subgrafo Deep Agent de Incidencias Textiles (Modelo Pro · 10% tráfico)</text>
+    <rect x="64" y="614" width="290" height="174" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2" filter="url(#sh)"/>
+<rect x="64" y="614" width="290" height="6" rx="3" fill="#7C3AED"/>
+<rect x="246" y="626" width="98" height="20" rx="10" fill="#7C3AED"/>
+<text x="295" y="640" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Pilar 1</text>
+<text x="78" y="643" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">1) Planificador write_todos()</text>
+<text x="78" y="666" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Crea plan estructurado en estado</text>
+<text x="78" y="684" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Tareas: fotos, trazas QR, descargo,</text>
+<text x="78" y="702" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  política RAG y cálculo tope</text>
+<text x="78" y="720" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Estado inmutable TypedDict</text><rect x="394" y="614" width="310" height="174" rx="8" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2" filter="url(#sh)"/>
+<rect x="394" y="614" width="310" height="6" rx="3" fill="#6D28D9"/>
+<rect x="596" y="626" width="98" height="20" rx="10" fill="#6D28D9"/>
+<text x="645" y="640" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Pilar 2+3</text>
+<text x="408" y="643" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">2) Subagente Investigador</text>
+<text x="408" y="666" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Ventana de contexto limpia propia</text>
+<text x="408" y="684" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Revisa fotos R2 recepción vs daño</text>
+<text x="408" y="702" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Audita trazas_planta_qr y descargo</text>
+<text x="408" y="720" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Escribe estado['archivos']['hallazgos.md']</text><rect x="744" y="614" width="310" height="174" rx="8" fill="#FFFFFF" stroke="#9333EA" stroke-width="2" filter="url(#sh)"/>
+<rect x="744" y="614" width="310" height="6" rx="3" fill="#9333EA"/>
+<rect x="946" y="626" width="98" height="20" rx="10" fill="#9333EA"/>
+<text x="995" y="640" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">MAX_ITER=3</text>
+<text x="758" y="643" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">3) Subagente Crítico / Auditor</text>
+<text x="758" y="666" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Contrasta hallazgos vs política RAG</text>
+<text x="758" y="684" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Verifica topes de indemnización</text>
+<text x="758" y="702" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Escribe estado['archivos']['dictamen.md']</text>
+<text x="758" y="720" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Si faltan pruebas → re-itera (≤ 3)</text><rect x="1094" y="614" width="304" height="174" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" filter="url(#sh)"/>
+<rect x="1094" y="614" width="304" height="6" rx="3" fill="#DC2626"/>
+<rect x="1290" y="626" width="98" height="20" rx="10" fill="#DC2626"/>
+<text x="1339" y="640" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">HITL Oblig.</text>
+<text x="1108" y="643" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">4) PAUSA interrupt_before</text>
+<text x="1108" y="666" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Detiene grafo ANTES de ejecutar</text>
+<text x="1108" y="684" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Guarda checkpoint PostgresSaver</text>
+<text x="1108" y="702" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Emite testigo 1-uso a Panel Admin</text>
+<text x="1108" y="720" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• NINGÚN LLM aprueba pagos solo</text><rect x="64" y="834" width="640" height="188" rx="8" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" filter="url(#sh)"/>
+<rect x="64" y="834" width="640" height="6" rx="3" fill="#4F46E5"/>
+<rect x="596" y="846" width="98" height="20" rx="10" fill="#4F46E5"/>
+<text x="645" y="860" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">S11</text>
+<text x="78" y="863" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Memoria por Sistema de Archivos Virtual (estado['archivos'])</text>
+<text x="78" y="886" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• hallazgos.md: Cronología de escaneos QR, evidencia fotográfica y validez de descargo.</text>
+<text x="78" y="904" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• dictamen.md: Evaluación del crítico, monto sugerido y sustento normativo del tenant.</text>
+<text x="78" y="922" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Evita inflar la ventana de contexto y permite auditoría humana 100% legible en /admin.</text>
+<text x="78" y="940" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• 4 Frenos S11: MAX_ITER=3 · recursion_limit=15 · Presupuesto 25k tokens · Profundidad=1.</text><rect x="744" y="834" width="654" height="188" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="2" filter="url(#sh)"/>
+<rect x="744" y="834" width="654" height="6" rx="3" fill="#15803D"/>
+<rect x="1290" y="846" width="98" height="20" rx="10" fill="#15803D"/>
+<text x="1339" y="860" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">Atómico</text>
+<text x="758" y="863" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">5) Reanudación y Ejecución Atómica (ejecutar_compensacion_hitl)</text>
+<text x="758" y="886" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• TENANT_ADMIN revisa hallazgos.md y dictamen.md en /admin y aprueba/rechaza.</text>
+<text x="758" y="904" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Core API valida estado PENDIENTE_HITL (bloqueo replay 409 Conflict).</text>
+<text x="758" y="922" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• LangGraph reanuda checkpoint (app.invoke(None, cfg)) con testigo de 1 uso.</text>
+<text x="758" y="940" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• FastMCP aplica ajuste contable + registra etiqueta real en hitl_calibracion (Brier/ECE).</text><rect x="1458" y="556" width="506" height="496" rx="8" fill="#ECFEFF" stroke="#0891B2" stroke-width="2" filter="url(#sh)"/>
+<rect x="1458" y="556" width="506" height="6" rx="3" fill="#0891B2"/>
+<rect x="1856" y="568" width="98" height="20" rx="10" fill="#0891B2"/>
+<text x="1905" y="582" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Inter,DejaVu Sans,sans-serif">MCP 2.0</text>
+<text x="1472" y="585" fill="#0F172A" font-size="13.5" font-weight="800" font-family="Inter,DejaVu Sans,sans-serif">Servidor FastMCP (:8001 Streamable HTTP)</text>
+<text x="1472" y="608" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">Separación estricta de primitivas (Regla S05):</text>
+<text x="1472" y="626" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif"></text>
+<text x="1472" y="644" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">Resources (Solo lectura — 0 efectos):</text>
+<text x="1472" y="662" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • tenant://{tenant_id}/tarifario</text>
+<text x="1472" y="680" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • tenant://{tenant_id}/politicas</text>
+<text x="1472" y="698" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif"></text>
+<text x="1472" y="716" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">Tools de Consulta (SQL RLS):</text>
+<text x="1472" y="734" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • consultar_estado_orden(tenant, codigo, ref)</text>
+<text x="1472" y="752" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • consultar_trazas_qr_prenda(tenant, codigo)</text>
+<text x="1472" y="770" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • buscar_conocimiento_rag(tenant, consulta)</text>
+<text x="1472" y="788" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif"></text>
+<text x="1472" y="806" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">Tools Transaccionales / Irreversibles:</text>
+<text x="1472" y="824" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • registrar_orden_detalle_e2(payload) → n8n</text>
+<text x="1472" y="842" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • preparar_accion_irreversible(tenant, acc, ord)</text>
+<text x="1472" y="860" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  • ejecutar_accion_con_testigo(tenant, testigo)</text>
+<text x="1472" y="878" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif"></text>
+<text x="1472" y="896" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">• Cero excepciones crudas: devuelve {ok, codigo,</text>
+<text x="1472" y="914" fill="#334155" font-size="11.2" font-family="Inter,DejaVu Sans,sans-serif">  error, que_hacer}. Cero print() a stdout.</text><path d="M 466 161 H 526" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 1006 161 H 1066" fill="none" stroke="#3B48CC" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#ar)"/><path d="M 766 224 V 256 H 256 V 290" fill="none" stroke="#0D9488" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 766 224 V 256 H 730 V 290" fill="none" stroke="#0284C7" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 766 224 V 256 H 1204 V 290" fill="none" stroke="#D97706" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 766 224 V 256 H 1710 V 290" fill="none" stroke="#64748B" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 354 700 H 394" fill="none" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 704 700 H 744" fill="none" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 898 788 V 814 H 548 V 788" fill="none" stroke="#9333EA" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#ar)"/><path d="M 1054 700 H 1094" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 1246 788 V 834" fill="none" stroke="#15803D" stroke-width="2.2" marker-end="url(#ar)"/><path d="M 1398 928 H 1458" fill="none" stroke="#0891B2" stroke-width="2.2" marker-end="url(#ar)"/>
+</svg>
