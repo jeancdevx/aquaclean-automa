@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common'
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards
+} from '@nestjs/common'
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator'
 import { Roles } from '@/common/decorators/roles.decorator'
@@ -23,7 +30,10 @@ export class DlqController {
 
   @Post(':id/reprocess')
   @Roles('TENANT_ADMIN')
-  reprocess(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+  reprocess(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string
+  ) {
     return this.dlqService.reprocess(user.tenantId, id)
   }
 }

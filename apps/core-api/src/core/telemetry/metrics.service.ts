@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import {
   Counter,
+  Gauge,
   Histogram,
   Registry,
   collectDefaultMetrics
@@ -17,6 +18,8 @@ export class MetricsService {
   readonly e2OrdersTotal: Counter
 
   readonly e2ErrorsTotal: Counter
+
+  readonly dlqPendingItems: Gauge
 
   constructor() {
     collectDefaultMetrics({ register: this.registry, prefix: 'aquaclean_' })
@@ -47,6 +50,13 @@ export class MetricsService {
       name: 'aquaclean_e2_errors_total',
       help: 'Failed E2 submissions by error class',
       labelNames: ['tenant_id', 'clase'],
+      registers: [this.registry]
+    })
+
+    this.dlqPendingItems = new Gauge({
+      name: 'aquaclean_dlq_pending_items',
+      help: 'Pending dead-letter queue orders per tenant',
+      labelNames: ['tenant_id'],
       registers: [this.registry]
     })
   }
