@@ -38,13 +38,18 @@
     inferGarmentFromFileAndNotes
   } from './PosIntake.helpers'
 
+  interface PresignResponse {
+    uploadUrl?: string
+    objectKey?: string
+  }
+
   let tenantId = $state(DEFAULT_TENANT.id)
   let clienteNombre = $state('Camila Paredes')
   let clienteTelefono = $state('944812309')
   let modalidad = $state<ServiceModality>('normal')
   let weightKg = $state(1.5)
   let garments = $state<UploadedGarment[]>([])
-  let items = $state<OrderLineItem[]>([])
+  let manualItems = $state<Record<string, number>>({})
   let descargoAceptado = $state(false)
   let analyzingBatch = $state(false)
   let dragActive = $state(false)
@@ -57,11 +62,50 @@
     total: number
   } | null>(null)
 
+  let analysisEpoch = 0
+  const fileByGarmentId = new Map<string, File>()
+
   const currentTenant = $derived(
     TENANTS.find(t => t.id === tenantId) ?? DEFAULT_TENANT
   )
 
+  const items = $derived.by<OrderLineItem[]>(() => {
+    const autoCounts = new Map<string, number>()
+
+    for (const g of garments) {
+      if (g.status !== 'analyzed') {
+        continue
+      }
+
+      for (const code of g.detectedCodes) {
+        autoCounts.set(code, (autoCounts.get(code) ?? 0) + 1)
+      }
+    }
+
+    const merged: OrderLineItem[] = []
+
+    for (const tariff of TARIFF_CATALOG) {
+      const autoQty = autoCounts.get(tariff.codigo) ?? 0
+      const manualDelta = manualItems[tariff.codigo] ?? 0
+      const totalQty = Math.max(0, autoQty + manualDelta)
+
+      if (totalQty > 0) {
+        merged.push({
+          codigo: tariff.codigo,
+          cantidad: totalQty,
+          autoDetected: autoQty > 0
+        })
+      }
+    }
+
+    return merged
+  })
+
   const quote = $derived(calculateDmnQuote(items, weightKg, modalidad))
+
+  const hasWeightService = $derived(
+    items.some(i => i.codigo === 'LAV_KG' && i.cantidad > 0)
+  )
 
   const highestRiskGarment = $derived.by(() => {
     const rank = { bajo: 0, medio: 1, alto: 2, critico: 3 }
@@ -93,6 +137,12 @@
     garments.filter(g => g.status === 'analyzed').length
   )
 
+  function revokeBlobUrl(url: string) {
+    if (url.startsWith('blob:')) {
+      URL.revokeObjectURL(url)
+    }
+  }
+
   $effect(() => {
     const saved = window.localStorage.getItem('aquaclean_tenant_id')
 
@@ -111,38 +161,40 @@
     window.addEventListener('aquaclean:tenant-change', onTenantChange)
 
     return () => {
+      analysisEpoch += 1
       window.removeEventListener('aquaclean:tenant-change', onTenantChange)
+
+      for (const g of garments) {
+        revokeBlobUrl(g.previewUrl)
+      }
     }
   })
 
-  function syncItemsFromGarments(list: UploadedGarment[]) {
-    const counts = new Map<string, number>()
-    let accumulatedKg = 0
+  async function tryUploadToR2(file: File): Promise<string | null> {
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
+    const presign = await apiRequest<PresignResponse>('/api/v1/media/presign', {
+      method: 'POST',
+      body: JSON.stringify({
+        stage: 'intake',
+        mime_type: file.type || 'image/jpeg',
+        extension: ['jpg', 'jpeg', 'png', 'webp'].includes(ext) ? ext : 'jpg'
+      })
+    })
 
-    for (const g of list) {
-      if (g.status !== 'analyzed') {
-        continue
-      }
-
-      for (const code of g.detectedCodes) {
-        counts.set(code, (counts.get(code) ?? 0) + 1)
-      }
-
-      if (g.detectedWeightKg > 0) {
-        accumulatedKg += g.detectedWeightKg
-      }
+    if (!presign.ok || !presign.data?.uploadUrl || !presign.data?.objectKey) {
+      return null
     }
 
-    const nextItems: OrderLineItem[] = []
+    try {
+      const putRes = await fetch(presign.data.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type || 'image/jpeg' },
+        body: file
+      })
 
-    for (const [codigo, cantidad] of counts.entries()) {
-      nextItems.push({ codigo, cantidad, autoDetected: true })
-    }
-
-    items = nextItems
-
-    if (accumulatedKg > 0) {
-      weightKg = Number(accumulatedKg.toFixed(1))
+      return putRes.ok ? presign.data.objectKey : null
+    } catch {
+      return null
     }
   }
 
@@ -150,6 +202,8 @@
     if (targets.length === 0) {
       return
     }
+
+    const currentEpoch = ++analysisEpoch
 
     analyzingBatch = true
     formError = ''
@@ -160,21 +214,34 @@
       targetIds.has(g.id) ? { ...g, status: 'analyzing' } : g
     )
 
+    let addedKg = 0
+
     for (const target of targets) {
+      if (currentEpoch !== analysisEpoch) {
+        return
+      }
+
       const detected = inferGarmentFromFileAndNotes(
         target.fileName,
         target.notes
       )
       const promptDesc = detected.inferredNote
+      const rawFile = fileByGarmentId.get(target.id)
+      const mediaKey = rawFile ? await tryUploadToR2(rawFile) : null
 
       const res = await apiRequest<TriageApiResponse>('/api/v1/intake/triage', {
         method: 'POST',
         body: JSON.stringify({
           descripcion: promptDesc,
+          media_key: mediaKey ?? undefined,
           canal: 'mostrador',
           session_id: `pos-${target.id}`
         })
       })
+
+      if (currentEpoch !== analysisEpoch) {
+        return
+      }
 
       const triage =
         res.ok && res.data?.decision
@@ -193,6 +260,10 @@
               currentTenant.tauRev
             )
 
+      if (detected.weightKg > 0) {
+        addedKg += detected.weightKg
+      }
+
       garments = garments.map(g =>
         g.id === target.id
           ? {
@@ -208,7 +279,14 @@
       )
     }
 
-    syncItemsFromGarments(garments)
+    if (currentEpoch !== analysisEpoch) {
+      return
+    }
+
+    if (addedKg > 0) {
+      weightKg = Number(Math.max(weightKg, addedKg).toFixed(1))
+    }
+
     analyzingBatch = false
     toast.success(
       targets.length === 1
@@ -246,16 +324,22 @@
       return
     }
 
-    const added: UploadedGarment[] = validFiles.map((file, idx) => ({
-      id: `g-${Date.now()}-${idx}`,
-      fileName: file.name,
-      previewUrl: URL.createObjectURL(file),
-      notes: '',
-      status: 'pending',
-      detectedLabel: 'Detectando tipo de prenda...',
-      detectedCodes: [],
-      detectedWeightKg: 0
-    }))
+    const added: UploadedGarment[] = validFiles.map((file, idx) => {
+      const id = `g-${Date.now()}-${idx}`
+
+      fileByGarmentId.set(id, file)
+
+      return {
+        id,
+        fileName: file.name,
+        previewUrl: URL.createObjectURL(file),
+        notes: '',
+        status: 'pending',
+        detectedLabel: 'Detectando tipo de prenda...',
+        detectedCodes: [],
+        detectedWeightKg: 0
+      }
+    })
 
     garments = [...garments, ...added]
     void analyzeGarments(added)
@@ -297,30 +381,41 @@
   }
 
   function removeGarment(id: string) {
+    const target = garments.find(g => g.id === id)
+
+    if (target) {
+      revokeBlobUrl(target.previewUrl)
+    }
+
+    fileByGarmentId.delete(id)
     garments = garments.filter(g => g.id !== id)
-    syncItemsFromGarments(garments)
+  }
+
+  function clearBatch() {
+    analysisEpoch += 1
+    analyzingBatch = false
+
+    for (const g of garments) {
+      revokeBlobUrl(g.previewUrl)
+    }
+
+    fileByGarmentId.clear()
+    garments = []
+    manualItems = {}
   }
 
   function updateItemQty(codigo: string, delta: number) {
-    const existing = items.find(i => i.codigo === codigo)
+    const currentLine = items.find(i => i.codigo === codigo)
+    const currentQty = currentLine?.cantidad ?? 0
 
-    if (!existing && delta > 0) {
-      items = [...items, { codigo, cantidad: delta, autoDetected: false }]
-
+    if (currentQty + delta < 0) {
       return
     }
 
-    items = items
-      .map(i =>
-        i.codigo === codigo
-          ? {
-              ...i,
-              cantidad: Math.max(0, i.cantidad + delta),
-              autoDetected: false
-            }
-          : i
-      )
-      .filter(i => i.cantidad > 0)
+    manualItems = {
+      ...manualItems,
+      [codigo]: (manualItems[codigo] ?? 0) + delta
+    }
   }
 
   async function submitOrder(event: SubmitEvent) {
@@ -403,6 +498,7 @@
     const slaLabel = modalidad === 'expres' ? 'Hoy 18:00 (Exprés)' : 'Mañana 18:00'
 
     upsertOrder(tenantId, {
+      id: res.data?.orden?.id,
       codigo: finalCode,
       cliente: clienteNombre.trim(),
       station: 'RECEPCION',
@@ -457,16 +553,16 @@
           </div>
 
           <label
-            class="pressable button-sm inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-elevated px-3 py-1.5 text-fg-primary hover:bg-hover"
+            class="pressable button-sm relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-elevated px-3 py-1.5 text-fg-primary hover:bg-hover focus-within:ring-2 focus-within:ring-accent"
           >
-            <Camera size={15} />
-            Subir fotos (1..N)
+            <Camera size={15} aria-hidden="true" />
+            <span>Subir fotos (1..N)</span>
             <input
               type="file"
               multiple
               accept="image/jpeg,image/png,image/webp"
               onchange={handlePhotoSelect}
-              class="hidden"
+              class="sr-only"
             />
           </label>
         </div>
@@ -487,7 +583,7 @@
               : 'border-border-strong bg-elevated/60'
           ]}
         >
-          <Images size={24} class="text-accent" />
+          <Images size={24} class="text-accent" aria-hidden="true" />
           <p class="body-6 text-fg-primary">
             Arrastra varias fotos de prendas aquí o selecciona múltiples archivos
           </p>
@@ -527,14 +623,14 @@
                         type="button"
                         onclick={() => removeGarment(garment.id)}
                         aria-label={`Quitar ${garment.fileName}`}
-                        class="cursor-pointer rounded-md p-1 text-fg-muted hover:bg-hover hover:text-status-danger"
+                        class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-status-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <Trash size={14} />
                       </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="caption-5 truncate font-mono text-fg-muted">
+                    <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span class="caption-5 max-w-full truncate font-mono text-fg-muted">
                         {garment.fileName}
                       </span>
                       {#if garment.triage}
@@ -560,7 +656,7 @@
                   aria-label={`Nota para ${garment.fileName}`}
                   bind:value={garment.notes}
                   placeholder="Opcional: agrega nota de tela o mancha..."
-                  class="caption-5 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 py-1.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  class="h-10 w-full rounded-lg border border-border-subtle bg-canvas px-2.5 text-base text-fg-primary sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
               </div>
             {/each}
@@ -583,10 +679,7 @@
               type="button"
               variant="ghost"
               size="sm"
-              onclick={() => {
-                garments = []
-                items = []
-              }}
+              onclick={clearBatch}
             >
               Limpiar lote
             </Button>
@@ -668,8 +761,9 @@
                 id="pos-name"
                 type="text"
                 required
+                aria-invalid={Boolean(formError && !clienteNombre.trim())}
                 bind:value={clienteNombre}
-                class="body-6 h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class="h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-base text-fg-primary sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
             </div>
 
@@ -681,8 +775,9 @@
                 id="pos-phone"
                 type="tel"
                 required
+                aria-invalid={Boolean(formError)}
                 bind:value={clienteTelefono}
-                class="body-6 font-mono h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class="font-mono h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-base text-fg-primary sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
             </div>
           </div>
@@ -695,24 +790,26 @@
               <div class="grid grid-cols-2 gap-2">
                 <button
                   type="button"
+                  aria-pressed={modalidad === 'normal'}
                   onclick={() => (modalidad = 'normal')}
                   class={[
-                    'pressable title-4 h-11 cursor-pointer rounded-xl border px-3',
+                    'title-4 h-11 cursor-pointer rounded-xl border px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                     modalidad === 'normal'
                       ? 'border-accent bg-accent/15 text-fg-primary'
-                      : 'border-border-subtle bg-elevated text-fg-secondary'
+                      : 'border-border-subtle bg-elevated text-fg-secondary hover:bg-hover'
                   ]}
                 >
                   Estándar (24 h)
                 </button>
                 <button
                   type="button"
+                  aria-pressed={modalidad === 'expres'}
                   onclick={() => (modalidad = 'expres')}
                   class={[
-                    'pressable title-4 h-11 cursor-pointer rounded-xl border px-3',
+                    'title-4 h-11 cursor-pointer rounded-xl border px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                     modalidad === 'expres'
                       ? 'border-accent bg-accent/15 text-fg-primary'
-                      : 'border-border-subtle bg-elevated text-fg-secondary'
+                      : 'border-border-subtle bg-elevated text-fg-secondary hover:bg-hover'
                   ]}
                 >
                   Exprés (+40%)
@@ -723,6 +820,11 @@
             <div class="flex flex-col gap-1.5">
               <label for="pos-weight" class="title-4 text-fg-primary">
                 Peso en balanza (kg)
+                {#if !hasWeightService}
+                  <span class="caption-5 font-normal text-fg-muted">
+                    (opcional)
+                  </span>
+                {/if}
               </label>
               <input
                 id="pos-weight"
@@ -730,13 +832,13 @@
                 step="0.1"
                 min="0.5"
                 bind:value={weightKg}
-                class="body-6 font-mono tabular-nums h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-fg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class="font-mono tabular-nums h-11 rounded-xl border border-border-subtle bg-elevated px-3.5 text-base text-fg-primary sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
             </div>
           </div>
 
           <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="title-4 text-fg-primary">Prendas y servicios</span>
               <span class="caption-5 text-fg-muted">
                 Se rellena automáticamente al subir fotos (editable)
@@ -755,7 +857,7 @@
                   ]}
                 >
                   <div class="flex min-w-0 flex-col">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                       <span class="body-5 truncate text-fg-primary">
                         {tariff.nombre}
                       </span>
@@ -768,26 +870,26 @@
                     </span>
                   </div>
 
-                  <div class="flex shrink-0 items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
                       onclick={() => updateItemQty(tariff.codigo, -1)}
                       aria-label={`Quitar ${tariff.nombre}`}
+                      class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-transparent text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <Minus size={14} />
-                    </Button>
-                    <span class="body-5 w-6 text-center font-mono tabular-nums">
+                    </button>
+                    <span class="body-5 min-w-8 px-1 text-center font-mono tabular-nums">
                       {qty}
                     </span>
-                    <Button
-                      variant="outline"
-                      size="icon"
+                    <button
+                      type="button"
                       onclick={() => updateItemQty(tariff.codigo, 1)}
                       aria-label={`Agregar ${tariff.nombre}`}
+                      class="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-transparent text-fg-primary hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <Plus size={14} />
-                    </Button>
+                    </button>
                   </div>
                 </div>
               {/each}
@@ -803,9 +905,14 @@
             ]}
           >
             <div class="flex flex-col gap-0.5">
-              <label for="pos-waiver-switch" class="title-4 cursor-pointer text-fg-primary">
-                Conformidad digital firmada por el cliente
-              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="pos-waiver-switch" class="title-4 cursor-pointer text-fg-primary">
+                  Conformidad digital firmada por el cliente
+                </label>
+                {#if requiresWaiver && !descargoAceptado}
+                  <Badge variant="warn">Requerida</Badge>
+                {/if}
+              </div>
               <span class="caption-5 text-fg-secondary">
                 Requerida cuando el pedido incluye prendas delicadas o manchas complejas.
               </span>
@@ -839,9 +946,11 @@
           </div>
 
           {#if formError}
-            <Alert tone="danger" title="Revisa el pedido">
-              {formError}
-            </Alert>
+            <div role="alert">
+              <Alert tone="danger" title="Revisa el pedido">
+                {formError}
+              </Alert>
+            </div>
           {/if}
 
           {#if registeredOrder}
