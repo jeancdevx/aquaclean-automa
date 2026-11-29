@@ -24,10 +24,17 @@ describe('core-api security and multitenant guards', () => {
 
     await expect(
       r2.createPresignedReadUrl('TEN-LAVA01', 'tenants/TEN-LAVA02/intake/a.jpg')
-    ).rejects.toThrow('no pertenece al tenant autenticado')
+    ).rejects.toThrow('no pertenece a la empresa autenticada')
+
+    await expect(
+      r2.createPresignedReadUrl(
+        'TEN-LAVA01',
+        'tenants/TEN-LAVA01/../TEN-LAVA02/intake/a.jpg'
+      )
+    ).rejects.toThrow('no es válida')
   })
 
-  it('rejects disallowed MIME types on presign', async () => {
+  it('rejects disallowed MIME types and mismatched extensions on presign', async () => {
     const config = new ConfigService({
       r2BucketName: 'aquaclean-media',
       r2Endpoint: 'https://demo.r2.cloudflarestorage.com',
@@ -44,6 +51,19 @@ describe('core-api security and multitenant guards', () => {
         'exe'
       )
     ).rejects.toThrow('Tipo de archivo no permitido')
+
+    const normalized = await r2.createPresignedUploadUrl(
+      'TEN-LAVA01',
+      'intake',
+      'image/jpeg',
+      'png'
+    )
+
+    expect(normalized.objectKey.endsWith('.jpg')).toBe(true)
+
+    await expect(
+      r2.createPresignedUploadUrl('TEN-LAVA01', '../other', 'image/jpeg', 'jpg')
+    ).rejects.toThrow('Etapa multimedia no válida')
   })
 
   it('blocks unauthorized roles in RolesGuard', () => {

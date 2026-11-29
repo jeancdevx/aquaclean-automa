@@ -6,20 +6,26 @@ import {
   S3Client
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { BadRequestException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  Injectable,
+  OnModuleDestroy
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 
-const ALLOWED_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'audio/webm',
-  'audio/mpeg',
-  'application/pdf'
-])
+const MIME_TO_EXTENSIONS: Record<string, string[]> = {
+  'image/jpeg': ['jpg', 'jpeg'],
+  'image/png': ['png'],
+  'image/webp': ['webp'],
+  'audio/webm': ['webm'],
+  'audio/mpeg': ['mp3'],
+  'application/pdf': ['pdf']
+}
+
+const ALLOWED_STAGES = new Set(['intake', 'qc', 'incidencia', 'chat'])
 
 @Injectable()
-export class R2StorageService {
+export class R2StorageService implements OnModuleDestroy {
   private readonly client: S3Client
 
   private readonly bucket: string
@@ -37,6 +43,10 @@ export class R2StorageService {
     })
   }
 
+  onModuleDestroy(): void {
+    this.client.destroy()
+  }
+
   buildTenantKey(tenantId: string, stage: string, ext: string): string {
     const safeStage = stage.replace(/[^a-z0-9_-]/gi, '').toLowerCase()
     const safeExt = ext.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'bin'
@@ -50,13 +60,24 @@ export class R2StorageService {
     mimeType: string,
     ext: string
   ): Promise<{ objectKey: string; uploadUrl: string; expiresIn: number }> {
-    if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+    const allowedExts = MIME_TO_EXTENSIONS[mimeType]
+
+    if (!allowedExts) {
       throw new BadRequestException(
         `Tipo de archivo no permitido: ${mimeType}.`
       )
     }
 
-    const objectKey = this.buildTenantKey(tenantId, stage, ext)
+    const safeStage = stage.toLowerCase()
+
+    if (!ALLOWED_STAGES.has(safeStage)) {
+      throw new BadRequestException(`Etapa multimedia no válida: ${stage}.`)
+    }
+
+    const safeExt = ext.replace(/[^a-z0-9]/gi, '').toLowerCase()
+    const resolvedExt = allowedExts.includes(safeExt) ? safeExt : allowedExts[0]
+
+    const objectKey = this.buildTenantKey(tenantId, safeStage, resolvedExt)
     const command = new PutObjectCommand({
       Bucket: this.bucket,
       Key: objectKey,
@@ -72,9 +93,18 @@ export class R2StorageService {
     tenantId: string,
     objectKey: string
   ): Promise<string> {
-    if (!objectKey.startsWith(`tenants/${tenantId}/`)) {
+    const safeKeyPattern = new RegExp(
+      `^tenants/${tenantId}/(intake|qc|incidencia|chat)/[a-zA-Z0-9._-]+\\.[a-z0-9]{1,8}$`
+    )
+
+    if (
+      objectKey.includes('..') ||
+      objectKey.includes('\\') ||
+      objectKey.includes('%') ||
+      !safeKeyPattern.test(objectKey)
+    ) {
       throw new BadRequestException(
-        'El objeto solicitado no pertenece al tenant autenticado.'
+        'La ruta del objeto solicitado no es válida o no pertenece a la empresa autenticada.'
       )
     }
 
