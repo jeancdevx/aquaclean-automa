@@ -4,9 +4,13 @@
 .husky
 **/node_modules
 **/dist
+**/*.tsbuildinfo
 **/.astro
 **/.svelte-kit
 **/__pycache__
 **/*.pyc
 automatizacion-proyecto
 docs
+
+**/.venv
+**/*.egg-info
