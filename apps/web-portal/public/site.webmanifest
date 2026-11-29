@@ -1,0 +1,22 @@
+{
+  "name": "AquaClean Automa",
+  "short_name": "AquaClean",
+  "description": "Plataforma multitenant de automatización inteligente para lavandería comercial al detalle",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/brand/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

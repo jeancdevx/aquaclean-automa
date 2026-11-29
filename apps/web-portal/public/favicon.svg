@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    .bg { fill: #0A0A0A; }
+    .fg { fill: #FFFFFF; }
+    .accent { fill: #2E7CF6; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #0A0A0A; }
+      .fg { fill: #FFFFFF; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="14"/>
+  <g transform="translate(6, 6) scale(0.8125)">
+    <path class="fg" d="M26.5 9H36.8L18.4 55L13 44.5L26.5 9Z"/>
+    <path class="fg" d="M36.8 9L51 44.5L45.6 55L39.8 41.2L32.8 23.5L36.8 9Z"/>
+    <path class="accent" d="M34.2 15.8L38.2 25.4L34.6 31.8L31.4 23.8L34.2 15.8Z"/>
+    <path class="fg" d="M23.5 41.5C25.3 45.4 28.4 47.4 32 47.4C35.8 47.4 38.9 45.2 40.5 41.5L44.2 49.5H20.8L23.5 41.5Z"/>
+  </g>
+</svg>
