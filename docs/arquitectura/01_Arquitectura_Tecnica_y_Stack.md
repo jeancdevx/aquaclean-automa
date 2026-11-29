@@ -22,7 +22,7 @@
 
 ## 2. Vista de Componentes (Lógica — Independiente del Proveedor, Regla S12)
 
-> Muestra qué piezas desplegables existen, qué interfaces proveen/requieren y dónde se aplican los límites de confianza y `tenant_id`.
+> Muestra qué piezas desplegables existen, qué interfaces proveen/requieren y dónde se aplican los límites de confianza y `tenant_id`. Diagrama vectorial exportado en alta resolución: [`02_diagrama_componentes_uml.png`](file:///home/jeancdevx/dev/aquaclean-automa/docs/arquitectura/figuras/02_diagrama_componentes_uml.png) ([SVG](file:///home/jeancdevx/dev/aquaclean-automa/docs/arquitectura/figuras/02_diagrama_componentes_uml.svg)). Diagrama oficial de referencia en **AWS Multitenant (`us-east-1`)**: [`01_arquitectura_aws_multitenant.png`](file:///home/jeancdevx/dev/aquaclean-automa/docs/arquitectura/figuras/01_arquitectura_aws_multitenant.png) ([SVG](file:///home/jeancdevx/dev/aquaclean-automa/docs/arquitectura/figuras/01_arquitectura_aws_multitenant.svg)).
 
 ```mermaid
 flowchart LR
@@ -87,23 +87,23 @@ flowchart TD
         subgraph NET_EDGE["Red Docker: edge_net (Exposición controlada al host)"]
             C_WEB["web-portal\nastro + svelte5 (Node 22)\n:4321"]
             C_API["core-api\nnestjs (Node 22)\n:3000"]
-            C_N8N["n8n-engine\nn8nio/n8n:latest\n:5678"]
+            C_N8N["n8n-engine\nn8nio/n8n:2.50.3\n:5678"]
             C_GRAF["grafana\ngrafana/grafana:11\n:3001"]
         end
 
         subgraph NET_INT["Red Docker: internal_net (Sin exposición directa a Internet)"]
-            C_AI["agent-runtime\npython:3.12-slim\nFastAPI + LangGraph + DeepAgents\n:8000"]
-            C_MCP["mcp-server\npython:3.12-slim\nFastMCP (HTTP)\n:8001"]
-            C_PG[("postgres-pgvector\npgvector/pgvector:pg16\nRLS + RAG + Checkpointer\n:5432")]
-            C_RED[("redis\nredis:7-alpine\n:6379")]
+            C_AI["agent-runtime\npython:3.12.16-slim-bookworm\nFastAPI + LangGraph + DeepAgents\n:8000"]
+            C_MCP["mcp-server\npython:3.12.16-slim-bookworm\nFastMCP (HTTP)\n:8001"]
+            C_PG[("postgres-pgvector\npgvector/pgvector:0.8.7-pg16-bookworm\nRLS + RAG + Checkpointer\n:5432")]
+            C_RED[("redis\nredis:7.4.12-alpine3.22\n:6379")]
             C_MINIO[("minio (perfil offline)\nminio/minio\n:9000 / :9001")]
         end
 
-        subgraph NET_OBS["Red Docker: obs_net (Telemetría)"]
+        subgraph NET_OBS["Red Docker: obs_net (Telemetría + scraping en internal_net)"]
             C_OTEL["otel-collector\notel/opentelemetry-collector-contrib\n:4317 (gRPC) / :4318 (HTTP)"]
-            C_PROM["prometheus\nprom/prometheus\n:9090"]
-            C_LOKI["loki\ngrafana/loki\n:3100"]
-            C_TEMPO["tempo\ngrafana/tempo\n:3200"]
+            C_PROM["prometheus\nprom/prometheus\n127.0.0.1:9090 (obs_net + internal_net)"]
+            C_LOKI["loki\ngrafana/loki\n127.0.0.1:3100"]
+            C_TEMPO["tempo\ngrafana/tempo\n127.0.0.1:3200"]
         end
     end
 
@@ -145,23 +145,35 @@ flowchart TD
 
 | Contenedor | Imagen Base | Puerto Host | Memoria Límite Sugerida | Salud (`healthcheck`) | Rol en el TO-BE |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `web-portal` | `node:22-alpine` (build Astro+Svelte) | `4321` | `512 MB` | `GET /health` | Interfaz web multimodal estilo ChatGPT, POS mostrador, Planta QR y panel Admin HITL |
-| `core-api` | `node:22-alpine` (NestJS) | `3000` | `512 MB` | `GET /api/v1/health` | Auth JWT (`tenant_id`), RBAC, POS, tarifas DMN, QR, pagos, DLQ UI y proxy SSE |
-| `agent-runtime` | `python:3.12-slim` | `8000` | `1 GB` | `GET /health` | Orquestador LangGraph, Agente Textil Multimodal, `decide()`, Chat y Deep Agent |
-| `mcp-server` | `python:3.12-slim` | `8001` | `512 MB` | `GET /health` | Servidor FastMCP (`Resources` solo lectura + `Tools` con testigo 1-uso) |
-| `n8n-engine` | `n8nio/n8n:latest` | `5678` | `768 MB` | `GET /healthz` | Subproceso E2 (`POST /webhook/v1/ordenes-detalle`), DLQ, timers `24h/72h/30d`, SLA 80% |
-| `postgres-pgvector` | `pgvector/pgvector:pg16` | `5432` | `1 GB` | `pg_isready` | BD operativa RLS, `UNIQUE(tenant_id, idempotency_key)`, `pgvector`, `PostgresSaver`, DLQ |
-| `redis` | `redis:7-alpine` | `6379` | `256 MB` | `redis-cli ping` | Rate limit por tenant, circuit breaker E2 y estado efímero |
-| `otel-collector` | `otel/opentelemetry-collector-contrib` | `4317`/`4318` | `256 MB` | `/health` | Recolección unificada de trazas, métricas y logs |
-| `prometheus` | `prom/prometheus:latest` | `9090` | `384 MB` | `/-/ready` | Almacén de series temporales (latencia, tasa de fallo, tokens/tenant, Brier/ECE) |
-| `loki` | `grafana/loki:3.1.0` | `3100` | `384 MB` | `/ready` | Agregación de logs JSON estructurados con etiqueta `tenant_id` |
-| `tempo` | `grafana/tempo:2.6.0` | `3200` | `384 MB` | `/ready` | Trazas distribuidas end-to-end por `trace_id` |
-| `grafana` | `grafana/grafana:11.2.0` | `3001` | `384 MB` | `/api/health` | Dashboards pre-aprovisionados: Operación E2, Multiagentes, FinOps y Calibración HITL |
-| `minio` *(opcional)* | `minio/minio:latest` | `9000`/`9001` | `256 MB` | `/minio/health/live` | Perfil `--profile offline` como sustituto local 100% compatible de Cloudflare R2 |
+| `web-portal` | `node:22.23.5-alpine3.24` (build Astro+Svelte) | `4321` | `512 MB` | `GET /` | Landing SaaS, login JWT (`/login`), Chat multimodal, POS mostrador, Planta QR y panel Admin HITL |
+| `core-api` | `node:22.23.5-alpine3.24` (NestJS) | `3000` | `512 MB` | `GET /api/v1/health` (probe BD) | Auth JWT (`tenant_id`), RBAC + anti-BOLA, POS, tarifas DMN, QR, R2 presign, DLQ UI y proxy SSE |
+| `agent-runtime` | `python:3.12.16-slim-bookworm` | `127.0.0.1:8000` | `1 GB` | `GET /health` | Orquestador LangGraph (`PostgresSaver`), Triaje Visión (`Gemini 2.5 Flash`), Chat y Deep Agent (`Pro`) |
+| `mcp-server` | `python:3.12.16-slim-bookworm` | `127.0.0.1:8001` | `512 MB` | `GET /health` | Servidor FastMCP (`Resources` solo lectura + `Tools` atómicas con testigo 1-uso) |
+| `n8n-engine` | `n8nio/n8n:2.50.3` | `5678` | `768 MB` | `GET /healthz` | 3 flujos: E2 (`ordenes-detalle`), consulta DLQ (`dlq`) y avisos/timers `0m/24h/72h/30d` + SLA 80% |
+| `postgres-pgvector` | `pgvector/pgvector:0.8.7-pg16-bookworm` | `5432` | `1 GB` | `pg_isready` | BD operativa RLS, `UNIQUE(tenant_id, idempotency_key)`, `pgvector`, `PostgresSaver`, DLQ |
+| `redis` | `redis:7.4.12-alpine3.22` | `6379` | `256 MB` | `redis-cli ping` | Rate limit por tenant, circuit breaker E2 y estado efímero |
+| `otel-collector` | `otel/opentelemetry-collector-contrib:0.166.0` | `4317`/`4318` | `256 MB` | `/health` | Recolección unificada de trazas, métricas y logs |
+| `prometheus` | `prom/prometheus:v2.55.1` | `9090` | `384 MB` | `/-/ready` | Almacén de series temporales (latencia, tasa de fallo, tokens/tenant, Brier/ECE) |
+| `loki` | `grafana/loki:3.7.11` | `3100` | `384 MB` | `/ready` | Agregación de logs JSON estructurados con etiqueta `tenant_id` |
+| `tempo` | `grafana/tempo:2.10.9` | `3200` | `384 MB` | `/ready` | Trazas distribuidas end-to-end por `trace_id` |
+| `grafana` | `grafana/grafana:11.6.16` | `3001` | `384 MB` | `/api/health` | Dashboards pre-aprovisionados: Operación E2, Multiagentes, FinOps y Calibración HITL |
+| `minio` *(opcional)* | `MinIO RELEASE.2025-10-15T17-29-55Z (compilación local)` | `9000`/`9001` | `256 MB` | `/minio/health/live` | Perfil `--profile offline` como sustituto local 100% compatible de Cloudflare R2 |
 
 > **Consumo total estimado en local:** ~`5,5 GB` de RAM (con perfil básico sin observabilidad: ~`3,8 GB`; mediante perfiles Docker Compose `--profile obs` se puede encender/apagar el bloque Grafana/Loki/Tempo cuando el equipo desarrolle en laptops con 8 GB de RAM).
 
 ---
+
+### 4.1 Versiones y reproducibilidad
+
+Las dependencias directas de pnpm usan versiones exactas y `pnpm-lock.yaml` fija las transitivas. `pnpm-workspace.yaml` activa `saveExact` y autoriza únicamente los scripts de instalación necesarios para Prisma, esbuild y sharp. `packageManager` fija pnpm 10.34.9; `.node-version`, Docker y CI usan Node 22.23.5. OpenSSL queda fijado a 3.5.9-r1.
+
+Cada servicio Python declara dependencias con `==` y conserva su propio `uv.lock`, incluidos los extras de desarrollo. Docker y CI instalan con `uv==0.13.10` y `--frozen`; Python 3.12.16 queda fijado en `.python-version`, Docker y CI. `requires-python` expresa compatibilidad del paquete, no una dependencia flotante.
+
+Las imágenes externas de Compose y las bases de los Dockerfiles incluyen versión y digest SHA-256. Las acciones de GitHub se fijan por SHA completo y el runner usa Ubuntu 24.04; la imagen del runner hospedado puede recibir actualizaciones de GitHub.
+
+MinIO se compila mediante `infra/minio/Dockerfile` desde el commit oficial `9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a`, correspondiente a [RELEASE.2025-10-15T17-29-55Z](https://github.com/minio/minio/releases/tag/RELEASE.2025-10-15T17-29-55Z). El archivo fuente se verifica por SHA-256 y `go build -mod=readonly` conserva las dependencias del `go.mod`/`go.sum` originales. Esta compilación sustituye las imágenes oficiales que no pudieron descargarse de Docker Hub y Quay. La primera compilación necesita acceso a Internet, igual que la descarga de las demás imágenes; la ejecución local sigue usando el perfil `offline`.
+
+La actualización conserva las líneas mayores existentes para reducir cambios de comportamiento: Astro 5, NestJS 11, Prisma 6, Svelte 5, Tailwind 4, PostgreSQL 16, Redis 7, Prometheus 2, Tempo 2 y Grafana 11. n8n se actualiza desde la versión local 2.49.7 a 2.50.3. Las migraciones a líneas mayores requieren revisar sus guías, por ejemplo [Prisma 7](https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7) y [Astro 6](https://docs.astro.build/en/guides/upgrade-to/v6/).
 
 ## 5. Ruta de Migración Directa: Docker Local → Producción AWS (Sesión 12)
 
