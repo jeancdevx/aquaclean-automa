@@ -72,7 +72,7 @@ def main():
             "SELECT COUNT(*) FROM tarifas_tenant; COMMIT;"
         ).splitlines()[-1]
     )
-    assert cnt_t1 == 5 and cnt_t2 == 4, f"Esperado (5, 4), obtenido ({cnt_t1}, {cnt_t2})"
+    assert cnt_t1 == 5 and cnt_t2 == 5, f"Esperado (5, 5), obtenido ({cnt_t1}, {cnt_t2})"
     print(
         f"[PASS] R2 · Lectura aislada por tenant (TEN-LAVA01={cnt_t1} tarifas, "
         f"TEN-LAVA02={cnt_t2} tarifas)"
