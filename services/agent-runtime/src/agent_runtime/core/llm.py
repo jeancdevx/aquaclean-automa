@@ -3,7 +3,7 @@ import logging
 import re
 from typing import Any
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from agent_runtime.core.config import settings
@@ -21,13 +21,32 @@ def _extract_tokens(response: Any) -> int:
     return int(inp) + int(out)
 
 
+def _build_history_messages(history: list[dict[str, Any]] | None) -> list[BaseMessage]:
+    if not history:
+        return []
+    result: list[BaseMessage] = []
+    for item in history[-8:]:
+        role = item.get("role")
+        content = str(item.get("content") or "").strip()
+        if not content:
+            continue
+        if role == "assistant":
+            result.append(AIMessage(content=content))
+        elif role == "user":
+            result.append(HumanMessage(content=content))
+    return result
+
+
 def invoke_gemini(
     *,
     system_prompt: str,
     user_prompt: str,
     model_name: str | None = None,
     media_urls: list[str] | None = None,
+    history: list[dict[str, Any]] | None = None,
     temperature: float = 0.1,
+    timeout: float = 14.0,
+    max_retries: int = 0,
 ) -> tuple[str | None, int]:
     """Invokes Gemini via LangChain when GOOGLE_API_KEY is configured; returns (text, tokens)."""
     api_key = settings.google_api_key.strip()
@@ -46,6 +65,12 @@ def invoke_gemini(
             {"type": "image_url", "image_url": {"url": url}} for url in valid_urls[:3]
         ]
 
+    messages: list[BaseMessage] = [
+        SystemMessage(content=system_prompt),
+        *_build_history_messages(history),
+        HumanMessage(content=content),
+    ]
+
     for candidate in candidates:
         try:
             llm = ChatGoogleGenerativeAI(
@@ -53,12 +78,10 @@ def invoke_gemini(
                 google_api_key=api_key,
                 temperature=temperature,
                 transport="rest",
-                timeout=18,
-                max_retries=1,
+                timeout=timeout,
+                max_retries=max_retries,
             )
-            response = llm.invoke(
-                [SystemMessage(content=system_prompt), HumanMessage(content=content)]
-            )
+            response = llm.invoke(messages)
             raw_text = response.content
             if isinstance(raw_text, list):
                 text = " ".join(
