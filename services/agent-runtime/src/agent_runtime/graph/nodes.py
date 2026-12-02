@@ -39,7 +39,62 @@ INCIDENT_KEYWORDS = (
     "compensación",
     "marca térmica",
 )
-CHANGE_KEYWORDS = ("reprogramar", "cambiar fecha", "cambiar la entrega", "mover recojo", "cancelar")
+CHANGE_KEYWORDS = (
+    "reprogramar",
+    "cambiar fecha",
+    "cambiar la entrega",
+    "cambiar horario",
+    "cambiar el recojo",
+    "mover recojo",
+    "cancelar pedido",
+    "cancelar mi pedido",
+    "cancelar orden",
+    "anular pedido",
+    "anular orden",
+)
+
+GREETING_PATTERNS = (
+    "hola",
+    "buenos dias",
+    "buenos días",
+    "buenas tardes",
+    "buenas noches",
+    "que tal",
+    "qué tal",
+    "hey",
+    "saludos",
+)
+
+CAPABILITIES_PATTERNS = (
+    "que te puedo consultar",
+    "qué te puedo consultar",
+    "que puedes hacer",
+    "qué puedes hacer",
+    "como me puedes ayudar",
+    "cómo me puedes ayudar",
+    "en que me puedes ayudar",
+    "en qué me puedes ayudar",
+    "que haces",
+    "qué haces",
+    "ayuda",
+    "opciones",
+)
+
+NEW_ORDER_PATTERNS = (
+    "nuevo pedido",
+    "hacer un pedido",
+    "crear pedido",
+    "crear un pedido",
+    "registrar pedido",
+    "registrar un pedido",
+    "quiero lavar",
+    "dejar ropa",
+    "traer ropa",
+    "enviar ropa",
+    "solicitar servicio",
+    "como hago un pedido",
+    "cómo hago un pedido",
+)
 
 
 def classify_hitl_zone(confianza_p: float, tau_auto: float, tau_rev: float) -> str:
@@ -48,6 +103,49 @@ def classify_hitl_zone(confianza_p: float, tau_auto: float, tau_rev: float) -> s
     if confianza_p >= tau_rev:
         return "revision_mostrador"
     return "escalar_admin"
+
+
+def _query_tenant_profile(tenant_id: str, sucursal_id: str) -> dict[str, Any] | None:
+    try:
+        with (
+            psycopg.connect(settings.database_url, row_factory=dict_row, connect_timeout=3) as conn,
+            conn.transaction(),
+        ):
+            conn.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant_id,))
+            return conn.execute(
+                """
+                SELECT t.nombre_comercial, t.moneda, t.config_sla_recordatorios,
+                       s.nombre AS sucursal_nombre, s.direccion, s.telefono
+                FROM tenants t
+                LEFT JOIN sucursales s
+                  ON s.tenant_id = t.tenant_id AND s.sucursal_id = %s
+                WHERE t.tenant_id = %s
+                """,
+                (sucursal_id, tenant_id),
+            ).fetchone()
+    except Exception:
+        return None
+
+
+def _query_tenant_tariffs(tenant_id: str) -> list[dict[str, Any]]:
+    try:
+        with (
+            psycopg.connect(settings.database_url, row_factory=dict_row, connect_timeout=3) as conn,
+            conn.transaction(),
+        ):
+            conn.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant_id,))
+            return conn.execute(
+                """
+                SELECT servicio_codigo, nombre_servicio, unidad,
+                       precio_unitario::float AS precio_unitario,
+                       recargo_expres_pct::float AS recargo_expres_pct
+                FROM tarifas_tenant
+                WHERE activo = TRUE
+                ORDER BY precio_unitario ASC
+                """
+            ).fetchall()
+    except Exception:
+        return []
 
 
 def _query_tenant_order(tenant_id: str, order_code: str) -> dict[str, Any] | None:
@@ -59,15 +157,72 @@ def _query_tenant_order(tenant_id: str, order_code: str) -> dict[str, Any] | Non
             conn.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant_id,))
             return conn.execute(
                 """
-                    SELECT numero_orden, estado, modalidad, cantidad_prendas,
-                           total_monto::float, saldo_monto::float, fecha_prometida_sla::text
-                    FROM ordenes
-                    WHERE numero_orden = %s
-                    """,
+                SELECT numero_orden, estado, modalidad, cantidad_prendas,
+                       total_monto::float, saldo_monto::float, fecha_prometida_sla::text
+                FROM ordenes
+                WHERE numero_orden = %s
+                """,
                 (order_code,),
             ).fetchone()
     except Exception:
         return None
+
+
+def _query_tenant_active_orders(tenant_id: str, limit: int = 6) -> list[dict[str, Any]]:
+    try:
+        with (
+            psycopg.connect(settings.database_url, row_factory=dict_row, connect_timeout=3) as conn,
+            conn.transaction(),
+        ):
+            conn.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant_id,))
+            return conn.execute(
+                """
+                SELECT numero_orden, cliente_nombre, estado, modalidad, cantidad_prendas,
+                       saldo_monto::float AS saldo_monto, fecha_prometida_sla::text
+                FROM ordenes
+                WHERE estado NOT IN (
+                    'ENTREGADA', 'ANULADA', 'CERRADA_ABANDONO', 'CERRADA_INCIDENCIA'
+                )
+                ORDER BY created_at DESC
+                LIMIT %s
+                """,
+                (limit,),
+            ).fetchall()
+    except Exception:
+        return []
+
+
+def _recent_history(estado: EstadoLavanderia) -> list[dict[str, Any]]:
+    msgs = estado.get("mensajes", [])
+    if len(msgs) <= 1:
+        return []
+    cleaned: list[dict[str, Any]] = []
+    for msg in msgs[:-1]:
+        content = str(msg.get("content") or "")
+        match = re.search(r"<entrada_usuario>\s*([\s\S]*?)\s*</entrada_usuario>", content)
+        cleaned.append({"role": msg.get("role"), "content": match.group(1) if match else content})
+    return cleaned
+
+
+def _extract_llm_reply(
+    raw_text: str | None, primary_key: str = "respuesta"
+) -> tuple[str | None, dict[str, Any] | None]:
+    if not raw_text:
+        return None, None
+    parsed = parse_json_object(raw_text)
+    if parsed:
+        candidate = (
+            parsed.get(primary_key)
+            or parsed.get("respuesta")
+            or parsed.get("mensaje_usuario")
+            or parsed.get("mensaje")
+        )
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip(), parsed
+    stripped = raw_text.strip()
+    if stripped.startswith("{") and stripped.endswith("}"):
+        return None, parsed
+    return stripped or None, parsed
 
 
 def _query_tenant_rag(tenant_id: str, query_text: str) -> list[dict[str, Any]]:
@@ -137,10 +292,38 @@ def orquestador_router(estado: EstadoLavanderia) -> dict[str, Any]:
     ):
         return {}
 
+    has_media = bool(estado.get("media_keys_r2") or estado.get("media_urls"))
+    has_risk_signal = (
+        has_media
+        or any(k in text for k in INCIDENT_KEYWORDS)
+        or any(k in text for k in CHANGE_KEYWORDS)
+        or any(k in text for k in (*DELICATE_KEYWORDS, *STAIN_KEYWORDS))
+    )
+    if not has_risk_signal and any(
+        k in text
+        for k in (
+            *GREETING_PATTERNS,
+            *CAPABILITIES_PATTERNS,
+            *NEW_ORDER_PATTERNS,
+            "tarifa",
+            "precio",
+            "horario",
+            "cuanto cuesta",
+            "cuánto cuesta",
+        )
+    ):
+        return {
+            "intencion": "consulta_chat",
+            "tokens_consumidos": estado.get("tokens_consumidos", 0),
+            "tokens_turno_actual": estado.get("tokens_turno_actual", 0),
+        }
+
     llm_raw, delta_tokens = invoke_gemini(
         system_prompt=system_prompt,
         user_prompt=wrap_untrusted_input(raw_text),
         model_name=settings.model_router_name,
+        timeout=7.0,
+        max_retries=0,
     )
     parsed = parse_json_object(llm_raw)
     valid_routes = {
@@ -242,57 +425,198 @@ def capa_decision_decide(estado: EstadoLavanderia) -> dict[str, Any]:
     tau_rev = estado.get("tau_rev", settings.tau_rev_default)
     ruta = classify_hitl_zone(decision["confianza_p"], tau_auto, tau_rev)
     decision["ruta_hitl"] = ruta
+    descargo_note = (
+        " Se requiere conformidad digital firmada antes del ingreso a planta."
+        if decision["requiere_descargo"]
+        else ""
+    )
+    reply = (
+        f"Evaluación textil completada (riesgo {decision['riesgo_textil']}, "
+        f"confianza {round(decision['confianza_p'] * 100)}%). "
+        f"{decision['justificacion']}{descargo_note}"
+    )
     return {
         "decision_s1": decision,
         "pendiente_aprobacion_hitl": ruta != "auto",
+        "mensajes": [{"role": "assistant", "content": reply}],
         "resultado_final": {
             "ok": True,
             "tenant_id": estado["tenant_id"],
+            "intencion": "triaje_multimodal",
             "ruta_hitl": ruta,
             "decision": decision,
+            "reply": reply,
         },
     }
 
 
-def agente_atencion_chat(estado: EstadoLavanderia) -> dict[str, Any]:
-    system_prompt = render_system_prompt("atencion_chat", **_prompt_ctx(estado))
-    text = estado.get("entrada_actual", "")
-    order_match = re.search(r"ORD-\d{2}-\d{4}", text.upper())
-    order_row = (
-        _query_tenant_order(estado["tenant_id"], order_match.group(0)) if order_match else None
-    )
-    rag_block = wrap_rag_context(_query_tenant_rag(estado["tenant_id"], text))
-    order_ctx = f"\n<orden_verificada>{order_row}</orden_verificada>" if order_row else ""
+def _build_chat_fallback_reply(
+    *,
+    text: str,
+    user_role: str,
+    profile: dict[str, Any] | None,
+    tariffs: list[dict[str, Any]],
+    order_row: dict[str, Any] | None,
+    order_code: str | None,
+    active_orders: list[dict[str, Any]],
+) -> str:
+    lower = text.lower().strip()
+    tenant_name = (profile or {}).get("nombre_comercial") or "nuestra lavandería"
+    sucursal_name = (profile or {}).get("sucursal_nombre") or "mostrador principal"
+    sla = (profile or {}).get("config_sla_recordatorios") or {}
+    sla_normal = sla.get("sla_normal_horas", 24)
+    sla_expres = sla.get("sla_expres_horas", 6)
+    recargo = sla.get("recargo_expres_pct", 40)
 
-    llm_reply, delta_tokens = invoke_gemini(
-        system_prompt=f"{system_prompt}\n\n{rag_block}{order_ctx}",
-        user_prompt=wrap_untrusted_input(text),
-        model_name=settings.model_router_name,
-        media_urls=estado.get("media_urls", []),
-    )
-
-    if llm_reply:
-        reply = llm_reply
-    elif order_row:
-        reply = (
+    if order_row:
+        return (
             f"Tu pedido {order_row['numero_orden']} se encuentra en estado {order_row['estado']} "
             f"({order_row['cantidad_prendas']} prendas, "
             f"saldo pendiente S/ {order_row['saldo_monto']:.2f})."
         )
-    elif order_match:
-        reply = (
-            f"No encontré el pedido {order_match.group(0)} en los registros de esta sucursal. "
+    if order_code:
+        return (
+            f"No encontré el pedido {order_code} en los registros de {tenant_name}. "
             "Verifica el código en tu comprobante de recepción."
         )
-    else:
-        reply = (
-            "Puedo ayudarte a consultar el estado de tu pedido (indícame el código de ticket), "
-            "revisar precios o preparar una reprogramación con confirmación."
+    if any(p in lower for p in NEW_ORDER_PATTERNS):
+        if user_role == "CLIENT":
+            return (
+                f"Con gusto te ayudo a preparar un nuevo pedido en {tenant_name}. "
+                f"Los pedidos se reciben en {sucursal_name} con modalidad Normal ({sla_normal}h) "
+                f"o Exprés ({sla_expres}h, +{recargo}%). "
+                "Cuéntame qué prendas o cuántos kilos deseas lavar para darte un presupuesto "
+                "estimado ahora mismo, o adjunta una foto si alguna prenda es delicada "
+                "o tiene manchas."
+            )
+        return (
+            f"Para registrar un nuevo pedido en {tenant_name}, ingresa a Recepción y caja (/pos) "
+            "donde el tarifario y el triaje fotográfico se registran en el sistema. "
+            "Si necesitas preevaluar una prenda delicada o consultar precios antes de ingresarla, "
+            "puedes hacerlo aquí mismo."
         )
+    if any(p in lower for p in CAPABILITIES_PATTERNS):
+        return (
+            f"Soy el asistente de {tenant_name}. Puedes consultarme sobre:\n"
+            "• Nuevos pedidos y cotizaciones estimadas según tus prendas o kilos\n"
+            "• Tarifas vigentes, modalidades (Normal y Exprés) y horarios de atención\n"
+            "• Estado y saldo de un pedido (indicándome el código ORD-AA-####)\n"
+            "• Evaluación de prendas delicadas o manchas (puedes adjuntar una foto)\n"
+            "• Reprogramación o anulación de entregas (con confirmación segura en dos pasos)\n"
+            "• Reporte de incidencias o reclamos sobre un pedido"
+        )
+    if any(p in lower for p in GREETING_PATTERNS) and len(lower.split()) <= 6:
+        return (
+            f"¡Hola! Bienvenido al asistente de {tenant_name}. "
+            "¿En qué te puedo ayudar hoy? Puedes cotizar un nuevo pedido, consultar tarifas, "
+            "revisar el estado de una orden o enviarme la foto de una prenda."
+        )
+    if any(k in lower for k in ("tarifa", "precio", "cuánto cuesta", "cuanto cuesta", "costo")):
+        if tariffs:
+            lines = "\n".join(
+                f"• {t['nombre_servicio']}: S/ {t['precio_unitario']:.2f} / {t['unidad']}"
+                for t in tariffs
+            )
+            return (
+                f"Estas son las tarifas vigentes en {tenant_name} "
+                f"(modalidad exprés +{recargo}%):\n{lines}"
+            )
+        return (
+            f"Ofrecemos lavado al peso, planchado por unidad, lavado en seco y desmanchado "
+            f"en {tenant_name}. Dime qué prendas necesitas lavar para orientarte mejor."
+        )
+    if active_orders and user_role != "CLIENT":
+        lines = "\n".join(
+            f"• {o['numero_orden']} ({o['cliente_nombre']}): {o['estado']} "
+            f"· Saldo S/ {o['saldo_monto']:.2f}"
+            for o in active_orders
+        )
+        return f"Pedidos activos en {tenant_name}:\n{lines}"
+    return (
+        f"Estoy aquí para ayudarte en {tenant_name}. Cuéntame si deseas cotizar un nuevo pedido, "
+        "consultar precios y plazos, revisar el estado de una orden (con código ORD-AA-####) "
+        "o evaluar una prenda delicada con fotografía."
+    )
+
+
+def agente_atencion_chat(estado: EstadoLavanderia) -> dict[str, Any]:
+    system_prompt = render_system_prompt("atencion_chat", **_prompt_ctx(estado))
+    tenant_id = estado["tenant_id"]
+    sucursal_id = estado.get("sucursal_id", "SUC-01")
+    user_role = estado.get("user_role", "CLIENT")
+    text = estado.get("entrada_actual", "")
+    lower = text.lower()
+
+    order_match = re.search(r"ORD-\d{2}-\d{4}", text.upper())
+    order_code = order_match.group(0) if order_match else None
+    order_row = _query_tenant_order(tenant_id, order_code) if order_code else None
+    profile = _query_tenant_profile(tenant_id, sucursal_id)
+    tariffs = _query_tenant_tariffs(tenant_id)
+
+    asks_active_list = any(
+        phrase in lower
+        for phrase in (
+            "pedidos activos",
+            "qué pedidos",
+            "que pedidos",
+            "listar pedidos",
+            "lista de pedidos",
+            "órdenes activas",
+            "ordenes activas",
+        )
+    )
+    active_orders = (
+        _query_tenant_active_orders(tenant_id) if asks_active_list and user_role != "CLIENT" else []
+    )
+    rag_block = wrap_rag_context(_query_tenant_rag(tenant_id, text))
+
+    context_blocks = [rag_block]
+    if profile:
+        context_blocks.append(f"<tenant_info>{profile}</tenant_info>")
+    if tariffs:
+        context_blocks.append(f"<tarifario_tenant>{tariffs}</tarifario_tenant>")
+    if order_row:
+        context_blocks.append(f"<orden_verificada>{order_row}</orden_verificada>")
+    elif order_code:
+        context_blocks.append(
+            f"<orden_verificada>No existe la orden {order_code} en {tenant_id}</orden_verificada>"
+        )
+    if active_orders:
+        context_blocks.append(f"<ordenes_activas>{active_orders}</ordenes_activas>")
+
+    llm_raw, delta_tokens = invoke_gemini(
+        system_prompt=f"{system_prompt}\n\n" + "\n".join(context_blocks),
+        user_prompt=wrap_untrusted_input(text),
+        model_name=settings.model_router_name,
+        media_urls=estado.get("media_urls", []),
+        history=_recent_history(estado),
+        temperature=0.25,
+    )
+    llm_reply, parsed_meta = _extract_llm_reply(llm_raw, primary_key="respuesta")
+
+    reply = llm_reply or _build_chat_fallback_reply(
+        text=text,
+        user_role=user_role,
+        profile=profile,
+        tariffs=tariffs,
+        order_row=order_row,
+        order_code=order_code,
+        active_orders=active_orders,
+    )
+
+    result_payload: dict[str, Any] = {
+        "ok": True,
+        "reply": reply,
+        "intencion": "consulta_chat",
+    }
+    if parsed_meta and isinstance(parsed_meta.get("fuentes_usadas"), list):
+        result_payload["fuentes_usadas"] = parsed_meta["fuentes_usadas"]
+    if order_row:
+        result_payload["order"] = order_row
 
     return {
         "mensajes": [{"role": "assistant", "content": reply}],
-        "resultado_final": {"ok": True, "reply": reply, "intencion": "consulta_chat"},
+        "resultado_final": result_payload,
         "tokens_consumidos": estado.get("tokens_consumidos", 0) + delta_tokens,
         "tokens_turno_actual": estado.get("tokens_turno_actual", 0) + delta_tokens,
     }
@@ -300,24 +624,33 @@ def agente_atencion_chat(estado: EstadoLavanderia) -> dict[str, Any]:
 
 def agente_cambios_2pasos(estado: EstadoLavanderia) -> dict[str, Any]:
     system_prompt = render_system_prompt("cambios_2pasos", **_prompt_ctx(estado))
-    llm_reply, delta_tokens = invoke_gemini(
+    llm_raw, delta_tokens = invoke_gemini(
         system_prompt=system_prompt,
         user_prompt=wrap_untrusted_input(estado.get("entrada_actual", "")),
         model_name=settings.model_router_name,
+        history=_recent_history(estado),
     )
+    llm_reply, parsed_meta = _extract_llm_reply(llm_raw, primary_key="mensaje_usuario")
     reply = llm_reply or (
         "Las reprogramaciones definitivas o anulaciones requieren tu confirmación en dos pasos "
-        "mediante un código de un solo uso. Confirma el código de pedido "
-        "y el nuevo horario para prepararlo."
+        "mediante un código de un solo uso. Confirma el código de pedido (ORD-AA-####) "
+        "y el nuevo horario o motivo para prepararlo."
     )
+    result_payload: dict[str, Any] = {
+        "ok": True,
+        "intencion": "cambio_reprogramacion",
+        "requiere_confirmacion_2_pasos": True,
+        "reply": reply,
+    }
+    if parsed_meta:
+        result_payload["accion"] = parsed_meta.get("accion")
+        result_payload["codigo_orden"] = parsed_meta.get("codigo_orden")
+        result_payload["estado_flujo"] = parsed_meta.get("estado_flujo")
+
     return {
         "pendiente_aprobacion_hitl": True,
         "mensajes": [{"role": "assistant", "content": reply}],
-        "resultado_final": {
-            "ok": True,
-            "requiere_confirmacion_2_pasos": True,
-            "reply": reply,
-        },
+        "resultado_final": result_payload,
         "tokens_consumidos": estado.get("tokens_consumidos", 0) + delta_tokens,
         "tokens_turno_actual": estado.get("tokens_turno_actual", 0) + delta_tokens,
     }
@@ -420,19 +753,26 @@ def subagente_critico(estado: EstadoLavanderia) -> dict[str, Any]:
         )
     )
     plan = [{**t, "estado": "hecha"} for t in estado.get("plan", [])]
+    reply = (
+        "Registramos tu reporte y abrimos un expediente de revisión de incidencia. "
+        "El dictamen preliminar quedó pausado a la espera de autorización de un administrador."
+    )
     return {
         "plan": plan,
         "archivos": archivos,
         "dictamen_valido": valido,
         "pendiente_aprobacion_hitl": True,
+        "mensajes": [{"role": "assistant", "content": reply}],
         "tokens_consumidos": tokens,
         "tokens_turno_actual": turno_tokens,
         "modelo_usado": settings.model_deep_agent_name,
         "resultado_final": {
             "ok": True,
+            "intencion": "incidencia_reclamo",
             "estado": "PENDIENTE_HITL",
             "iteraciones": iter_n,
             "archivos": archivos,
+            "reply": reply,
         },
     }
 

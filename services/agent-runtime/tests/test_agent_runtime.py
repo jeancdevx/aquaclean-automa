@@ -112,3 +112,67 @@ def test_langgraph_deep_agent_interrupts_before_irreversible_compensation():
     final_state = app.invoke(None, config=cfg)
     assert final_state["resultado_final"]["estado"] == "COMPENSACION_EJECUTADA"
     assert final_state["resultado_final"]["compensacion_aprobada"] == 35.0
+
+
+def test_chat_general_queries_do_not_dump_unrelated_order():
+    from agent_runtime.graph.nodes import _extract_llm_reply
+
+    extracted, parsed = _extract_llm_reply(
+        '{"respuesta": "Hola, puedes cotizar un nuevo pedido o consultar tarifas.", '
+        '"fuentes_usadas": ["tarifario"], "requiere_escalamiento": false}'
+    )
+    assert extracted == "Hola, puedes cotizar un nuevo pedido o consultar tarifas."
+    assert parsed is not None
+
+    try:
+        from agent_runtime.graph.builder import build_laundry_graph
+    except ImportError:
+        return
+
+    app = build_laundry_graph()
+    cfg = {"configurable": {"thread_id": "TEN-LAVA01:chat-general-01"}, "recursion_limit": 12}
+
+    r1 = app.invoke(
+        {
+            "tenant_id": "TEN-LAVA01",
+            "sucursal_id": "SUC-01",
+            "user_role": "CLIENT",
+            "thread_id": "TEN-LAVA01:chat-general-01",
+            "entrada_actual": "Quiero un nuevo pedido",
+            "intencion": None,
+        },
+        config=cfg,
+    )
+    assert r1["intencion"] == "consulta_chat"
+    reply1 = r1["resultado_final"]["reply"]
+    assert "ORD-26-0936" not in reply1
+    assert "nuevo pedido" in reply1.lower() or "prendas" in reply1.lower()
+
+    r2 = app.invoke(
+        {
+            "tenant_id": "TEN-LAVA01",
+            "sucursal_id": "SUC-01",
+            "user_role": "CLIENT",
+            "thread_id": "TEN-LAVA01:chat-general-01",
+            "entrada_actual": "qué te puedo consultar",
+            "intencion": None,
+        },
+        config=cfg,
+    )
+    assert r2["intencion"] == "consulta_chat"
+    reply2 = r2["resultado_final"]["reply"]
+    assert "ORD-26-0936" not in reply2
+    assert "tarifas" in reply2.lower() or "pedidos" in reply2.lower()
+
+    r3 = app.invoke(
+        {
+            "tenant_id": "TEN-LAVA01",
+            "sucursal_id": "SUC-01",
+            "user_role": "CLIENT",
+            "thread_id": "TEN-LAVA01:chat-general-01",
+            "entrada_actual": "Quiero reprogramar la entrega de ORD-26-0936 para mañana",
+            "intencion": None,
+        },
+        config=cfg,
+    )
+    assert r3["intencion"] == "cambio_reprogramacion"

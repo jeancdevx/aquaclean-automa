@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
@@ -157,6 +158,7 @@ def chat_stream(
             "entrada_actual": req.message,
             "media_keys_r2": req.media_keys,
             "media_urls": req.media_urls,
+            "intencion": None,
         },
         config={"configurable": {"thread_id": req.thread_id}, "recursion_limit": 12},
     )
@@ -168,11 +170,15 @@ def chat_stream(
         ).inc(delta)
 
     result = state.get("resultado_final") or {}
-    reply = result.get("reply") or json.dumps(result, ensure_ascii=False)
+    reply = result.get("reply") or (
+        "He procesado tu solicitud. Si necesitas más detalles, indícame el código de tu pedido "
+        "o cuéntame en qué más puedo ayudarte."
+    )
 
     def event_generator():
-        for word in reply.split(" "):
-            chunk = json.dumps({"type": "token", "content": f"{word} "}, ensure_ascii=False)
+        tokens = re.findall(r"\S+\s*", reply) or [reply]
+        for token in tokens:
+            chunk = json.dumps({"type": "token", "content": token}, ensure_ascii=False)
             yield f"data: {chunk}\n\n"
         done = json.dumps({"type": "done", "metadata": result}, ensure_ascii=False)
         yield f"data: {done}\n\n"
