@@ -39,3 +39,6 @@ Thumbs.db
 # Agents
 .agents/
 skills-lock.json
+
+# Video
+video/
