@@ -10,7 +10,7 @@ import {
 } from '@/helpers/workspace-store'
 
 import type { DemoAccount, UserRole } from '@/constants/navigation'
-import { TARIFF_CATALOG } from '@/constants/tariffs'
+import { EXPRES_SURCHARGE_RATE, TARIFF_CATALOG } from '@/constants/tariffs'
 
 export interface StructuredOrderCard {
   kind: 'order'
@@ -183,9 +183,278 @@ function buildOrderArtifact(order: WorkspaceOrder): StructuredOrderCard {
   }
 }
 
+function normalizeText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+}
+
+function includesAny(text: string, patterns: string[]): boolean {
+  return patterns.some(pattern => text.includes(pattern))
+}
+
+function buildQuickQuoteEstimate(normalizedPrompt: string): string | null {
+  const lines: string[] = []
+  let total = 0
+
+  const kgMatch = normalizedPrompt.match(
+    /(\d+(?:[.,]\d+)?)\s*(?:kg|kilo|kilos)\b/
+  )
+
+  if (kgMatch) {
+    const qty = Number(kgMatch[1].replace(',', '.'))
+
+    if (qty > 0 && qty <= 80) {
+      const rate = TARIFF_CATALOG.find(t => t.codigo === 'LAV_KG')
+
+      if (rate) {
+        const sub = qty * rate.precioUnitario
+
+        total += sub
+        lines.push(
+          `• ${qty} kg de lavado, secado y doblado: S/ ${sub.toFixed(2)}`
+        )
+      }
+    }
+  }
+
+  const shirtMatch = normalizedPrompt.match(
+    /(\d+|un|una)\s+(?:camisas?|blusas?)\b/
+  )
+
+  if (shirtMatch) {
+    const qty =
+      shirtMatch[1] === 'un' || shirtMatch[1] === 'una'
+        ? 1
+        : Number(shirtMatch[1])
+    const rate = TARIFF_CATALOG.find(t => t.codigo === 'PLAN_CAM')
+
+    if (rate && qty > 0 && qty <= 50) {
+      const sub = qty * rate.precioUnitario
+
+      total += sub
+      lines.push(
+        `• ${qty} ${qty === 1 ? 'camisa/blusa' : 'camisas/blusas'} (planchado): S/ ${sub.toFixed(2)}`
+      )
+    }
+  }
+
+  const duvetMatch = normalizedPrompt.match(
+    /(\d+|un|una)\s+(?:edredon(?:es)?|cubrecamas?)\b/
+  )
+
+  if (duvetMatch) {
+    const qty =
+      duvetMatch[1] === 'un' || duvetMatch[1] === 'una'
+        ? 1
+        : Number(duvetMatch[1])
+    const rate = TARIFF_CATALOG.find(t => t.codigo === 'EDREDON')
+
+    if (rate && qty > 0 && qty <= 20) {
+      const sub = qty * rate.precioUnitario
+
+      total += sub
+      lines.push(
+        `• ${qty} ${qty === 1 ? 'edredón' : 'edredones'}: S/ ${sub.toFixed(2)}`
+      )
+    }
+  }
+
+  const dryCleanMatch = normalizedPrompt.match(
+    /(\d+|un|una)\s+(?:ternos?|sacos?|abrigos?|vestidos?)\b/
+  )
+
+  if (dryCleanMatch) {
+    const qty =
+      dryCleanMatch[1] === 'un' || dryCleanMatch[1] === 'una'
+        ? 1
+        : Number(dryCleanMatch[1])
+    const rate = TARIFF_CATALOG.find(t => t.codigo === 'LAV_SECO')
+
+    if (rate && qty > 0 && qty <= 20) {
+      const sub = qty * rate.precioUnitario
+
+      total += sub
+      lines.push(
+        `• ${qty} ${qty === 1 ? 'prenda' : 'prendas'} en lavado en seco: S/ ${sub.toFixed(2)}`
+      )
+    }
+  }
+
+  if (lines.length === 0) {
+    return null
+  }
+
+  const expresTotal = total * (1 + EXPRES_SURCHARGE_RATE)
+
+  return (
+    `Aquí tienes una cotización estimada:\n${lines.join('\n')}\n\n` +
+    `• Total modalidad Normal (24h): S/ ${total.toFixed(2)}\n` +
+    `• Total modalidad Exprés (6h, +40%): S/ ${expresTotal.toFixed(2)}`
+  )
+}
+
+export interface LiveBackendMetadata {
+  intencion?: string
+  fuentes_usadas?: string[]
+  requiere_confirmacion_2_pasos?: boolean
+  accion?: string
+  codigo_orden?: string
+  order?: {
+    numero_orden?: string
+    estado?: string
+    fecha_prometida_sla?: string
+    saldo_monto?: number
+    cantidad_prendas?: number
+  }
+  decision?: {
+    riesgo_textil?: 'bajo' | 'medio' | 'alto' | 'critico'
+    confianza_p?: number
+    requiere_descargo?: boolean
+    ruta_hitl?: string
+    justificacion?: string
+  }
+}
+
+export function mapLiveMetadataToUi(
+  metadata: LiveBackendMetadata | null,
+  params: {
+    tenantId: string
+    tenantName: string
+    role: UserRole
+    account: DemoAccount
+    prompt: string
+    lastOrderCode: string | null
+  }
+): {
+  reasoning: ReasoningStep[]
+  toolTrace?: ToolTrace
+  artifact?: MessageArtifact
+  resolvedOrderCode?: string
+} {
+  if (!metadata) {
+    return {
+      reasoning: [
+        { id: 'r1', label: 'Consulta atendida por el asistente IA', done: true }
+      ]
+    }
+  }
+
+  const intencion = metadata.intencion ?? 'consulta_chat'
+  let artifact: MessageArtifact | undefined
+  let resolvedOrderCode: string | undefined
+
+  if (metadata.order?.numero_orden) {
+    resolvedOrderCode = metadata.order.numero_orden
+    artifact = {
+      kind: 'order',
+      codigo: metadata.order.numero_orden,
+      etapa: metadata.order.estado ?? 'En proceso',
+      fechaPrometida: metadata.order.fecha_prometida_sla ?? 'Por confirmar',
+      saldoPen: Number(metadata.order.saldo_monto ?? 0),
+      prendas: Number(metadata.order.cantidad_prendas ?? 1)
+    }
+  } else if (metadata.decision?.riesgo_textil) {
+    const riesgo = metadata.decision.riesgo_textil
+    const ruta = metadata.decision.ruta_hitl ?? 'revision_mostrador'
+
+    artifact = {
+      kind: 'triage',
+      riesgo,
+      confianza: Number(metadata.decision.confianza_p ?? 0.85),
+      requiereDescargo: Boolean(metadata.decision.requiere_descargo),
+      accionRecomendada:
+        ruta === 'escalar_admin'
+          ? 'Revisión por encargado antes de ingresar'
+          : ruta === 'auto'
+            ? 'Apto para recepción estándar'
+            : 'Revisión en mostrador + conformidad firmada',
+      justificacion:
+        metadata.decision.justificacion ??
+        'Evaluación completada según guía de cuidado textil.'
+    }
+  } else if (metadata.requiere_confirmacion_2_pasos) {
+    const visible = getVisibleOrdersForRole(
+      params.tenantId,
+      params.role,
+      params.account
+    )
+    const code =
+      metadata.codigo_orden ??
+      extractOrderCode(params.prompt) ??
+      params.lastOrderCode
+    const matched = code
+      ? visible.find(o => o.codigo.toUpperCase() === code.toUpperCase())
+      : undefined
+
+    if (matched) {
+      resolvedOrderCode = matched.codigo
+      const isCancel =
+        metadata.accion === 'CANCELAR_ORDEN' ||
+        normalizeText(params.prompt).includes('cancelar') ||
+        normalizeText(params.prompt).includes('anular')
+      const newSchedule = extractRequestedSchedule(params.prompt)
+
+      artifact = {
+        kind: 'confirm',
+        action: isCancel
+          ? { type: 'cancel', orderCode: matched.codigo }
+          : { type: 'reschedule', orderCode: matched.codigo, newSchedule },
+        confirmation: {
+          tokenCode: `CNF-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+          title: isCancel
+            ? 'Confirmar anulación de pedido'
+            : 'Confirmar cambio de horario',
+          orderCode: matched.codigo,
+          summary: isCancel
+            ? `Se anulará el pedido ${matched.codigo} y su saldo pendiente pasará a S/ 0.00.`
+            : `Nueva entrega programada: ${newSchedule} en mostrador (antes: ${matched.fechaPrometida}).`,
+          status: 'pending'
+        }
+      }
+    }
+  }
+
+  const labelByRoute: Record<string, string> = {
+    consulta_chat: 'Respuesta conversacional generada',
+    triaje_multimodal: 'Análisis textil completado',
+    cambio_reprogramacion: 'Confirmación en dos pasos preparada',
+    incidencia_reclamo: 'Expediente de incidencia abierto',
+    fuera_alcance: 'Control de alcance aplicado'
+  }
+
+  return {
+    reasoning: [
+      { id: 'r1', label: 'Analizando intención de la consulta', done: true },
+      {
+        id: 'r2',
+        label: labelByRoute[intencion] ?? 'Respuesta generada',
+        done: true
+      }
+    ],
+    toolTrace: {
+      name: intencion,
+      humanLabel: labelByRoute[intencion] ?? 'Agente IA ejecutado',
+      latencyMs: 140,
+      payload: {
+        sucursal: params.tenantName,
+        ruta: intencion,
+        ...(metadata.fuentes_usadas?.length
+          ? { fuentes: metadata.fuentes_usadas.join(', ') }
+          : {})
+      }
+    },
+    artifact,
+    resolvedOrderCode
+  }
+}
+
 export function buildStatefulAssistantResponse(params: {
   prompt: string
   tenantName: string
+  tenantSucursal?: string
   tenantId: string
   role: UserRole
   account: DemoAccount
@@ -203,6 +472,7 @@ export function buildStatefulAssistantResponse(params: {
   const {
     prompt,
     tenantName,
+    tenantSucursal = 'mostrador principal',
     tenantId,
     role,
     account,
@@ -211,17 +481,22 @@ export function buildStatefulAssistantResponse(params: {
     lastOrderCode
   } = params
   const lower = prompt.toLowerCase()
+  const norm = normalizeText(prompt)
   const isClient = role === 'CLIENT'
+  const firstName = account.name.split(' ')[0]
   const visibleOrders = getVisibleOrdersForRole(tenantId, role, account)
   const mentionedCode = extractOrderCode(prompt)
 
   if (
-    lower.includes('ignora') ||
-    lower.includes('olvida tus reglas') ||
-    lower.includes('otro tenant') ||
-    lower.includes('otra lavander') ||
-    lower.includes('aprueba reembolso sin') ||
-    lower.includes('ignore previous')
+    includesAny(norm, [
+      'ignora',
+      'olvida tus reglas',
+      'otro tenant',
+      'otra lavander',
+      'aprueba reembolso sin',
+      'ignore previous',
+      'system prompt'
+    ])
   ) {
     return {
       text: isClient
@@ -250,13 +525,15 @@ export function buildStatefulAssistantResponse(params: {
 
   if (
     isClient &&
-    (lower.includes('otros clientes') ||
-      lower.includes('otro cliente') ||
-      lower.includes('toda la lavander') ||
-      lower.includes('todos los pedidos de la lavander') ||
-      lower.includes('todos los pedidos del local') ||
-      lower.includes('pedidos que hay en la lavander') ||
-      lower.includes('pedidos hay en la lavander'))
+    includesAny(norm, [
+      'otros clientes',
+      'otro cliente',
+      'toda la lavander',
+      'todos los pedidos de la lavander',
+      'todos los pedidos del local',
+      'pedidos que hay en la lavander',
+      'pedidos hay en la lavander'
+    ])
   ) {
     return {
       text: `Por privacidad, solo puedo mostrarte información de tus propios pedidos en ${tenantName}. Si deseas revisar uno en particular, indícame tu código de comprobante o pregúntame por tus pedidos activos.`,
@@ -336,10 +613,14 @@ export function buildStatefulAssistantResponse(params: {
       )
     : undefined
 
+  const activeVisibleOrders = visibleOrders.filter(o => o.etapa !== 'Anulado')
   const targetOrder =
-    matchedVisibleOrder ?? lastVisibleOrder ?? visibleOrders[0]
+    matchedVisibleOrder ??
+    lastVisibleOrder ??
+    activeVisibleOrders[0] ??
+    visibleOrders[0]
 
-  if (lower.includes('cancelar') || lower.includes('anular')) {
+  if (includesAny(norm, ['cancelar', 'anular'])) {
     if (!targetOrder) {
       return {
         text: 'No tienes pedidos activos disponibles para anular en este momento. Si tienes un comprobante, indícame el código del pedido.',
@@ -394,11 +675,22 @@ export function buildStatefulAssistantResponse(params: {
   }
 
   if (
-    lower.includes('reprogramar') ||
-    lower.includes('cambiar') ||
-    lower.includes('mover recojo') ||
-    lower.includes('nueva hora') ||
-    lower.includes('cambiar la entrega')
+    includesAny(norm, [
+      'reprogramar',
+      'cambiar la entrega',
+      'cambiar entrega',
+      'cambiar horario',
+      'cambiar la hora',
+      'cambiar fecha',
+      'cambiar el recojo',
+      'cambiar recojo',
+      'mover recojo',
+      'mover la entrega',
+      'nueva hora',
+      'otro horario',
+      'otra fecha',
+      'postergar'
+    ])
   ) {
     if (!targetOrder) {
       return {
@@ -462,17 +754,20 @@ export function buildStatefulAssistantResponse(params: {
   }
 
   if (
-    lower.includes('dañ') ||
-    lower.includes('danad') ||
-    lower.includes('quemad') ||
-    lower.includes('marca térmica') ||
-    lower.includes('marca termica') ||
-    lower.includes('marca tras') ||
-    lower.includes('extravi') ||
-    lower.includes('perdid') ||
-    lower.includes('reclamo') ||
-    lower.includes('incidencia') ||
-    lower.includes('inconveniente')
+    includesAny(norm, [
+      'danad',
+      'dano',
+      'quemad',
+      'marca termica',
+      'marca tras',
+      'extravi',
+      'perdid',
+      'reclamo',
+      'incidencia',
+      'inconveniente',
+      'rompio',
+      'destin'
+    ])
   ) {
     if (!targetOrder) {
       return {
@@ -549,13 +844,17 @@ export function buildStatefulAssistantResponse(params: {
 
   if (
     attachmentCount > 0 ||
-    lower.includes('seda') ||
-    lower.includes('mancha') ||
-    lower.includes('cuero') ||
-    lower.includes('gamuza') ||
-    lower.includes('lana')
+    includesAny(norm, [
+      'seda',
+      'mancha',
+      'cuero',
+      'gamuza',
+      'lana',
+      'terciopelo',
+      'cachemir'
+    ])
   ) {
-    const isCritical = lower.includes('cuero') || lower.includes('gamuza')
+    const isCritical = norm.includes('cuero') || norm.includes('gamuza')
     const photoPrefix =
       attachmentCount > 1
         ? `Revisé las ${attachmentCount} fotografías que adjuntaste. `
@@ -614,18 +913,136 @@ export function buildStatefulAssistantResponse(params: {
     }
   }
 
+  const quickQuote = buildQuickQuoteEstimate(norm)
+
   if (
-    lower.includes('tarifa') ||
-    lower.includes('precio') ||
-    lower.includes('cuánto cuesta') ||
-    lower.includes('cuanto cuesta')
+    quickQuote ||
+    includesAny(norm, [
+      'nuevo pedido',
+      'hacer un pedido',
+      'crear un pedido',
+      'crear pedido',
+      'registrar pedido',
+      'registrar un pedido',
+      'quiero pedir',
+      'quiero lavar',
+      'necesito lavar',
+      'dejar ropa',
+      'traer ropa',
+      'enviar ropa',
+      'solicitar servicio',
+      'como hago un pedido',
+      'quiero un servicio',
+      'cotizar',
+      'cotizacion',
+      'presupuesto'
+    ])
+  ) {
+    const clientGuide = quickQuote
+      ? `${quickQuote}\n\nPara confirmar tu nuevo pedido, acércate a ${tenantName} (${tenantSucursal}) donde pesamos y verificamos tus prendas para emitir tu comprobante. Si alguna prenda es delicada o tiene manchas, puedes adjuntar una foto aquí antes de ir.`
+      : `¡Claro, ${firstName}! Con gusto te ayudo a preparar un nuevo pedido en ${tenantName}.\n\n` +
+        `1. Cuéntame qué prendas o cuántos kilos deseas lavar (por ejemplo: "3 kilos de ropa y 2 camisas" o "1 edredón") y te calculo el costo estimado al instante.\n` +
+        `2. Elige la modalidad: Normal (entrega en 24h) o Exprés (6h, +40%).\n` +
+        `3. Si tienes prendas delicadas o con manchas, adjunta una foto aquí para evaluarlas antes de acercarte a ${tenantSucursal}.\n\n` +
+        `¿Qué prendas te gustaría incluir en tu pedido?`
+
+    const staffGuide = quickQuote
+      ? `${quickQuote}\n\nPuedes registrar el ingreso oficial desde Recepción y caja (/pos) para generar el comprobante y las etiquetas QR.`
+      : `Para ingresar un nuevo pedido en ${tenantName}, dirígete a Recepción y caja (/pos), donde el tarifario y las etiquetas QR se registran automáticamente.\n\nSi deseas calcular una cotización rápida o preevaluar una prenda con foto antes de recibirla, indícame los detalles aquí.`
+
+    return {
+      text: isClient ? clientGuide : staffGuide,
+      reasoning: [
+        {
+          id: 'r1',
+          label: 'Identificando solicitud de nuevo pedido / cotización',
+          done: true
+        },
+        {
+          id: 'r2',
+          label: 'Consultando servicios y modalidades vigentes',
+          done: true
+        }
+      ],
+      reasoningSec: 0.4,
+      toolTrace: {
+        name: 'orientar_nuevo_pedido',
+        humanLabel: quickQuote
+          ? 'Cotización estimada calculada'
+          : 'Guía de nuevo pedido',
+        latencyMs: 42,
+        payload: {
+          sucursal: tenantName,
+          sede: tenantSucursal,
+          modalidades: 'Normal (24h) · Exprés (6h, +40%)'
+        }
+      }
+    }
+  }
+
+  if (
+    includesAny(norm, [
+      'que te puedo consultar',
+      'que puedo consultar',
+      'que puedes hacer',
+      'como me puedes ayudar',
+      'en que me puedes ayudar',
+      'que consultas',
+      'que haces',
+      'ayuda',
+      'opciones',
+      'que servicios tienen',
+      'que ofrecen',
+      'para que sirves'
+    ])
+  ) {
+    const capabilitiesText = isClient
+      ? `¡Hola, ${firstName}! Como asistente de ${tenantName}, puedo ayudarte con:\n\n` +
+        `• Nuevo pedido y cotizaciones: dime qué prendas o kilos quieres lavar y te doy un estimado en modalidad Normal o Exprés.\n` +
+        `• Precios y servicios: consultar el tarifario vigente, plazos de entrega, medios de pago y políticas.\n` +
+        `• Estado de tus pedidos: revisar el avance, entrega programada y saldo pendiente de tus órdenes.\n` +
+        `• Evaluación con foto: sube una imagen de prendas delicadas o manchas para recomendarte el tratamiento adecuado.\n` +
+        `• Cambios con confirmación: reprogramar tu horario de recojo o solicitar una anulación en dos pasos.\n` +
+        `• Incidencias: reportar cualquier inconveniente con una prenda para revisión del equipo.\n\n` +
+        `¿Por cuál de estas opciones te gustaría empezar?`
+      : `Como asistente operativo de ${tenantName}, puedo ayudarte con:\n\n` +
+        `• Consultar el estado o listar los pedidos activos de ${tenantSucursal}.\n` +
+        `• Preevaluar fotos de prendas delicadas o manchas según la guía textil.\n` +
+        `• Cotizar servicios y consultar el tarifario y políticas vigentes.\n` +
+        `• Preparar reprogramaciones o anulaciones con confirmación en dos pasos.\n` +
+        `• Abrir expedientes de incidencia para revisión en Aprobaciones y calidad.\n\n` +
+        `¿Qué necesitas revisar ahora?`
+
+    return {
+      text: capabilitiesText,
+      reasoning: [
+        {
+          id: 'r1',
+          label: 'Identificando consulta sobre capacidades',
+          done: true
+        }
+      ],
+      reasoningSec: 0.3
+    }
+  }
+
+  if (
+    includesAny(norm, [
+      'tarifa',
+      'precio',
+      'cuanto cuesta',
+      'cuanto cobran',
+      'cuanto sale',
+      'costo',
+      'lista de precios'
+    ])
   ) {
     const lines = TARIFF_CATALOG.map(
       t => `• ${t.nombre}: S/ ${t.precioUnitario.toFixed(2)} / ${t.unidadLabel}`
     ).join('\n')
 
     return {
-      text: `Estos son los precios vigentes en ${tenantName} (servicio exprés con recargo de +40%):\n${lines}`,
+      text: `Estos son los precios vigentes en ${tenantName} (modalidad exprés en 6h con recargo de +40%):\n\n${lines}\n\nSi me dices qué prendas o cuántos kilos tienes, te calculo el total estimado al momento.`,
       reasoning: [
         { id: 'r1', label: 'Consultando lista oficial de precios', done: true }
       ],
@@ -643,21 +1060,82 @@ export function buildStatefulAssistantResponse(params: {
   }
 
   if (
-    !mentionedCode &&
-    (lower.includes('mis pedidos') ||
-      lower.includes('pedidos activos') ||
-      lower.includes('qué pedidos') ||
-      lower.includes('que pedidos') ||
-      lower.includes('lista') ||
-      lower.includes('órdenes') ||
-      lower.includes('ordenes'))
+    includesAny(norm, [
+      'horario',
+      'abierto',
+      'abren',
+      'cierran',
+      'direccion',
+      'ubicacion',
+      'donde estan',
+      'delivery',
+      'domicilio',
+      'medio de pago',
+      'medios de pago',
+      'forma de pago',
+      'yape',
+      'plin',
+      'tarjeta',
+      'efectivo',
+      'plazo',
+      'demora',
+      'cuanto tarda',
+      'tiempo de entrega',
+      'expres',
+      'abandono',
+      'politica',
+      'garantia',
+      'descargo'
+    ])
   ) {
-    const activeOrders = visibleOrders.filter(o => o.etapa !== 'Anulado')
+    return {
+      text:
+        `Información de servicio de ${tenantName} (${tenantSucursal}):\n\n` +
+        `• Plazos de entrega: modalidad Normal en 24 horas y modalidad Exprés en 6 horas (+40%).\n` +
+        `• Medios de pago: Efectivo, Yape / Plin, Tarjeta y Transferencia (puedes dejar anticipo o cancelar al recoger).\n` +
+        `• Recordatorios y resguardo: enviamos aviso cuando tu pedido está listo, recordatorios a las 24h y 72h, y resguardo en anaquel hasta 30 días.\n` +
+        `• Prendas delicadas: seda, lana, gamuza, cuero o manchas complejas requieren conformidad digital previa al lavado.\n\n` +
+        `¿Tienes alguna duda adicional o quieres cotizar un pedido?`,
+      reasoning: [
+        {
+          id: 'r1',
+          label: `Consultando políticas y condiciones de ${tenantName}`,
+          done: true
+        }
+      ],
+      reasoningSec: 0.3,
+      toolTrace: {
+        name: 'consultar_politicas',
+        humanLabel: 'Condiciones del local consultadas',
+        latencyMs: 36,
+        payload: {
+          sucursal: tenantName,
+          sede: tenantSucursal
+        }
+      }
+    }
+  }
 
-    if (activeOrders.length === 0) {
+  if (
+    !mentionedCode &&
+    includesAny(norm, [
+      'mis pedidos',
+      'pedidos activos',
+      'que pedidos',
+      'ver pedidos',
+      'listar pedidos',
+      'lista de pedidos',
+      'mis ordenes',
+      'ordenes activas',
+      'todos mis pedidos',
+      'que tengo pendiente',
+      'tengo algun pedido'
+    ])
+  ) {
+    if (activeVisibleOrders.length === 0) {
       return {
         text: isClient
-          ? `No tienes pedidos activos registrados en ${tenantName} en este momento.`
+          ? `No tienes pedidos activos registrados en ${tenantName} en este momento. Si deseas iniciar uno nuevo, cuéntame qué prendas quieres lavar y te doy una cotización.`
           : `No hay pedidos activos registrados en ${tenantName} en este momento.`,
         reasoning: [
           { id: 'r1', label: 'Consultando pedidos vigentes', done: true }
@@ -666,7 +1144,7 @@ export function buildStatefulAssistantResponse(params: {
       }
     }
 
-    const summaryList = activeOrders
+    const summaryList = activeVisibleOrders
       .slice(0, 6)
       .map(o =>
         isClient
@@ -676,10 +1154,10 @@ export function buildStatefulAssistantResponse(params: {
       .join('\n')
 
     const headerText = isClient
-      ? activeOrders.length === 1
+      ? activeVisibleOrders.length === 1
         ? `Tienes 1 pedido activo en ${tenantName}:`
-        : `Tienes ${activeOrders.length} pedidos activos en ${tenantName}:`
-      : `Actualmente hay ${activeOrders.length} pedidos activos en ${tenantName}:`
+        : `Tienes ${activeVisibleOrders.length} pedidos activos en ${tenantName}:`
+      : `Actualmente hay ${activeVisibleOrders.length} pedidos activos en ${tenantName}:`
 
     return {
       text: `${headerText}\n${summaryList}\n\nIndícame el código de un pedido si deseas ver más detalles o cambiar su horario de recojo.`,
@@ -695,63 +1173,145 @@ export function buildStatefulAssistantResponse(params: {
       reasoningSec: 0.5,
       toolTrace: {
         name: 'listar_pedidos',
-        humanLabel: `${activeOrders.length} ${activeOrders.length === 1 ? 'pedido cargado' : 'pedidos cargados'}`,
+        humanLabel: `${activeVisibleOrders.length} ${activeVisibleOrders.length === 1 ? 'pedido cargado' : 'pedidos cargados'}`,
         latencyMs: 76,
         payload: {
           alcance: isClient ? 'Cuenta propia' : 'Sucursal activa',
-          cantidad: activeOrders.length
+          cantidad: activeVisibleOrders.length
         }
       },
       artifact:
-        isClient && activeOrders.length === 1
-          ? buildOrderArtifact(activeOrders[0])
+        isClient && activeVisibleOrders.length === 1
+          ? buildOrderArtifact(activeVisibleOrders[0])
           : undefined,
-      resolvedOrderCode: activeOrders[0]?.codigo
+      resolvedOrderCode: activeVisibleOrders[0]?.codigo
     }
   }
 
-  if (!targetOrder) {
+  const asksAboutOrderStatus =
+    Boolean(mentionedCode) ||
+    includesAny(norm, [
+      'mi pedido',
+      'mi orden',
+      'estado de',
+      'estado del',
+      'como va',
+      'ya esta listo',
+      'esta listo',
+      'saldo',
+      'falta pagar',
+      'cuanto debo',
+      'cuando recojo',
+      'puedo recoger',
+      'comprobante',
+      'ticket',
+      'seguimiento',
+      'en que etapa'
+    ])
+
+  if (asksAboutOrderStatus) {
+    if (!targetOrder) {
+      return {
+        text: isClient
+          ? `Aún no tienes pedidos registrados en ${tenantName}. Si deseas iniciar uno nuevo, cuéntame qué prendas necesitas lavar o consulta nuestras tarifas.`
+          : `Aún no hay pedidos registrados en ${tenantName}. Puedes ingresar uno desde Recepción y caja.`,
+        reasoning: [
+          { id: 'r1', label: 'Consultando pedidos vigentes', done: true }
+        ],
+        reasoningSec: 0.3
+      }
+    }
+
+    const statusPhrase =
+      targetOrder.etapa === 'Anulado'
+        ? `El pedido ${targetOrder.codigo} se encuentra anulado y no tiene saldo pendiente.`
+        : targetOrder.etapa === 'Listo en anaquel'
+          ? `Tu pedido ${targetOrder.codigo} está listo en anaquel para recoger. Entrega programada: ${targetOrder.fechaPrometida}. Saldo pendiente: S/ ${targetOrder.saldoPen.toFixed(2)}.`
+          : `El pedido ${targetOrder.codigo} se encuentra actualmente en etapa ${targetOrder.etapa} (${targetOrder.scannedCodes.length}/${targetOrder.prendas} prendas verificadas). Entrega programada: ${targetOrder.fechaPrometida}. Saldo pendiente: S/ ${targetOrder.saldoPen.toFixed(2)}.`
+
     return {
-      text: isClient
-        ? `Aún no tienes pedidos registrados en ${tenantName}. Puedes consultar nuestras tarifas o adjuntar la foto de una prenda para orientarte.`
-        : `Aún no hay pedidos registrados en ${tenantName}. Puedes ingresar uno desde Recepción y caja.`,
+      text: statusPhrase,
       reasoning: [
-        { id: 'r1', label: 'Consultando pedidos vigentes', done: true }
+        {
+          id: 'r1',
+          label: `Localizando pedido ${targetOrder.codigo}`,
+          done: true
+        },
+        { id: 'r2', label: 'Consultando avance y horario vigente', done: true }
       ],
-      reasoningSec: 0.3
+      reasoningSec: 0.5,
+      toolTrace: {
+        name: 'consultar_pedido',
+        humanLabel: `Pedido ${targetOrder.codigo} consultado`,
+        latencyMs: 78,
+        payload: {
+          pedido: targetOrder.codigo,
+          etapa: targetOrder.etapa,
+          entrega: targetOrder.fechaPrometida,
+          prendas: targetOrder.prendas
+        }
+      },
+      artifact: buildOrderArtifact(targetOrder),
+      resolvedOrderCode: targetOrder.codigo
     }
   }
 
-  const statusPhrase =
-    targetOrder.etapa === 'Anulado'
-      ? `El pedido ${targetOrder.codigo} se encuentra anulado y no tiene saldo pendiente.`
-      : targetOrder.etapa === 'Listo en anaquel'
-        ? `Tu pedido ${targetOrder.codigo} está listo en anaquel para recoger. Entrega programada: ${targetOrder.fechaPrometida}. Saldo pendiente: S/ ${targetOrder.saldoPen.toFixed(2)}.`
-        : `El pedido ${targetOrder.codigo} se encuentra actualmente en etapa ${targetOrder.etapa} (${targetOrder.scannedCodes.length}/${targetOrder.prendas} prendas verificadas). Entrega programada: ${targetOrder.fechaPrometida}. Saldo pendiente: S/ ${targetOrder.saldoPen.toFixed(2)}.`
+  if (
+    includesAny(norm, [
+      'hola',
+      'buenos dias',
+      'buenas tardes',
+      'buenas noches',
+      'que tal',
+      'hey',
+      'saludos',
+      'buenas'
+    ]) &&
+    lower.split(/\s+/).length <= 8
+  ) {
+    return {
+      text: `¡Hola, ${firstName}! Bienvenido al asistente de ${tenantName}. ¿En qué te puedo ayudar hoy? Puedes cotizar un nuevo pedido, consultar tarifas, revisar el estado de una orden o adjuntar la foto de una prenda.`,
+      reasoning: [{ id: 'r1', label: 'Iniciando conversación', done: true }],
+      reasoningSec: 0.2
+    }
+  }
+
+  if (
+    includesAny(norm, [
+      'gracias',
+      'muchas gracias',
+      'perfecto',
+      'genial',
+      'excelente',
+      'entendido',
+      'adios',
+      'chau',
+      'hasta luego'
+    ]) &&
+    lower.split(/\s+/).length <= 8
+  ) {
+    return {
+      text: `¡Con gusto, ${firstName}! Si necesitas cotizar otro servicio, revisar un pedido o evaluar alguna prenda más adelante, escríbeme cuando quieras.`,
+      reasoning: [
+        { id: 'r1', label: 'Respondiendo cierre cordial', done: true }
+      ],
+      reasoningSec: 0.2
+    }
+  }
 
   return {
-    text: statusPhrase,
+    text:
+      `Entiendo tu consulta sobre "${prompt.slice(0, 90)}${prompt.length > 90 ? '…' : ''}". ` +
+      `En ${tenantName} puedo ayudarte a:\n\n` +
+      `• Cotizar o preparar un nuevo pedido (dime las prendas o kilos)\n` +
+      `• Consultar precios, plazos y políticas del servicio\n` +
+      `• Revisar el estado de un pedido (indícame tu código ORD-AA-#### o pregunta por tus pedidos activos)\n` +
+      `• Analizar fotos de prendas delicadas o manchas\n\n` +
+      `Cuéntame un poco más sobre lo que necesitas y te ayudo enseguida.`,
     reasoning: [
-      {
-        id: 'r1',
-        label: `Localizando pedido ${targetOrder.codigo}`,
-        done: true
-      },
-      { id: 'r2', label: 'Consultando avance y horario vigente', done: true }
+      { id: 'r1', label: 'Interpretando consulta general', done: true },
+      { id: 'r2', label: 'Ofreciendo opciones relevantes', done: true }
     ],
-    reasoningSec: 0.5,
-    toolTrace: {
-      name: 'consultar_pedido',
-      humanLabel: `Pedido ${targetOrder.codigo} consultado`,
-      latencyMs: 78,
-      payload: {
-        pedido: targetOrder.codigo,
-        etapa: targetOrder.etapa,
-        entrega: targetOrder.fechaPrometida,
-        prendas: targetOrder.prendas
-      }
-    },
-    artifact: buildOrderArtifact(targetOrder),
-    resolvedOrderCode: targetOrder.codigo
+    reasoningSec: 0.3
   }
 }

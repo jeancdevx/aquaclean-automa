@@ -28,8 +28,10 @@
   import MessageBubble from './MessageBubble.svelte'
   import {
     type ChatMessage,
+    type LiveBackendMetadata,
     buildQuickPrompts,
-    buildStatefulAssistantResponse
+    buildStatefulAssistantResponse,
+    mapLiveMetadataToUi
   } from './MultimodalChat.helpers'
 
   interface SpeechRecognitionLike {
@@ -63,6 +65,7 @@
 
   let activeRecognition: SpeechRecognitionLike | null = null
   let activeStreamAbort: AbortController | null = null
+  let sessionNonce = Date.now().toString(36)
 
   const currentTenant = $derived(
     TENANTS.find(t => t.id === tenantId) ?? DEFAULT_TENANT
@@ -104,6 +107,7 @@
     attachedPreviews = []
     messages = []
     lastOrderCode = null
+    sessionNonce = Date.now().toString(36)
   }
 
   $effect(() => {
@@ -264,8 +268,9 @@
 
   async function tryConsumeLiveBackendStream(
     userPrompt: string,
-    signal: AbortSignal
-  ): Promise<string | null> {
+    signal: AbortSignal,
+    onToken: (accumulated: string) => void
+  ): Promise<{ text: string; metadata: LiveBackendMetadata | null } | null> {
     const token = await ensureAuthSession(tenantId, activeRole)
 
     if (!token) {
@@ -281,7 +286,7 @@
         },
         body: JSON.stringify({
           message: userPrompt || 'Evaluación de fotografías adjuntas',
-          session_id: `web-${tenantId.toLowerCase()}-${activeRole.toLowerCase()}`,
+          session_id: `web-${tenantId.toLowerCase()}-${activeRole.toLowerCase()}-${sessionNonce}`,
           media_keys: []
         }),
         signal
@@ -293,7 +298,9 @@
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
+      let buffer = ''
       let fullReply = ''
+      let finalMeta: LiveBackendMetadata | null = null
 
       try {
         while (true) {
@@ -309,9 +316,12 @@
             break
           }
 
-          const chunk = decoder.decode(value, { stream: true })
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
 
-          for (const line of chunk.split('\n')) {
+          buffer = lines.pop() ?? ''
+
+          for (const line of lines) {
             if (!line.startsWith('data:')) {
               continue
             }
@@ -327,12 +337,17 @@
                 type?: string
                 content?: string
                 token?: string
+                metadata?: LiveBackendMetadata
               }
 
               if (parsed.type === 'token' && parsed.content) {
                 fullReply += parsed.content
+                onToken(fullReply)
               } else if (parsed.token) {
                 fullReply += parsed.token
+                onToken(fullReply)
+              } else if (parsed.type === 'done' && parsed.metadata) {
+                finalMeta = parsed.metadata
               }
             } catch {
               // Ignore non-JSON keepalive lines
@@ -343,7 +358,9 @@
         reader.releaseLock()
       }
 
-      return fullReply.trim() || null
+      const trimmed = fullReply.trim()
+
+      return trimmed ? { text: trimmed, metadata: finalMeta } : null
     } catch {
       return null
     }
@@ -357,11 +374,89 @@
     activeStreamAbort?.abort()
     activeStreamAbort = new AbortController()
     const currentSignal = activeStreamAbort.signal
-
+    const startedAt = performance.now()
     const assistantId = `msg-${Date.now()}-ai`
+
+    messages = [
+      ...messages,
+      {
+        id: assistantId,
+        role: 'assistant',
+        content: '',
+        timestamp: new Date().toISOString(),
+        reasoning: [
+          {
+            id: 'r1',
+            label: `Analizando consulta para ${currentTenant.nombre}`,
+            done: false
+          }
+        ],
+        streaming: true
+      }
+    ]
+    scrollToBottom()
+
+    const liveResult =
+      attachmentCount === 0
+        ? await tryConsumeLiveBackendStream(
+            userPrompt,
+            currentSignal,
+            partial => {
+              messages = messages.map(m =>
+                m.id === assistantId ? { ...m, content: partial } : m
+              )
+            }
+          )
+        : null
+
+    if (currentSignal.aborted) {
+      messages = messages.map(m =>
+        m.id === assistantId ? { ...m, streaming: false } : m
+      )
+
+      return
+    }
+
+    if (liveResult) {
+      const elapsedSec = Number(
+        Math.max(0.2, (performance.now() - startedAt) / 1000).toFixed(1)
+      )
+      const uiMeta = mapLiveMetadataToUi(liveResult.metadata, {
+        tenantId: currentTenant.id,
+        tenantName: currentTenant.nombre,
+        role: activeRole,
+        account: currentAccount,
+        prompt: userPrompt,
+        lastOrderCode
+      })
+
+      if (uiMeta.resolvedOrderCode) {
+        lastOrderCode = uiMeta.resolvedOrderCode
+      }
+
+      messages = messages.map(m =>
+        m.id === assistantId
+          ? {
+              ...m,
+              content: liveResult.text,
+              reasoning: uiMeta.reasoning,
+              reasoningSec: elapsedSec,
+              toolTrace: uiMeta.toolTrace,
+              artifact: uiMeta.artifact,
+              streaming: false
+            }
+          : m
+      )
+      liveAnnouncement = liveResult.text
+      scrollToBottom()
+
+      return
+    }
+
     const response = buildStatefulAssistantResponse({
       prompt: userPrompt,
       tenantName: currentTenant.nombre,
+      tenantSucursal: currentTenant.sucursal,
       tenantId: currentTenant.id,
       role: activeRole,
       account: currentAccount,
@@ -374,23 +469,20 @@
       lastOrderCode = response.resolvedOrderCode
     }
 
-    messages = [
-      ...messages,
-      {
-        id: assistantId,
-        role: 'assistant',
-        content: '',
-        timestamp: new Date().toISOString(),
-        reasoning: response.reasoning.map((r, i) => ({ ...r, done: i === 0 })),
-        reasoningSec: response.reasoningSec,
-        streaming: true
-      }
-    ]
-    scrollToBottom()
+    messages = messages.map(m =>
+      m.id === assistantId
+        ? {
+            ...m,
+            reasoning: response.reasoning.map((r, i) => ({
+              ...r,
+              done: i === 0
+            })),
+            reasoningSec: response.reasoningSec
+          }
+        : m
+    )
 
-    void tryConsumeLiveBackendStream(userPrompt, currentSignal)
-
-    const tokens = response.text.split(' ')
+    const tokens = response.text.match(/\S+\s*/g) ?? [response.text]
     let built = ''
 
     for (let idx = 0; idx < tokens.length; idx += 1) {
@@ -398,7 +490,7 @@
         break
       }
 
-      built = built ? `${built} ${tokens[idx]}` : tokens[idx]
+      built += tokens[idx]
       const progressRatio = (idx + 1) / tokens.length
 
       messages = messages.map(m =>
@@ -413,10 +505,14 @@
             }
           : m
       )
-      await new Promise(resolve => window.setTimeout(resolve, 16))
+      await new Promise(resolve => window.setTimeout(resolve, 14))
     }
 
     if (currentSignal.aborted) {
+      messages = messages.map(m =>
+        m.id === assistantId ? { ...m, streaming: false } : m
+      )
+
       return
     }
 
@@ -424,7 +520,7 @@
       m.id === assistantId
         ? {
             ...m,
-            content: built,
+            content: built.trimEnd(),
             reasoning: response.reasoning,
             toolTrace: response.toolTrace,
             artifact: response.artifact,
@@ -432,7 +528,7 @@
           }
         : m
     )
-    liveAnnouncement = built
+    liveAnnouncement = built.trimEnd()
     scrollToBottom()
   }
 
